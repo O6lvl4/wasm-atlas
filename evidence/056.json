@@ -1,0 +1,49 @@
+{
+  "id": 56,
+  "name": "WASI仮想FS",
+  "status": "met",
+  "condition": "入力を読んで出力に保存でき、入力の上書きは拒否される。",
+  "checks": [
+    {
+      "what": "入力を読んで出力に保存できる",
+      "ok": true,
+      "detail": [
+        0,
+        "ONE LINE\n二行目 TWO\n"
+      ]
+    },
+    {
+      "what": "入力の上書きは拒否される",
+      "ok": true,
+      "detail": "refused: fs.write_text(\"/in/input.txt\"): Operation not permitted (os error 1)"
+    },
+    {
+      "what": "入力は元のまま",
+      "ok": true,
+      "detail": "one line\n二行目 two\n"
+    },
+    {
+      "what": "入力側に新しいファイルも作れない",
+      "ok": true
+    },
+    {
+      "what": "同じ書き込みは出力側なら通る",
+      "ok": true,
+      "detail": [
+        0,
+        "changed"
+      ]
+    },
+    {
+      "what": "公開していないファイルには .. でも届かない",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T13:22:00.117Z",
+  "took_ms": 181
+}

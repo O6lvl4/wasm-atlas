@@ -1,0 +1,14 @@
+// Second half of a pipe: how many integers there are on stdin, and their sum.
+import io
+
+effect fn main() -> Unit = {
+  var n = 0
+  var sum = 0
+  for line in string.split(io.read_all(), "\n") {
+    match int.parse(line) {
+      ok(x) => { n = n + 1; sum = sum + x },
+      err(_) => (),
+    }
+  }
+  println("{\"count\":${n},\"sum\":${sum}}")
+}

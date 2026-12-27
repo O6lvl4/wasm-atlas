@@ -1,0 +1,50 @@
+{
+  "id": 64,
+  "name": "レプリカ復旧",
+  "status": "met",
+  "condition": "検証用のPodを1個削除すると、別のUIDのPodが起動してReadyが2個に戻る。",
+  "checks": [
+    {
+      "what": "Ready が 2 個で、どちらでも Wasm のワーカーが動いている",
+      "ok": true,
+      "detail": {
+        "起動前の失敗": []
+      }
+    },
+    {
+      "what": "別の UID の Pod が起動して Ready が 2 個に戻った",
+      "ok": true,
+      "detail": {
+        "削除": "00d2d595-fec4-4961-ba62-551304f582d0",
+        "新規": "88addbf9-9b06-4728-a491-eaecc0d7305f"
+      }
+    },
+    {
+      "what": "残した Pod はそのまま（同じ UID、再起動なし）",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "新しい Pod でもワーカーが動いている",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "runwasi の起動のやり直し",
+      "value": "0 回"
+    },
+    {
+      "what": "削除から Ready 2 個まで",
+      "value": "0.5 秒"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cluster": "kind, Kubernetes atlas-control-plane v1.36.4 containerd://2.3.4 arm64, atlas-worker v1.36.4 containerd://2.3.4 arm64"
+  },
+  "error": null,
+  "at": "2026-12-27T13:25:04.560Z",
+  "took_ms": 19338
+}

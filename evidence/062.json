@@ -1,0 +1,66 @@
+{
+  "id": 62,
+  "name": "ノード選択",
+  "status": "met",
+  "condition": "対応・未対応の2台に対し、3個のWasm Podがすべて対応ノードに載る。",
+  "checks": [
+    {
+      "what": "対応・未対応の 2 台で、どちらにも taint はない",
+      "ok": true,
+      "detail": [
+        [
+          "atlas-control-plane",
+          null,
+          0
+        ],
+        [
+          "atlas-worker",
+          "yes",
+          0
+        ]
+      ]
+    },
+    {
+      "what": "3 個の Wasm Pod がすべて対応ノードにある",
+      "ok": true,
+      "detail": [
+        "atlas-worker",
+        "atlas-worker",
+        "atlas-worker"
+      ]
+    },
+    {
+      "what": "条件は Deployment ではなく RuntimeClass が足した",
+      "ok": true,
+      "detail": [
+        null,
+        {
+          "atlas/wasm": "yes"
+        }
+      ]
+    },
+    {
+      "what": "通常の Pod は未対応ノードにも載る",
+      "ok": true,
+      "detail": [
+        "atlas-worker",
+        "atlas-control-plane",
+        "atlas-worker"
+      ]
+    },
+    {
+      "what": "未対応ノードでは Wasm Pod を作れない",
+      "ok": true,
+      "detail": "Failed to create pod sandbox: rpc error: code = Unknown desc = unable to get OCI runtime for sandbox \"79a56864249e058ab6d80a089dd38d165d4e0de3f9494da04b7577ad0752c6c4\": no runtime for \"wasmtime\" is configured"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cluster": "kind, Kubernetes atlas-control-plane v1.36.4 containerd://2.3.4 arm64, atlas-worker v1.36.4 containerd://2.3.4 arm64"
+  },
+  "error": null,
+  "at": "2026-12-27T13:23:49.607Z",
+  "took_ms": 17667
+}

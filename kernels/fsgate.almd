@@ -1,0 +1,20 @@
+// fsgate copy SRC DST: SRC in upper case into DST. fsgate write PATH TEXT: TEXT into PATH.
+// A refused file operation is reported on stderr with exit code 1.
+import env
+import fs
+import process
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let a = list.get(args, 1) ?? ""
+  let b = list.get(args, 2) ?? ""
+  let done = match list.get(args, 0) ?? "" {
+    "copy" => match fs.read_text(a) { ok(s) => fs.write_text(b, string.to_upper(s)), err(e) => err(e) },
+    "write" => fs.write_text(a, b),
+    _ => err("usage: fsgate copy SRC DST | write PATH TEXT"),
+  }
+  match done {
+    ok(_) => println("ok"),
+    err(e) => { eprintln("refused: ${e}"); process.exit(1) },
+  }
+}

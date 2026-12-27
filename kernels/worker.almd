@@ -1,0 +1,15 @@
+// A worker that never ends. It says which release it is, then beats every five seconds.
+// scripts/build.d/containers.sh builds the second release from this file with v1 replaced.
+import env
+
+let release = "v1"
+
+effect fn main() -> Unit = {
+  println("atlas-worker ${release} ${list.join(env.args(), " ")}")
+  var beat = 0
+  while true {
+    env.sleep_ms(5000)
+    beat = beat + 1
+    println("beat ${beat}")
+  }
+}

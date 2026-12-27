@@ -1,0 +1,9 @@
+// An HTTP function that says which release it is and what it was asked.
+import http
+
+let release = "v1"
+
+effect fn answer(req: HttpRequest) -> HttpResponse =
+  http.response(200, "greeter ${release} ${http.method(req)} ${http.path(req)} ${string.len(http.body(req))}\n")
+
+effect fn main() -> Unit = http.serve(8080, answer)!

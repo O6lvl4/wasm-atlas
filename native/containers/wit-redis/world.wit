@@ -1,0 +1,13 @@
+package fermyon:spin;
+
+interface redis-types {
+  enum error { success, error }
+  type payload = list<u8>;
+}
+interface inbound-redis {
+  use redis-types.{payload, error};
+  handle-message: func(message: payload) -> result<_, error>;
+}
+world redis-trigger {
+  export inbound-redis;
+}

@@ -1,0 +1,15 @@
+# Two nodes that both take Pods: the first is kind's own image and cannot run Wasm, the second (atlas-node) can.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          taints: []
+  - role: worker
+    image: atlas-node:1
+    labels:
+      atlas/wasm: "yes"

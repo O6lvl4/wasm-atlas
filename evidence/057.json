@@ -1,0 +1,41 @@
+{
+  "id": 57,
+  "name": "メモリパイプ",
+  "status": "met",
+  "condition": "1段目の出力を2段目が読み、集計結果が既知の合計と一致する。",
+  "checks": [
+    {
+      "what": "集計が既知の合計と一致",
+      "ok": true,
+      "detail": {
+        "count": 3333,
+        "sum": 15021785
+      }
+    },
+    {
+      "what": "2 段目が読んだのは 1 段目の出力の全部",
+      "ok": true,
+      "detail": 16260
+    },
+    {
+      "what": "入力が空なら 0 件",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "sum": 0
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "メモリを通った量",
+      "value": "16260 バイト"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T13:22:00.201Z",
+  "took_ms": 83
+}

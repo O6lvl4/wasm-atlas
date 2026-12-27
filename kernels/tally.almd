@@ -1,0 +1,19 @@
+// tally N…: count, sum, min and max of the integers given.
+// Exit 0; 1 with no argument; 2 for an argument that is not an integer; 3 when the sum is negative.
+import env
+import process
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  if list.is_empty(args) then { eprintln("tally: no numbers"); process.exit(1) } else ()
+  var xs: List[Int] = []
+  for a in args {
+    match int.parse(a) {
+      ok(n) => { xs = xs + [n] },
+      err(_) => { eprintln("tally: not an integer: ${a}"); process.exit(2) },
+    }
+  }
+  let sum = list.sum(xs)
+  println("count=${list.len(xs)} sum=${sum} min=${list.min(xs) ?? 0} max=${list.max(xs) ?? 0}")
+  if sum < 0 then process.exit(3) else ()
+}

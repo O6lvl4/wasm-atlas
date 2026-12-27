@@ -1,0 +1,55 @@
+{
+  "id": 51,
+  "name": "OCI成果物",
+  "status": "partial",
+  "condition": "別の端末でダイジェストを指定して取得し、同じ入力から同じ出力を得る。",
+  "checks": [
+    {
+      "what": "レジストリのダイジェストがビルドしたものと同じ",
+      "ok": true,
+      "detail": "sha256:298fd8794e7ccf8863f27fb5c93d77872622b395fdabf0d7711edc49870a00c9"
+    },
+    {
+      "what": "この端末の出力が期待した JSON",
+      "ok": true,
+      "detail": "44f322f9236ed35bae0d1e1b124ee9061368ac59e491902abfafbefb76ac9240"
+    },
+    {
+      "what": "別の端末が空のストアから取得した",
+      "ok": true,
+      "detail": "Unable to find image 'ghcr.io/nautrahq/nautra:0.9.1' locally"
+    },
+    {
+      "what": "別の端末の出力がこの端末と同じ",
+      "ok": true,
+      "detail": "44f322f9236ed35bae0d1e1b124ee9061368ac59e491902abfafbefb76ac9240"
+    },
+    {
+      "what": "タグは別のプログラムに変わった",
+      "ok": true
+    },
+    {
+      "what": "タグを動かした後もダイジェスト指定なら同じ出力",
+      "ok": true,
+      "detail": "44f322f9236ed35bae0d1e1b124ee9061368ac59e491902abfafbefb76ac9240"
+    },
+    {
+      "what": "ないダイジェストは拒否される",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "ダイジェスト",
+      "value": "sha256:298fd8794e7ccf8863f27fb5c93d77872622b395fdabf0d7711edc49870a00c9"
+    }
+  ],
+  "substitutes": [
+    "別の端末の代わりに、同じ Mac の上の Linux VM（カーネル、nautra のビルド、ストアは別）を使った"
+  ],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T13:19:27.381Z",
+  "took_ms": 116072
+}

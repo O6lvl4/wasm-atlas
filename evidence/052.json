@@ -1,0 +1,45 @@
+{
+  "id": 52,
+  "name": "containerd",
+  "status": "met",
+  "condition": "ctrからモジュールのパスを指定すると、渡した文字列が標準出力に戻る。",
+  "checks": [
+    {
+      "what": "Linux のファイルを持つ通常のイメージ",
+      "ok": true,
+      "detail": [
+        "application/vnd.oci.image.layer.v1.tar+gzip",
+        "application/vnd.oci.image.layer.v1.tar+gzip"
+      ]
+    },
+    {
+      "what": "標準出力に \"hello\"",
+      "ok": true,
+      "detail": [
+        "hello\n",
+        0
+      ]
+    },
+    {
+      "what": "標準出力に \"two  words 日本語 $HOME \\\"quoted\\\"\"",
+      "ok": true,
+      "detail": [
+        "two  words 日本語 $HOME \"quoted\"\n",
+        0
+      ]
+    },
+    {
+      "what": "ないモジュールのパスでは失敗する",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "containerd": "v2.3.4"
+  },
+  "error": null,
+  "at": "2026-12-27T13:21:47.866Z",
+  "took_ms": 140089
+}

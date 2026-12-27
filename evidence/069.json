@@ -1,0 +1,70 @@
+{
+  "id": 69,
+  "name": "分散ホスト",
+  "status": "met",
+  "condition": "テスト用の2ホストでそれぞれの配置先と応答を照合できる。",
+  "checks": [
+    {
+      "what": "2 台のホストが別々の Pod で動いている",
+      "ok": true,
+      "detail": [
+        {
+          "id": "01a2b7ad-93c6-71e1-b405-e7fdcc9cfebc",
+          "address": "10.244.0.6"
+        },
+        {
+          "id": "01a2b7ad-b221-7f78-9609-f6bd67f42801",
+          "address": "10.244.1.34"
+        }
+      ]
+    },
+    {
+      "what": "1 個のとき、管理側が示すホストだけが応答する",
+      "ok": true,
+      "detail": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "what": "同じコンポーネントが 2 台に 1 個ずつ配置された",
+      "ok": true,
+      "detail": [
+        "01a2b7ad-93c6-71e1-b405-e7fdcc9cfebc",
+        "01a2b7ad-b221-7f78-9609-f6bd67f42801"
+      ]
+    },
+    {
+      "what": "2 台ともそれぞれ応答する",
+      "ok": true,
+      "detail": [
+        "greeter v1 POST /x 4\n200",
+        "greeter v1 POST /x 4\n200"
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "配置されていないホストの応答",
+      "value": "\"404\""
+    },
+    {
+      "what": "wasmCloud",
+      "value": "2.14.0。operator と 2 台のホストは NATS でつながる。Kubernetes 上の別々の Pod"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cluster": "kind, Kubernetes atlas-control-plane v1.36.4 containerd://2.3.4 arm64, atlas-worker v1.36.4 containerd://2.3.4 arm64"
+  },
+  "error": null,
+  "at": "2026-12-27T13:26:20.510Z",
+  "took_ms": 62852
+}

@@ -1,0 +1,5 @@
+# Never stored: item 63 asks whether cert-manager answers yet.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: { name: probe, namespace: default }
+spec: { selfSigned: {} }

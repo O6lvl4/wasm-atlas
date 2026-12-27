@@ -1,0 +1,212 @@
+{
+  "id": 54,
+  "name": "ランタイム切替",
+  "status": "met",
+  "condition": "同じイメージで実行先だけを切り替え、10件の出力と終了コードが一致する。",
+  "checks": [
+    {
+      "what": "wasmtime: tally 1 2 3",
+      "ok": true,
+      "detail": [
+        "count=3 sum=6 min=1 max=3\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmedge: tally 1 2 3",
+      "ok": true,
+      "detail": [
+        "count=3 sum=6 min=1 max=3\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmtime: tally 0",
+      "ok": true,
+      "detail": [
+        "count=1 sum=0 min=0 max=0\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmedge: tally 0",
+      "ok": true,
+      "detail": [
+        "count=1 sum=0 min=0 max=0\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmtime: tally -1 1",
+      "ok": true,
+      "detail": [
+        "count=2 sum=0 min=-1 max=1\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmedge: tally -1 1",
+      "ok": true,
+      "detail": [
+        "count=2 sum=0 min=-1 max=1\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmtime: tally 10 -20",
+      "ok": true,
+      "detail": [
+        "count=2 sum=-10 min=-20 max=10\n",
+        "",
+        3
+      ]
+    },
+    {
+      "what": "wasmedge: tally 10 -20",
+      "ok": true,
+      "detail": [
+        "count=2 sum=-10 min=-20 max=10\n",
+        "",
+        3
+      ]
+    },
+    {
+      "what": "wasmtime: tally -7",
+      "ok": true,
+      "detail": [
+        "count=1 sum=-7 min=-7 max=-7\n",
+        "",
+        3
+      ]
+    },
+    {
+      "what": "wasmedge: tally -7",
+      "ok": true,
+      "detail": [
+        "count=1 sum=-7 min=-7 max=-7\n",
+        "",
+        3
+      ]
+    },
+    {
+      "what": "wasmtime: tally ",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: no numbers\n",
+        1
+      ]
+    },
+    {
+      "what": "wasmedge: tally ",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: no numbers\n",
+        1
+      ]
+    },
+    {
+      "what": "wasmtime: tally x",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: not an integer: x\n",
+        2
+      ]
+    },
+    {
+      "what": "wasmedge: tally x",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: not an integer: x\n",
+        2
+      ]
+    },
+    {
+      "what": "wasmtime: tally 5 日本",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: not an integer: 日本\n",
+        2
+      ]
+    },
+    {
+      "what": "wasmedge: tally 5 日本",
+      "ok": true,
+      "detail": [
+        "",
+        "tally: not an integer: 日本\n",
+        2
+      ]
+    },
+    {
+      "what": "wasmtime: tally 4611686018427387904 4611686018427387903",
+      "ok": true,
+      "detail": [
+        "count=2 sum=9223372036854775807 min=4611686018427387903 max=4611686018427387904\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmedge: tally 4611686018427387904 4611686018427387903",
+      "ok": true,
+      "detail": [
+        "count=2 sum=9223372036854775807 min=4611686018427387903 max=4611686018427387904\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmtime: tally 9 8 7 6 5 4 3 2 1",
+      "ok": true,
+      "detail": [
+        "count=9 sum=45 min=1 max=9\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "wasmedge: tally 9 8 7 6 5 4 3 2 1",
+      "ok": true,
+      "detail": [
+        "count=9 sum=45 min=1 max=9\n",
+        "",
+        0
+      ]
+    },
+    {
+      "what": "どちらも同じイメージ",
+      "ok": true,
+      "detail": "sha256:617e23544fc5a5616a7d6757b46143de2440edd66022eb5dbd436c5db3095e7e"
+    },
+    {
+      "what": "エンジンが別であること（末尾呼び出しを含む版は Wasmtime だけが動かす）",
+      "ok": true,
+      "detail": "[2026-12-27 13:21:57.678] [error] loading failed: illegal opcode, Code: 0x117"
+    }
+  ],
+  "measures": [
+    {
+      "what": "イメージ",
+      "value": "sha256:617e23544fc5a5616a7d6757b46143de2440edd66022eb5dbd436c5db3095e7e"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "containerd": "v2.3.4"
+  },
+  "error": null,
+  "at": "2026-12-27T13:21:57.839Z",
+  "took_ms": 5656
+}

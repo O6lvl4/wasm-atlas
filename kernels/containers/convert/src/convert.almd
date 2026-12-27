@@ -1,0 +1,23 @@
+// The handler of item 67: each message comes back in upper case and reversed, as a line on stdout.
+// native/containers/redis.wat gives it the name and the ABI of Spin's export fermyon:spin/inbound-redis.
+import bytes
+import ffi
+
+var inbox: Region = ffi.region(bytes.new())
+
+@export(wasm, "input", returns: address)
+effect fn input(n: Int) -> Region = {
+  inbox = ffi.alloc(n)!
+  inbox
+}
+
+// 0, or 1 for a message that is not UTF-8.
+@export(wasm, "handle")
+effect fn handle(n: Int) -> Int =
+  match bytes.to_string(ffi.read(inbox, 0, n)!) {
+    ok(text) => {
+      println("converted \"${text}\" -> \"${string.to_upper(text) |> string.reverse}\"")
+      0
+    },
+    err(_) => { eprintln("not UTF-8"); 1 },
+  }

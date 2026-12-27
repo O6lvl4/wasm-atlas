@@ -1,0 +1,11 @@
+[package]
+name = "wasi-host"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+wasmtime = { version = "52", default-features = false, features = ["runtime", "cranelift"] }
+wasmtime-wasi = { version = "52", default-features = false, features = ["p1"] }
+[profile.release]
+opt-level = 1
+strip = true
+[workspace]

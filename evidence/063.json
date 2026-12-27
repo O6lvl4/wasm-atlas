@@ -1,0 +1,48 @@
+{
+  "id": 63,
+  "name": "SpinKube",
+  "status": "met",
+  "condition": "検証用のクラスタでSpinAppを作成し、サービス経由で変更前後の応答を確認できる。",
+  "checks": [
+    {
+      "what": "SpinApp から operator が Deployment と Service を作った",
+      "ok": true
+    },
+    {
+      "what": "Pod は Spin の RuntimeClass で動く",
+      "ok": true,
+      "detail": [
+        "wasmtime-spin-v2",
+        "wasmtime-spin-v2"
+      ]
+    },
+    {
+      "what": "サービス経由の変更前の応答",
+      "ok": true,
+      "detail": "greeter v1 POST /hello 4\n"
+    },
+    {
+      "what": "サービス経由の変更後の応答",
+      "ok": true,
+      "detail": "greeter v2 POST /hello 4\n"
+    },
+    {
+      "what": "SpinApp を消すと Pod と Service も消える",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "Spin operator / アプリ",
+      "value": "0.6.1 / Almide の http.serve（wasi:http 0.3）"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cluster": "kind, Kubernetes atlas-control-plane v1.36.4 containerd://2.3.4 arm64, atlas-worker v1.36.4 containerd://2.3.4 arm64"
+  },
+  "error": null,
+  "at": "2026-12-27T13:24:45.220Z",
+  "took_ms": 55612
+}

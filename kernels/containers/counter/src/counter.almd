@@ -1,0 +1,36 @@
+// The API of item 55: a counter in memory. GET /N adds one N times within the request (GET / adds one)
+// and the counter is the answer. native/containers/counter.wat connects it to wasi:http 0.2.
+// Not http.serve: that refuses a handler which reaches a `var` (E008), and the counter is what the item is
+// about; and it builds wasi:http 0.3, which the runwasi Wasmtime shim 0.6.1 (Wasmtime 36) does not serve.
+import bytes
+import ffi
+
+var counter = 0
+var inbox: Region = ffi.region(bytes.new())
+var room: Region = ffi.region(bytes.new())
+
+// Room for the results of the host's functions: 64 bytes from the first address in it that is a multiple of 8.
+@export(wasm, "results", returns: address)
+effect fn results() -> Region = {
+  room = ffi.alloc(72)!
+  room
+}
+
+@export(wasm, "input", returns: address)
+effect fn input(n: Int) -> Region = {
+  inbox = ffi.alloc(n)!
+  inbox
+}
+
+// Takes the path that is in the inbox. Answers the body: its length in 4 bytes, then the text.
+@export(wasm, "answer", returns: address)
+effect fn answer(n: Int) -> Region = {
+  let path = bytes.to_string_lossy(ffi.read(inbox, 0, n)!)
+  for _ in 0..<(int.parse(string.strip_prefix(path, "/") ?? path) ?? 1) { counter = counter + 1 }
+  let text = bytes.from_string("${counter}")
+  var out = bytes.new()
+  bytes.append_u32_le(out, bytes.len(text))
+  let at = ffi.alloc(4 + bytes.len(text))!
+  ffi.write(at, 0, out + text)!
+  at
+}

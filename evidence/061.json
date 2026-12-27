@@ -1,0 +1,62 @@
+{
+  "id": 61,
+  "name": "RuntimeClass",
+  "status": "met",
+  "condition": "通常のLinux PodとWasm Podが共存し、それぞれのログに期待した出力が出る。",
+  "checks": [
+    {
+      "what": "Linux Pod のログ",
+      "ok": true,
+      "detail": "linux Linux /bin/busybox\n"
+    },
+    {
+      "what": "Wasm Pod のログ",
+      "ok": true,
+      "detail": "hello from wasm\n"
+    },
+    {
+      "what": "同じノードに共存し、Wasm の方だけが runtimeClassName を持つ",
+      "ok": true,
+      "detail": [
+        [
+          "linux",
+          "atlas-worker",
+          null
+        ],
+        [
+          "wasm",
+          "atlas-worker",
+          "wasmtime"
+        ]
+      ]
+    },
+    {
+      "what": "RuntimeClass なしでは同じイメージは動かない",
+      "ok": true,
+      "detail": {
+        "terminated": {
+          "containerID": "containerd://ab47d54909f5f85de47e9d63d47c5323b3cd73a36dfef6e7f6c22ec1484cd123",
+          "exitCode": 128,
+          "finishedAt": "2026-12-27T13:23:21Z",
+          "message": "failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: \"echoargs.wasm\": executable file not found in $PATH",
+          "reason": "StartError",
+          "startedAt": "1970-01-01T00:00:00Z"
+        }
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "Wasm イメージ",
+      "value": "sha256:d3b32a6886fbe4ee1401e5e359319659c3ff463c1550e71158f72c1615a28784"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cluster": "kind, Kubernetes atlas-control-plane v1.36.4 containerd://2.3.4 arm64, atlas-worker v1.36.4 containerd://2.3.4 arm64"
+  },
+  "error": null,
+  "at": "2026-12-27T13:23:31.938Z",
+  "took_ms": 18133
+}

@@ -1,0 +1,70 @@
+{
+  "id": 53,
+  "name": "Wasmレイヤー",
+  "status": "met",
+  "condition": "通常イメージ版と出力が一致し、各レイヤーの容量差を表示できる。",
+  "checks": [
+    {
+      "what": "通常イメージ版の出力",
+      "ok": true,
+      "detail": [
+        "hello two  words 日本語\n",
+        0
+      ]
+    },
+    {
+      "what": "Wasm レイヤー版の出力が同じ",
+      "ok": true,
+      "detail": [
+        "hello two  words 日本語\n",
+        0
+      ]
+    },
+    {
+      "what": "Wasm レイヤー版はモジュールだけの 1 層",
+      "ok": true,
+      "detail": [
+        [
+          "application/wasm",
+          3529
+        ]
+      ]
+    },
+    {
+      "what": "容量差を出せる",
+      "ok": true,
+      "detail": {
+        "通常": [
+          4209212,
+          1912
+        ],
+        "Wasm層": [
+          3529
+        ],
+        "差": 4207595
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "通常イメージの層",
+      "value": "4209.2 kB + 1.9 kB"
+    },
+    {
+      "what": "Wasm レイヤー",
+      "value": "3.5 kB"
+    },
+    {
+      "what": "差",
+      "value": "4207.6 kB"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "containerd": "v2.3.4"
+  },
+  "error": null,
+  "at": "2026-12-27T13:21:52.181Z",
+  "took_ms": 4291
+}
