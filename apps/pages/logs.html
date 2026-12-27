@@ -1,0 +1,10 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ログの時刻合わせ</title><link rel="stylesheet" href="page.css">
+<h1>ログの時刻合わせ</h1><table id="t"></table>
+<script type="module">
+// 43: logs of three machines on one time line. The app calls window.open_logs([{device, offset, text}]).
+import { report, engine, fill } from './host.js'
+import * as k from './desk.js'
+await k.init()
+window.open_logs = logs => report('logs', { rows: fill(document.getElementById('t'), k.timeline(logs).map(e => [e.utc, e.device, e.message])), engine })
+report('ready')
+</script></html>

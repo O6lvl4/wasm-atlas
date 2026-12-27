@@ -1,0 +1,14 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>最寄りの設備</title><link rel="stylesheet" href="page.css">
+<h1>最寄りの設備</h1><table id="t"></table>
+<script type="module">
+// 39: the nearest facility out of the map file inside the APK.
+import { report, get, engine, fill } from './host.js'
+import * as k from './device.js'
+await k.init()
+const map = await get('data/facilities.csv'), points = await get('data/points.json', 'json')
+const rows = points.map(p => ({ point: p.name, ...k.nearest(map, p.lat, p.lon) }))
+const shown = fill(document.getElementById('t'), rows.map(r => [r.point, r.name]))
+// Proof that there is no way out: this must fail.
+const outside = await fetch('https://example.com/', { mode: 'no-cors', cache: 'no-store' }).then(() => 'reached', () => 'unreachable')
+report('facility', { rows, shown, outside, online: navigator.onLine, engine })
+</script></html>

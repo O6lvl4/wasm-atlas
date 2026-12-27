@@ -1,0 +1,16 @@
+// The smallest module a TV browser is asked to run. Only Float crosses the
+// boundary: engines of TVs before 2020 have no BigInt, so no i64 from JavaScript.
+import float
+
+// x -> (x * 48271 + 11) mod 2147483647, n times. Exact in a 64-bit float's integers.
+fn probe(x: Float, n: Float) -> Float = {
+  var v = int.from(x)
+  for i in 0..<int.from(n) {
+    v = (v * 48271 + 11) % 2147483647
+  }
+  float.from(v)
+}
+
+test "one step by hand" {
+  assert_eq(probe(1.0, 1.0), 48282.0)
+}

@@ -1,0 +1,190 @@
+// What the phone apps compute: a photo's print size, a slip's totals, the nearest
+// facility, and a hundred mixed inputs whose answers two engines are compared by.
+//
+// JSON is read field by field: with almide 0.71.3 a `type T: Codec` anywhere in a `--host js` module
+// stops the build ("--host js cannot marshal parameter `_r` of `T.__erratw_int`"), local type or not.
+import bytes
+import float
+import int
+import json
+import list
+import math
+import string
+
+// ---- photo to print size (36) ----------------------------------------------
+
+type Photo = { w: Int, h: Int, turned: Bool }
+type Print = { w: Int, h: Int, turned: Bool, wide_um: Int, high_um: Int, paper: String, says: String }
+
+local fn u16(b: Bytes, i: Int, little: Bool) -> Int = {
+  let x = bytes.get(b, i) ?? 0
+  let y = bytes.get(b, i + 1) ?? 0
+  if little then y * 256 + x else x * 256 + y
+}
+
+local fn u32(b: Bytes, i: Int, little: Bool) -> Int =
+  if little then u16(b, i + 2, true) * 65536 + u16(b, i, true) else u16(b, i, false) * 65536 + u16(b, i + 2, false)
+
+// EXIF orientation 5 to 8 stand for a picture stored lying on its side.
+local fn sideways(b: Bytes, tiff: Int) -> Bool = {
+  let little = bytes.get(b, tiff) == some(0x49)
+  let dir = tiff + u32(b, tiff + 4, little)
+  list.range(0, u16(b, dir, little)) |> list.any((k) => {
+    let at = dir + 2 + k * 12
+    u16(b, at, little) == 0x0112 and u16(b, at + 8, little) >= 5
+  })
+}
+
+// Size and orientation out of a JPEG's own headers.
+fn photo(b: Bytes) -> Photo! = {
+  guard bytes.get(b, 0) == some(0xFF) and bytes.get(b, 1) == some(0xD8) else err("not a JPEG")
+  var at = 2
+  var turned = false
+  var found: Photo? = none
+  while found == none and at + 9 < bytes.len(b) {
+    guard bytes.get(b, at) == some(0xFF) else err("broken JPEG at ${int.to_string(at)}")
+    let kind = bytes.get(b, at + 1) ?? 0
+    if kind == 0xE1 and u32(b, at + 4, false) == 0x45786966 then { turned = sideways(b, at + 10) } else ()
+    if kind >= 0xC0 and kind <= 0xCF and kind != 0xC4 and kind != 0xC8 and kind != 0xCC then {
+      found = some({ w: u16(b, at + 7, false), h: u16(b, at + 5, false), turned: turned })
+    } else ()
+    at = at + 2 + u16(b, at + 2, false)
+  }
+  match found {
+    some(p) => p,
+    none => err("no picture in the JPEG"),
+  }
+}
+
+// Printed at `dpi`, in micrometres, and the largest paper it fills at that density.
+fn print_size(b: Bytes, dpi: Int) -> Print! = {
+  let p = photo(b)!
+  let w = if p.turned then p.h else p.w
+  let h = if p.turned then p.w else p.h
+  let um = (px: Int) => (px * 25400 + dpi / 2) / dpi
+  let short = um(int.min(w, h))
+  let long = um(int.max(w, h))
+  let papers = [("A4", 210000, 297000), ("2L判", 127000, 178000), ("L判", 89000, 127000)]
+  let paper = list.find(papers, ((_, s, l)) => short >= s and long >= l)
+  let name = match paper { some((n, _, _)) => n, none => "なし" }
+  let mm = (x: Int) => "${int.to_string((x + 50) / 1000)}.${int.to_string((x + 50) / 100 % 10)}"
+  { w: w, h: h, turned: p.turned, wide_um: um(w), high_um: um(h), paper: name, says: "${int.to_string(w)}×${int.to_string(h)} → ${mm(um(w))}×${mm(um(h))} mm（${name}）" }
+}
+
+// ---- slips (37) -------------------------------------------------------------
+
+type Line = { item: String, qty: Int, price: Int, rate: Int }
+type Card = { slip: String, lines: Int, net: Int, tax: Int, total: Int }
+type Shown = { slip: String, net: String, tax: String, total: String }
+
+// Yen. Tax is rounded down once per rate, as an invoice must.
+fn tally(file: String) -> Card! = {
+  let v = json.parse(file)!
+  let slip = value.get_string(v, "slip") |> option.to_result("the file has no slip number")!
+  let lines = (value.get_array(v, "lines") ?? []) |> list.map((l) => {
+    let whole = (k: String) => value.get_int(l, k) |> option.to_result("a line has no ${k}")
+    { item: value.get_string(l, "item") ?? "", qty: whole("qty")!, price: whole("price")!, rate: whole("rate")! }
+  })!
+  let net = (ls: List[Line]) => ls |> list.fold(0, (n, l) => n + l.qty * l.price)
+  let at = (rate: Int) => net(lines |> list.filter((l) => l.rate == rate)) * rate / 100
+  let all = net(lines)
+  { slip: slip, lines: list.len(lines), net: all, tax: at(8) + at(10), total: all + at(8) + at(10) }
+}
+
+local fn yen(n: Int) -> String = {
+  let s = int.to_string(n)
+  let first = string.len(s) % 3
+  "¥" + (([string.slice(s, 0, first)] + string.chunk(string.drop(s, first), 3)) |> list.filter((g) => g != "") |> list.join(","))
+}
+
+// What the app lets onto its card out of a message the page sent. The app runs this in a copy of
+// the module that the page cannot reach. Exactly the five keys, of their kinds, that add up.
+fn admit(message: String) -> Shown! = {
+  let v = json.parse(message)!
+  let keys = value.as_object(v)! |> list.map(((k, _)) => k)
+  guard list.sort(keys) == ["lines", "net", "slip", "tax", "total"] else err("other keys: ${list.join(keys, " ")}")
+  let whole = (k: String) => match value.get(v, k) |> option.to_result("no ${k}") { ok(x) => value.as_int(x), err(e) => err(e) }
+  let slip = value.get_string(v, "slip") |> option.to_result("slip is not text")!
+  let lines = whole("lines")!
+  let net = whole("net")!
+  let tax = whole("tax")!
+  let total = whole("total")!
+  guard string.len(slip) >= 1 and string.len(slip) <= 32 else err("slip number of ${int.to_string(string.len(slip))} characters")
+  guard lines >= 0 and net >= 0 and tax >= 0 and total <= 1000000000000 else err("out of range")
+  guard net + tax == total else err("${int.to_string(net)} + ${int.to_string(tax)} is not ${int.to_string(total)}")
+  { slip: slip, net: yen(net), tax: yen(tax), total: yen(total) }
+}
+
+// ---- nearest facility (39) ----------------------------------------------------
+
+type Near = { name: String, metres: Float }
+
+local fn metres(lat1: Float, lon1: Float, lat2: Float, lon2: Float) -> Float = {
+  let rad = (d: Float) => d * math.pi() / 180.0
+  let a = math.sin(rad(lat2 - lat1) / 2.0)
+  let b = math.sin(rad(lon2 - lon1) / 2.0)
+  let s = a * a + math.cos(rad(lat1)) * math.cos(rad(lat2)) * b * b
+  2.0 * 6371008.8 * math.asin(math.sqrt(s))
+}
+
+// The map file is CSV: name,lat,lon with a header line.
+fn nearest(csv: String, lat: Float, lon: Float) -> Near! = {
+  let places = string.lines(csv) |> list.drop(1) |> list.filter_map((l) => match string.split(l, ",") {
+    [name, a, b] => match (float.parse(a), float.parse(b)) {
+      (ok(y), ok(x)) => some({ name: name, metres: metres(lat, lon, y, x) }),
+      _ => none,
+    },
+    _ => none,
+  })
+  match list.min_by(places, (p) => p.metres) {
+    some(p) => p,
+    none => err("no places in the map file"),
+  }
+}
+
+// ---- a hundred inputs (40) -------------------------------------------------------
+
+// Case i of the suite as text: five kinds, each bent towards where engines have differed.
+fn answer(i: Int) -> String = {
+  let x = float.from((i * 7919 + 13) % 1000003) / 997.0
+  match i % 5 {
+    0 => {                                                          // 64-bit wrap and shifts
+      let v = int.bxor(int.wrap_mul(i + 1, 0x5851F42D4C957F2D), int.bshr(int.wrap_mul(i + 3, 0x2545F4914F6CDD1D), 7))
+      int.to_string(v)
+    },
+    1 => int.to_hex(float.to_bits(math.sin(x) * math.exp(0.0 - x / 500.0))),   // every bit of a Float
+    2 => int.to_hex(float.to_bits(x / 3.0 - float.floor(x / 3.0))),
+    3 => {                                                          // text by code point
+      let s = string.slice("端末ごとの差を見る👩\u{200D}👩\u{200D}👧é", i % 7, 9 + i % 5)
+      "${int.to_string(string.len(s))}:${string.to_upper(s)}"
+    },
+    _ => {                                                          // bytes in memory
+      var b = bytes.zeros(1024)
+      for k in 0..<1024 {
+        bytes.put_u8(b, k, (k * k + i * 31) % 256)
+      }
+      let sum = list.range(0, 1024) |> list.fold(1, (h, k) => (h * 16777619 + (bytes.get(b, k) ?? 0)) % 4294967296)
+      int.to_string(sum)
+    },
+  }
+}
+
+// The middle one of the times a page measured.
+fn median(xs: List[Float]) -> Float = list.get(list.sort(xs), list.len(xs) / 2) ?? 0.0
+
+test "tax is rounded once per rate" {
+  let c = tally("{\"slip\":\"A\",\"lines\":[{\"item\":\"a\",\"qty\":1,\"price\":99,\"rate\":8},{\"item\":\"b\",\"qty\":1,\"price\":99,\"rate\":8}]}")!
+  assert_eq(c.tax, 15)
+}
+
+test "only a sound card is admitted" {
+  let card = (net: String, more: String) => "{\"slip\":\"A\",\"lines\":1,\"net\":${net},\"tax\":80,\"total\":1080${more}}"
+  assert_eq(admit(card("1000", ""))!.total, "¥1,080")
+  for bad in [card("999", ""), card("\"1000\"", ""), card("1000.5", ""), card("1000", ",\"x\":1"), "null", "[]", "{}", "{"] {
+    assert(result.is_err(admit(bad)))
+  }
+}
+
+test "a file that is no JPEG" {
+  assert(result.is_err(photo(bytes.from_string("PNG"))))
+}

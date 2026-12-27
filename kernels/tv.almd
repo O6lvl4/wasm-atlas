@@ -1,0 +1,172 @@
+// What the TV apps decide: what a key means, which page of the programme guide it leads to, where a
+// schedule's boxes and a shelf's cards go, which card has the focus, when a subtitle shows and in
+// which language. The pages only pass keys in and put the answers on the screen.
+//
+// JSON is read field by field: with almide 0.71.3 a `type T: Codec` anywhere in a `--host js` module
+// stops the build ("--host js cannot marshal parameter `_r` of `T.__erratw_int`"), local type or not.
+import json
+
+// ---- remote controls --------------------------------------------------------
+
+// Key codes as Tizen, webOS, Android's WebView and a keyboard send them.
+fn remote(code: Int) -> String = match code {
+  37 => "Left", 38 => "Up", 39 => "Right", 40 => "Down", 13 => "Enter",
+  27 => "Back", 461 => "Back", 10009 => "Back", 166 => "Back",
+  427 => "ChannelUp", 428 => "ChannelDown", 33 => "ChannelUp", 34 => "ChannelDown",
+  417 => "Forward", 412 => "Rewind", 403 => "Red", 406 => "Blue",
+  _ => "",
+}
+
+type Key = { name: String, code: Int }
+
+// The keys worth asking the TV for: those it has that mean something here. The arrows, Enter and
+// Back are always sent and must not be registered.
+fn worth_registering(supported: List[Key]) -> List[String] =
+  supported |> list.filter((k) => list.contains(["ChannelUp", "ChannelDown", "Forward", "Rewind", "Red", "Blue"], remote(k.code))) |> list.map((k) => k.name)
+
+// ---- programme guide (32) -----------------------------------------------------
+
+type Programme = { channel: String, time: String, title: String }
+type Guide = { page: Int, pages: Int, label: String, moved: Bool, rows: List[Programme] }
+
+fn clock(minutes: Int) -> String =
+  "${string.pad_start(int.to_string(minutes / 60), 2, "0")}:${string.pad_start(int.to_string(minutes % 60), 2, "0")}"
+
+// A made-up day: 20 channels with a programme every 90 minutes, 12 to a page.
+local fn programmes() -> List[Programme] =
+  list.range(0, 20) |> list.flat_map((c) => list.range(0, 16) |> list.map((k) =>
+    { channel: "${int.to_string(c + 1)}ch", time: clock(k * 90), title: "番組 ${int.to_string(c + 1)}-${int.to_string(k + 1)}" }))
+
+// The dedicated keys jump, the arrows step: every page can be reached without the former.
+fn guide(page: Int, key: String) -> Guide = {
+  let all = programmes()
+  let pages = (list.len(all) + 11) / 12
+  let to = match key {
+    "Right" => page + 1, "Down" => page + 1, "ChannelUp" => page + 1,
+    "Left" => page - 1, "Up" => page - 1, "ChannelDown" => page - 1,
+    "Forward" => page + 5, "Rewind" => page - 5, "Red" => 0, "Blue" => pages - 1,
+    _ => page,
+  }
+  let at = int.clamp(to, 0, pages - 1)
+  { page: at, pages: pages, label: "${int.to_string(at + 1)} / ${int.to_string(pages)} ページ", moved: at != page, rows: all |> list.drop(at * 12) |> list.take(12) }
+}
+
+// ---- schedule (33) --------------------------------------------------------------
+
+type Event = { id: Int, start: Int, end: Int, name: String }
+type Box = { id: Int, x: Int, y: Int, w: Int, h: Int, rgb: Int, name: String, time: String }
+type Hour = { x: Int, text: String }
+type Board = { hours: List[Hour], boxes: List[Box] }
+
+fn events() -> List[Event] = [
+  { id: 1, start: 540, end: 570, name: "朝会" }, { id: 2, start: 570, end: 690, name: "設計レビュー" }, { id: 3, start: 600, end: 660, name: "来客" },
+  { id: 4, start: 660, end: 720, name: "採用面接" }, { id: 5, start: 720, end: 780, name: "定例" }, { id: 6, start: 600, end: 900, name: "開発" },
+  { id: 7, start: 840, end: 900, name: "振り返り" }, { id: 8, start: 900, end: 1080, name: "全体会" },
+]
+
+fn reschedule(events: List[Event], id: Int, start: Int, end: Int) -> List[Event] =
+  events |> list.map((e) => if e.id == id then { ...e, start: start, end: end } else e)
+
+// 9:00 to 18:00 runs left to right under a header of `top` pixels. Events that overlap in time get
+// rows of their own: each takes the first row whose last event has ended.
+fn board(events: List[Event], w: Int, h: Int, top: Int) -> Board = {
+  let from = 540
+  let to = 1080
+  let sorted = events |> list.filter((e) => e.end > e.start and e.end > from and e.start < to) |> list.sort_with((a, b) =>
+    if a.start != b.start then a.start - b.start else a.id - b.id)
+  var free: List[Int] = []
+  var rows: List[(Event, Int)] = []
+  for e in sorted {
+    let row = list.find_index(free, (t) => t <= e.start) ?? list.len(free)
+    free = if row == list.len(free) then free + [e.end] else list.set(free, row, e.end)
+    rows = rows + [(e, row)]
+  }
+  let tall = (h - top) / int.max(1, list.len(free))
+  let at = (t: Int) => (int.clamp(t, from, to) - from) * w / (to - from)
+  let rgb = (id: Int) => (40 + id * 20) * 65536 + 90 * 256 + 255 - id * 20
+  { hours: list.range(9, 18) |> list.map((t) => { x: at(t * 60) + 4, text: clock(t * 60) }),
+    boxes: rows |> list.map(((e, row)) => { id: e.id, x: at(e.start), y: top + row * tall, w: at(e.end) - at(e.start), h: tall, rgb: rgb(e.id), name: e.name, time: clock(e.start) }) }
+}
+
+// ---- shelves of cards (34) ----------------------------------------------------------
+
+type Focus = { row: Int, col: Int, open: Bool }
+type Card = { x: Int, y: Int, w: Int, h: Int, text: String, chosen: Bool }
+
+fn shelves() -> List[Int] = [8, 5, 7, 3]
+
+local fn last(row: Int) -> Int = (list.get(shelves(), row) ?? 1) - 1
+
+// Moving between shelves keeps the column where the next shelf is long enough.
+fn focus(at: Focus, key: String) -> Focus = {
+  let go = (r: Int) => { let row = int.clamp(r, 0, list.len(shelves()) - 1); { row: row, col: int.min(at.col, last(row)), open: false } }
+  if at.open then (if key == "Back" then { ...at, open: false } else at)
+  else match key {
+    "Left" => { ...at, col: int.max(at.col - 1, 0) },
+    "Right" => { ...at, col: int.min(at.col + 1, last(at.row)) },
+    "Up" => go(at.row - 1),
+    "Down" => go(at.row + 1),
+    "Enter" => { ...at, open: true },
+    _ => at,
+  }
+}
+
+// Every card's place on a w × h screen, scrolled so that the chosen one is in it.
+fn cards(at: Focus, w: Int, h: Int) -> List[Card] = {
+  let wide = 220
+  let tall = 104
+  let gap = 16
+  let left = int.max(0, at.col * (wide + gap) + wide + 2 * gap - w)
+  let up = int.max(0, at.row * (tall + gap) + tall + 2 * gap - h)
+  list.enumerate(shelves()) |> list.flat_map(((r, n)) => list.range(0, n) |> list.map((c) => {
+    let shift = if r == at.row then left else 0
+    { x: gap + c * (wide + gap) - shift, y: gap + r * (tall + gap) - up, w: wide, h: tall,
+      text: "棚${int.to_string(r + 1)} 動画${int.to_string(c + 1)}", chosen: r == at.row and c == at.col }
+  }))
+}
+
+// ---- subtitles (35) -------------------------------------------------------------------
+
+type Cue = { start: Int, end: Int, text: String }
+
+local fn whole(v: Value, key: String) -> Int! = value.get_int(v, key) |> option.to_result("the subtitle file has no ${key}")
+
+// A subtitle file made for another cut of the film: times are scaled by num/den (25 fps to 23.976
+// is 25025/24000), then shifted. Milliseconds, rounded to the nearest.
+fn subtitles(file: String) -> List[Cue]! = {
+  let film = json.parse(file)!
+  let num = whole(film, "num")!
+  let den = whole(film, "den")!
+  let shift = whole(film, "shift")!
+  let at = (t: Int) => (t * num + den / 2) / den + shift
+  let cues = (value.get_array(film, "cues") ?? []) |> list.map((c) =>
+    { start: int.max(at(whole(c, "start")!), 0), end: at(whole(c, "end")!), text: value.get_string(c, "text") ?? "" })!
+  cues |> list.filter((c) => c.end > c.start)
+}
+
+type Choice = { track: Int, label: String, enabled: Bool }
+
+// The language button: off, each language in turn, off again. Without track support it is dead.
+fn next_language(labels: List[String], track: Int, supported: Bool, press: Bool) -> Choice = {
+  let to = if not press then track else if track + 1 >= list.len(labels) then -1 else track + 1
+  if not supported then { track: -1, label: "字幕: 非対応", enabled: false }
+  else { track: to, label: "字幕: ${list.get(labels, to) ?? "切"}", enabled: true }
+}
+
+test "arrows alone reach every page" {
+  let end = list.range(0, 40) |> list.fold(0, (p, _) => guide(p, "Right").page)
+  assert_eq(end, 26)
+}
+
+test "a shorter shelf clamps the column" {
+  assert_eq(focus({ row: 0, col: 7, open: false }, "Down").col, 4)
+}
+
+test "two that overlap are on two rows" {
+  let b = board([{ id: 1, start: 540, end: 600, name: "a" }, { id: 2, start: 570, end: 630, name: "b" }], 1080, 120, 20)
+  assert_eq(b.boxes |> list.map((x) => x.y), [20, 70])
+}
+
+test "the language button goes round" {
+  assert_eq(next_language(["日本語", "English"], 1, true, true).track, -1)
+}

@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>字幕の切り替え</title><link rel="stylesheet" href="page.css">
+<h1>字幕の切り替え</h1><video id="v" src="data/movie.mp4" preload="auto" muted playsinline style="width:80vw;max-height:70vh;background:#000"></video><p><button id="lang"></button></p>
+<script type="module">
+// 35: subtitles made for another cut of the film, corrected in Wasm and shown through TextTrack.
+import { report, get, engine, device } from './host.js'
+import * as k from './tv.js'
+const v = document.getElementById('v'), b = document.getElementById('lang'), q = new URLSearchParams(location.search), labels = ['日本語', 'English'], tracks = []
+;(async () => {
+  await k.init()
+  // Android's asset loader answers no range requests, without which a film cannot be moved.
+  if (q.has('blob')) v.src = URL.createObjectURL(await get('data/movie.mp4', 'blob'))
+  const supported = q.get('without') !== 'texttrack' && typeof v.addTextTrack === 'function' && typeof window.VTTCue === 'function'
+  let now = -1
+  const button = press => { const c = k.next_language(labels, now, supported, press); now = c.track; b.textContent = c.label; b.disabled = !c.enabled; tracks.forEach((t, i) => { t.mode = i === now ? 'showing' : 'disabled' }) }
+  if (supported) for (const [i, lang] of ['ja', 'en'].entries()) {
+    const t = v.addTextTrack('subtitles', labels[i], lang); tracks.push(t)
+    for (const c of k.subtitles(await get(`data/subtitles.${lang}.json`))) t.addCue(new VTTCue(c.start / 1000, c.end / 1000, c.text))
+  }
+  button(false); b.onclick = () => button(true)
+  window.seek = async s => {
+    await new Promise(ok => { v.onseeked = ok; v.currentTime = s }); await new Promise(r => setTimeout(r, 300))
+    report('seek', { wanted: s, at: v.currentTime, button: b.textContent, cues: now < 0 ? [] : [...tracks[now].activeCues].map(c => c.text) })
+  }
+  if (v.readyState < 1) await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('動画を開けません: ' + v.error?.message)) })
+  report('player', { supported, disabled: b.disabled, button: b.textContent, duration: v.duration, tracks: tracks.map(t => t.language), engine, ...device() })
+  b.focus()
+  if (q.has('demo')) for (let i = 0; i < 3; i++) { b.click(); for (const s of [3.2, 12.6, 25.4]) await seek(s) }
+})()
+</script></html>

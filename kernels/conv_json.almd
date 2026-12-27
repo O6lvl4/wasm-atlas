@@ -1,0 +1,17 @@
+// A converter the desktop app of item 44 loads: CSV in, a JSON array of objects out.
+import io
+
+fn quote(s: String) -> String = "\"" + (s |> string.replace("\\", "\\\\") |> string.replace("\"", "\\\"")) + "\""
+
+fn convert(text: String) -> String = {
+  let rows = string.lines(text) |> list.filter((l) => l != "") |> list.map((l) => string.split(l, ","))
+  let head = list.get(rows, 0) ?? []
+  let objects = list.drop(rows, 1) |> list.map((r) =>
+    "{" + (list.zip(head, r) |> list.map(((k, v)) => "${quote(k)}:${if int.parse(v)? != none then v else quote(v)}") |> list.join(",")) + "}")
+  "[" + list.join(objects, ",") + "]\n"
+}
+
+effect fn main() -> Unit =
+  io.write(io.stdout()!, bytes.from_string(convert(bytes.to_string(io.read_to_end(io.stdin()!)!)!)))!
+
+test "numbers stay numbers" { assert_eq(convert("a,b\nx,1\n"), "[{\"a\":\"x\",\"b\":1}]\n") }

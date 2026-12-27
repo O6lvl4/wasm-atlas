@@ -1,0 +1,14 @@
+// The other converter of item 44: CSV in, a Markdown table out.
+import io
+
+fn convert(text: String) -> String = {
+  let rows = string.lines(text) |> list.filter((l) => l != "") |> list.map((l) => string.split(l, ",") |> list.map((c) => string.replace(c, "|", "\\|")))
+  let line = (cells: List[String]) => "| ${list.join(cells, " | ")} |\n"
+  let head = list.get(rows, 0) ?? []
+  line(head) + line(head |> list.map((_) => "---")) + (list.drop(rows, 1) |> list.map(line) |> list.join(""))
+}
+
+effect fn main() -> Unit =
+  io.write(io.stdout()!, bytes.from_string(convert(bytes.to_string(io.read_to_end(io.stdin()!)!)!)))!
+
+test "a bar in a cell" { assert_eq(convert("a\nx|y\n"), "| a |\n| --- |\n| x\\|y |\n") }

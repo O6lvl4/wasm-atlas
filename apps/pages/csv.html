@@ -1,0 +1,11 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CSVの集計</title><link rel="stylesheet" href="page.css">
+<h1>CSVの集計</h1><p id="p">ここに CSV をドラッグ</p><table id="t"></table>
+<script type="module">
+// 41: the table for a CSV dropped on the window. The app calls window.open_csv(name, text).
+import { report, fill } from './host.js'
+import * as k from './desk.js'
+await k.init()
+const p = document.getElementById('p'), t = document.getElementById('t')
+window.open_csv = (name, text) => { const s = k.totals(name, text); p.textContent = s.title; report('table', { title: p.textContent, cells: fill(t, s.rows) }) }
+report('ready')
+</script></html>

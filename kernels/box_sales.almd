@@ -1,0 +1,27 @@
+// The Linux command item 38 runs in a box on the phone: sales per shop out of CSV on standard input.
+// Built twice: a static Linux arm64 program (scripts/build.d/apps.sh) and, as everything here, Wasm.
+import io
+
+type Sum = { shop: String, count: Int, yen: Int }
+
+fn sums(csv: String) -> List[Sum]! = {
+  var out: Map[String, Sum] = map.new()
+  for (i, l) in list.enumerate(string.lines(csv)) |> list.drop(1) |> list.filter(((_, l)) => string.trim(l) != "") {
+    let cells = string.split(l, ",")
+    guard list.len(cells) == 4 else err("line ${int.to_string(i + 1)} is not shop,item,quantity,price")
+    let cell = (k: Int) => string.trim(list.get(cells, k) ?? "")
+    let yen = int.parse(cell(2))! * int.parse(cell(3))!
+    out = map.upsert(out, cell(0), { shop: cell(0), count: 1, yen: yen }, (s) => { ...s, count: s.count + 1, yen: s.yen + yen })
+  }
+  map.values(out) |> list.sort_with((a, b) => if a.yen != b.yen then b.yen - a.yen else string.compare(a.shop, b.shop))
+}
+
+effect fn main() -> Unit = {
+  let rows = sums(bytes.to_string(io.read_to_end(io.stdin()!)!)!)!
+  for r in rows { println("${r.shop}\t${int.to_string(r.count)}\t${int.to_string(r.yen)}") }
+}
+
+test "largest first" {
+  let s = sums("shop,item,quantity,price\nA,x,1,100\nB,y,2,100\nA,z,1,50\n")!
+  assert_eq(s |> list.map((x) => (x.shop, x.count, x.yen)), [("B", 1, 200), ("A", 2, 150)])
+}

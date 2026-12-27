@@ -1,0 +1,10 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>gate</title>
+<script type="module">
+// 37: the app's own copy of the module, in a web view of its own that no other page can reach.
+// It decides what a message from the page may put on the card.
+import { report } from './host.js'
+import * as k from './device.js'
+await k.init()
+window.admit = message => { try { return k.admit(message) } catch (e) { return { refused: e.message } } }
+report('gate')
+</script></html>

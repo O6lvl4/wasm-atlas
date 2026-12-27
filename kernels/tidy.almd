@@ -1,0 +1,37 @@
+// The data-tidying command of item 45, the same file on every OS.
+//   tidy FILE   CSV lines trimmed, blank ones and repeats dropped, sorted by the first column.
+// Output always ends lines with LF. Exit 0; 2 when some line has the wrong number of cells
+// (the good ones are still written); 1 when the file cannot be read.
+import env
+import fs
+import io
+import process
+
+type Tidy = { lines: List[String], bad: List[Int] }
+
+fn tidy(text: String) -> Tidy = {
+  let clean = string.lines(string.strip_prefix(text, "\u{FEFF}") ?? text) |> list.enumerate
+    |> list.map(((i, l)) => (i + 1, string.split(l, ",") |> list.map(string.trim)))
+    |> list.filter(((_, cells)) => list.any(cells, (c) => c != ""))
+  let width = match list.get(clean, 0) { some((_, h)) => list.len(h), none => 0 }
+  let good = clean |> list.filter(((_, cells)) => list.len(cells) == width) |> list.map(((_, cells)) => list.join(cells, ","))
+  let body = list.drop(good, 1) |> list.sort |> list.dedup
+  { lines: list.take(good, 1) + body, bad: clean |> list.filter(((_, cells)) => list.len(cells) != width) |> list.map(((i, _)) => i) }
+}
+
+effect fn main() -> Unit = {
+  let path = list.get(env.args(), 0) ?? "input.csv"
+  match fs.read_text(path) {
+    err(e) => { eprintln("tidy: ${path}: ${e}"); process.exit(1) },
+    ok(text) => {
+      let t = tidy(text)
+      io.write(io.stdout()!, bytes.from_string(t.lines |> list.map((l) => l + "\n") |> list.join("")))!
+      for n in t.bad { eprintln("tidy: line ${int.to_string(n)} has the wrong number of cells") }
+      if list.is_empty(t.bad) then () else process.exit(2)
+    },
+  }
+}
+
+test "repeats after trimming" {
+  assert_eq(tidy("k,v\r\nb, 2\r\n\r\na,1\r\nb,2\r\n").lines, ["k,v", "a,1", "b,2"])
+}

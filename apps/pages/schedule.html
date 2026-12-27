@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>予定表</title><link rel="stylesheet" href="page.css">
+<h1>予定表</h1><canvas id="c" width="1920" height="1080" style="width:100%"></canvas><p id="os">このテレビのブラウザは古く、動きません（probe.html で理由が出ます）</p>
+<script type="module">
+// 33: a wall schedule. Wasm places the boxes, Canvas 2D paints them. Left and right move event 3.
+import { report, engine, device } from './host.js'
+import * as k from './tv.js'
+const c = document.getElementById('c'), g = c.getContext('2d', { alpha: false, willReadFrequently: true })
+let events
+function draw(what) {
+  const { hours, boxes } = k.board(events, c.width, c.height, 80), css = rgb => `rgb(${rgb >> 16},${rgb >> 8 & 255},${rgb & 255})`
+  g.fillStyle = '#0b1220'; g.fillRect(0, 0, c.width, c.height)
+  g.font = '28px sans-serif'; g.fillStyle = '#fff'; for (const h of hours) g.fillText(h.text, h.x, 40)
+  for (const b of boxes) { g.fillStyle = css(b.rgb); g.fillRect(b.x, b.y, b.w, b.h) }
+  // How much of each box survived the others, counted on the canvas before the names go on top.
+  const px = g.getImageData(0, 0, c.width, c.height).data, seen = {}; for (let i = 0; i < px.length; i += 4) { const v = px[i] << 16 | px[i + 1] << 8 | px[i + 2]; seen[v] = (seen[v] || 0) + 1 }
+  g.fillStyle = '#fff'; for (const b of boxes) { g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip(); g.fillText(b.name, b.x + 10, b.y + 40); g.fillText(b.time, b.x + 10, b.y + 80); g.restore() }
+  report('draw', { what, events, boxes: boxes.map(b => ({ ...b, pixels: seen[b.rgb] || 0 })) })
+}
+const move = (id, start, end) => { events = k.reschedule(events, id, start, end); draw(`予定 ${id} を変更`) }
+;(async () => {
+  try { await k.init() } catch (e) { report('unsupported', { why: String(e), engine, ...device() }); document.getElementById('os').textContent = 'このテレビでは動きません: ' + e; return }
+  const d = device(); document.getElementById('os').textContent = `${d.os ?? 'OS 不明'} / ${engine}`
+  report('os', { engine, ...d })
+  events = k.events(); draw('最初')
+  addEventListener('keydown', e => { const by = { Left: -30, Right: 30 }[k.remote(e.keyCode)], x = events[2]; if (by) move(3, x.start + by, x.end + by) })
+  if (new URLSearchParams(location.search).has('demo')) for (const m of [[3, 690, 780], [4, 540, 1080], [6, 610, 640]]) { await new Promise(r => setTimeout(r, 1500)); move(...m) }
+})()
+</script></html>

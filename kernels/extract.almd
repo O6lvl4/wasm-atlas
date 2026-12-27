@@ -1,0 +1,12 @@
+// First half of a pipe: the amount column of the "paid" rows of an order list on stdin, one per line.
+// Rows are id,status,amount.
+import io
+
+effect fn main() -> Unit = {
+  for line in string.split(io.read_all(), "\n") {
+    match string.split(line, ",") {
+      [_, "paid", amount] => println(amount),
+      _ => (),
+    }
+  }
+}

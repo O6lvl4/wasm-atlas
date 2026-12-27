@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>写真の印刷サイズ</title><link rel="stylesheet" href="page.css">
+<h1>写真の印刷サイズ</h1><table id="t"></table>
+<script type="module">
+// 36: the size of each bundled photo on paper, worked out in the device.
+import { report, get, engine, fill } from './host.js'
+import * as k from './device.js'
+await k.init()
+const rows = []
+for (const name of await get('data/photos.json', 'json')) rows.push({ name, ...k.print_size(new Uint8Array(await get(`data/${name}`, 'arrayBuffer')), 300) })
+const shown = fill(document.getElementById('t'), rows.map(r => [r.name, r.says]))
+const outside = await fetch('https://example.com/', { mode: 'no-cors', cache: 'no-store' }).then(() => 'reached', () => 'unreachable')
+report('print', { rows, shown, engine, outside, online: navigator.onLine })
+</script></html>

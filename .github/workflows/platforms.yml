@@ -1,0 +1,67 @@
+# The machines that are not this repository's Mac: items 1, 42, 43 and 45.
+# Each uploads one JSON. To judge them, from the repository:
+#   gh run download <run id> --dir tmp/ci && mkdir -p evidence/ci && cp tmp/ci/*/*.json evidence/ci/ && npm run check 1 42 43 45
+name: platforms
+on:
+  push:
+    paths: [fixtures/ci/**, apps/pages/**, apps/gtk/**, apps/windows/**, scripts/ci.mjs, .github/workflows/platforms.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-24.04, file: x86_64-linux.tar.xz, sha256: d9ba28a44c5eef07c6ca9290264433087895a601aef48ba7ea37d92922fdca9b }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm, file: aarch64-linux.tar.xz, sha256: 58149ae79333e859908004dfeeac34648bf47b69a82e255a7971693365f829ca }
+          - { name: windows-x64, runner: windows-2025, file: x86_64-windows.zip, sha256: 7dd398f6c5347d5f0b421fb13c3805ee0e1c08198d2fc499cdcedb539bb986c6 }
+          - { name: macos-arm64, runner: macos-15, file: aarch64-macos.tar.xz, sha256: 3b4db97627b6f58737f9fda994a861a49a38044382eaf357625233361fa57ef3 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: wasmtime 52.0.1
+        env:
+          FILE: wasmtime-v52.0.1-${{ matrix.file }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          curl -sSfL -o "$FILE" "https://github.com/bytecodealliance/wasmtime/releases/download/v52.0.1/$FILE"
+          node -e 'const h = require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex"); if (h !== process.argv[2]) throw new Error("wrong file: " + h)' "$FILE" "$SHA256"
+          mkdir wasmtime
+          case "$FILE" in
+            *.zip) 7z x -y -owasmtime-zip "$FILE" > /dev/null && mv wasmtime-zip/*/* wasmtime/ ;;
+            *) tar xf "$FILE" -C wasmtime --strip-components 1 ;;
+          esac
+      - name: WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends python3-gi gir1.2-webkit-6.0 gir1.2-gtk-4.0 xvfb xauth
+      - name: WebView2 runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          if (-not (Test-Path $key)) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile setup.exe
+            Start-Process -Wait ./setup.exe -ArgumentList '/silent', '/install'
+          }
+          (Get-ItemProperty $key).pv
+      - run: node scripts/ci.mjs "./wasmtime/wasmtime${{ runner.os == 'Windows' && '.exe' || '' }}" "evidence-out/${{ matrix.name }}.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ matrix.name }}
+          path: evidence-out/${{ matrix.name }}.json
+          if-no-files-found: error

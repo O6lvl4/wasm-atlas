@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>番組表</title><link rel="stylesheet" href="page.css">
+<h1>番組表</h1><p id="keys"></p><p id="p"></p><table id="t" style="font-size:22px"></table>
+<script type="module">
+// 32: a programme guide paged by a Samsung remote. Runs as a Tizen app, where `tizen` exists.
+import { report, engine, device, fill } from './host.js'
+import * as k from './tv.js'
+;(async () => {
+  await k.init()
+  // Ask which keys this TV's remote can send, and take only those that mean something here.
+  const input = window.tizen?.tvinputdevice, supported = input ? input.getSupportedKeys().map(x => ({ name: x.name, code: x.code })) : []
+  const wanted = k.worth_registering(supported), refused = []
+  for (const name of wanted) try { input.registerKey(name) } catch (e) { refused.push(`${name}: ${e.name}`) }
+  document.getElementById('keys').textContent = supported.length ? `使えるキー ${supported.length} 個: ${supported.map(x => x.name).join(' ')}` : 'リモコンのキーを列挙できません。方向キーで操作します'
+  let page = 0
+  const press = (key, code) => {
+    const g = k.guide(page, key); page = g.page
+    document.getElementById('p').textContent = g.label
+    report('page', { key, code, page, pages: g.pages, moved: g.moved, rows: fill(document.getElementById('t'), g.rows.map(r => [r.channel, r.time, r.title])) })
+  }
+  addEventListener('keydown', e => press(k.remote(e.keyCode), e.keyCode))
+  report('keys', { supported, wanted, refused, engine, ...device() })
+  press('', 0)
+})()
+</script></html>

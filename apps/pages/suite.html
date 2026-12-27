@@ -1,0 +1,14 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>端末間の比較</title><link rel="stylesheet" href="page.css">
+<h1>端末間の比較</h1><p id="p"></p>
+<script type="module">
+// 40: the same hundred inputs on every engine, with how long they took.
+import { report, get, engine } from './host.js'
+import * as k from './device.js'
+const wasm = await get('device.wasm', 'arrayBuffer')
+const t0 = performance.now(); await k.init(wasm); const start_ms = performance.now() - t0
+const pass = () => { const t = performance.now(), answers = Array.from({ length: 100 }, (_, i) => k.answer(i)); return { answers, ms: performance.now() - t } }
+const first = pass(), later = Array.from({ length: 20 }, pass)
+const ms = k.median(later.map(x => x.ms))
+document.getElementById('p').textContent = `100 件 ${ms} ms`
+report('suite', { answers: first.answers, steady: later.every(x => String(x.answers) === String(first.answers)), start_ms, first_ms: first.ms, ms, engine })
+</script></html>

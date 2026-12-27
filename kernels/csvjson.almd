@@ -1,0 +1,31 @@
+// CSV on stdin (first line: names) to JSON lines on stdout. Quoted fields as in RFC 4180.
+import io
+import json
+
+fn fields(line: String) -> List[String] = {
+  var out: List[String] = []
+  var cur = ""
+  var quoted = false
+  var closing = false
+  for ch in string.to_list(line) {
+    if quoted then {
+      if closing then {
+        if ch == "\"" then { cur = cur + "\""; closing = false }
+        else { quoted = false; closing = false; if ch == "," then { out = out + [cur]; cur = "" } else { cur = cur + ch } }
+      } else { if ch == "\"" then { closing = true } else { cur = cur + ch } }
+    } else {
+      if ch == "\"" then { quoted = true }
+      else { if ch == "," then { out = out + [cur]; cur = "" } else { cur = cur + ch } }
+    }
+  }
+  out + [cur]
+}
+
+effect fn main() -> Unit = {
+  let lines = io.read_all() |> string.split("\n") |> list.filter((l) => l != "")
+  let names = fields(list.get(lines, 0) ?? "")
+  for line in list.drop(lines, 1) {
+    let pairs = list.zip(names, fields(line)) |> list.map((p) => { let (k, v) = p; json.stringify(value.string(k)) + ":" + json.stringify(value.string(v)) })
+    println("{" + list.join(pairs, ",") + "}")
+  }
+}

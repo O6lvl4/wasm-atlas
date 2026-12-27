@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>伝票の集計</title><link rel="stylesheet" href="page.css">
+<h1>伝票の集計</h1><p>集計は下のカードに出ます。</p><button id="again">もう一度集計</button>
+<script type="module">
+// 37: totals from Wasm for the app's SwiftUI card. window.step(n) is one turn of the check.
+import { report, get } from './host.js'
+import * as k from './device.js'
+await k.init()
+const files = [await get('data/slip.json'), await get('data/slip-corrected.json')]
+const card = body => webkit.messageHandlers.card.postMessage(body)
+let now = 0
+window.step = n => { if (n < 2) { now = n; card(k.tally(files[now])) } else for (const bad of window.bad) card(bad) }
+// What a page must not be able to put on the card: every one of these differs from what is shown.
+const good = { slip: 'S-9999', lines: 2, net: 900, tax: 74, total: 974 }
+window.bad = [null, 'S-9999', [], {}, { ...good, total: '974' }, { ...good, total: 975 }, { ...good, net: -1, tax: 1, total: 0 }, { ...good, net: 900.5, total: 974.5 },
+  { ...good, slip: '' }, { ...good, slip: 'x'.repeat(500) }, { ...good, lines: true }, { ...good, extra: 1 }, { slip: 'S-9999', total: 974 }]
+document.getElementById('again').onclick = () => step(now)
+report('ready')
+</script></html>

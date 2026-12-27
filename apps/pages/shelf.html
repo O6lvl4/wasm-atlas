@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>動画の棚</title><link rel="stylesheet" href="page.css">
+<h1>動画の棚</h1><div id="s"></div><dialog id="d"></dialog><style>body{padding:0;overflow:hidden}h1{display:none}.c{position:absolute;border-radius:10px;background:#18222f;padding:12px}.on{outline:5px solid #42e0e7;background:#16324a}dialog{background:#16324a;color:#fff;border:0;width:70vw;height:60vh;font-size:28px}</style>
+<script type="module">
+// 34: shelves of cards driven by a remote. Which card is chosen and where each one goes is Wasm's.
+import { report, engine } from './host.js'
+import * as k from './tv.js'
+await k.init()
+const s = document.getElementById('s'), d = document.getElementById('d')
+let at = { row: 0, col: 0, open: false }
+function show(key) {
+  const cards = k.cards(at, innerWidth, innerHeight)
+  s.replaceChildren(...cards.map(c => { const e = document.createElement('div'); e.className = c.chosen ? 'c on' : 'c'; e.textContent = c.text; e.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`; return e }))
+  const on = s.querySelector('.on')
+  if (at.open && !d.open) { d.textContent = on.textContent; d.showModal() } else if (!at.open && d.open) d.close()
+  const b = on.getBoundingClientRect()
+  report('focus', { key, at, card: on.textContent, visible: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, detail: d.open ? d.textContent : null, engine })
+}
+const press = key => { at = k.focus(at, key); show(key) }
+addEventListener('keydown', e => { const key = k.remote(e.keyCode); if (key) { e.preventDefault(); press(key) } })
+d.addEventListener('cancel', e => e.preventDefault())
+window.back = () => { const open = at.open; if (open) press('Back'); return open }   // the app's back button
+show('')
+</script></html>

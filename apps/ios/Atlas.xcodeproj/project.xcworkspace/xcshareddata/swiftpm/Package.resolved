@@ -1,0 +1,14 @@
+{
+  "originHash" : "361f7fa05ad320f1b5d34313965cd4dc91803db1ef2d924042663dafd86208c8",
+  "pins" : [
+    {
+      "identity" : "nautra-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nautrahq/nautra-swift",
+      "state" : {
+        "revision" : "28fb9d3b57ddb7563bc07ff742745a9ae0f39d97"
+      }
+    }
+  ],
+  "version" : 3
+}

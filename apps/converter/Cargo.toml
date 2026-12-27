@@ -1,0 +1,18 @@
+[package]
+name = "atlas-converter"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+wasmtime = { version = "52", default-features = false, features = ["cranelift", "runtime", "std"] }
+wasmtime-wasi = { version = "52", default-features = false, features = ["p1"] }
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+
+[profile.release]
+debug = false
+strip = true
