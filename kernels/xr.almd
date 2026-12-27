@@ -1,0 +1,75 @@
+// Space geometry for the headset items: where the modules stand, what a ray
+// meets first, how far apart two points are, and when a pinch holds a part.
+import float
+import list
+import math
+
+type V = { x: Float, y: Float, z: Float }
+type Ball = { id: Int, at: V, r: Float }
+
+local fn sub(a: V, b: V) -> V = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
+local fn dot(a: V, b: V) -> Float = a.x * b.x + a.y * b.y + a.z * b.z
+
+fn distance(a: V, b: V) -> Float = {
+  let d = sub(a, b)
+  math.sqrt(dot(d, d))
+}
+
+// n modules on an arc in front of the viewer, one shelf per five.
+fn shelves(n: Int) -> List[Ball] =
+  list.range(0, n) |> list.map((i) => {
+    let a = (float.from(i % 5) - 2.0) * 0.35
+    { id: i + 1, at: { x: 1.5 * math.sin(a), y: 1.2 + 0.4 * float.from(i / 5), z: 0.0 - 1.5 * math.cos(a) }, r: 0.1 }
+  })
+
+// The id of the first ball a ray enters, 0 for a miss. `dir` has length 1.
+fn pick(from: V, dir: V, balls: List[Ball]) -> Int = {
+  var best = 0
+  var near = float.infinity()
+  for b in balls {
+    let to = sub(b.at, from)
+    let along = dot(to, dir)
+    let gap = dot(to, to) - along * along
+    if along > 0.0 and gap <= b.r * b.r then {
+      let t = along - math.sqrt(b.r * b.r - gap)
+      if t < near then {
+        near = t
+        best = b.id
+      } else ()
+    } else ()
+  }
+  best
+}
+
+type Hold = { closed: Bool, held: Int, grabs: Int, releases: Int }
+
+fn open_hand() -> Hold = { closed: false, held: 0, grabs: 0, releases: 0 }
+
+// One frame of a tracked hand. Closing needs 15 mm, opening 35 mm, so a
+// trembling pinch is one pinch. A lost hand lets go of nothing and moves nothing.
+fn pinch(h: Hold, tracked: Bool, thumb: V, index: V, balls: List[Ball]) -> Hold =
+  if not tracked then h else {
+    let gap = distance(thumb, index)
+    if not h.closed and gap <= 0.015 then {
+      let mid: V = { x: (thumb.x + index.x) / 2.0, y: (thumb.y + index.y) / 2.0, z: (thumb.z + index.z) / 2.0 }
+      let near = balls |> list.find((b) => distance(b.at, mid) <= b.r)
+      { ...h, closed: true, held: match near { some(b) => b.id, none => 0 }, grabs: h.grabs + 1 }
+    } else if h.closed and gap >= 0.035 then { ...h, closed: false, held: 0, releases: h.releases + 1 } else h
+  }
+
+test "the nearer of two balls on one ray" {
+  let o: V = { x: 0.0, y: 0.0, z: 0.0 }
+  let two: List[Ball] = [{ id: 1, at: { x: 0.0, y: 0.0, z: -3.0 }, r: 0.2 }, { id: 2, at: { x: 0.0, y: 0.05, z: -1.0 }, r: 0.2 }]
+  assert_eq(pick(o, { x: 0.0, y: 0.0, z: -1.0 }, two), 2)
+  assert_eq(pick(o, { x: 0.0, y: 0.0, z: 1.0 }, two), 0)
+}
+
+// A device may keep the hand listed and give no joints; the emulator drops the hand instead.
+test "a hand without joints neither grabs nor lets go" {
+  let o: V = { x: 0.0, y: 0.0, z: 0.0 }
+  let far: V = { x: 0.1, y: 0.0, z: 0.0 }
+  assert_eq(pinch(open_hand(), false, o, o, []).grabs, 0)
+  let shut = pinch(open_hand(), true, o, o, [])
+  assert(pinch(shut, false, o, far, []).closed)
+  assert_eq(pinch(shut, true, o, far, []).releases, 1)
+}

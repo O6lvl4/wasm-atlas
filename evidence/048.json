@@ -1,0 +1,48 @@
+{
+  "id": 48,
+  "name": "AR仮置き",
+  "status": "partial",
+  "condition": "対応端末で床を検出した位置に1台だけ置けて、未検出時には確定できない。",
+  "checks": [
+    {
+      "what": "床を検出していないときは確定できない",
+      "ok": true,
+      "detail": {
+        "floor": null,
+        "placed": 0,
+        "refused": 1
+      }
+    },
+    {
+      "what": "検出した床の位置に置ける",
+      "ok": true,
+      "detail": [
+        {
+          "id": 1,
+          "at": {
+            "x": -3.469446951953614e-18,
+            "y": -0.00004964813342667185,
+            "z": -0.6220664978027344
+          },
+          "r": 0.3
+        }
+      ]
+    },
+    {
+      "what": "2回押しても1台だけ",
+      "ok": true,
+      "detail": 1
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "AR 対応端末の代わりに WebXR エミュレーターと合成の部屋（IWER SEM）"
+  ],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:09:45.695Z",
+  "took_ms": 1693
+}

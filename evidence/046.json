@@ -1,0 +1,33 @@
+{
+  "id": 46,
+  "name": "VR空間配置",
+  "status": "partial",
+  "condition": "対応ヘッドセットで視点を左右に移してもノードの相対位置が保たれる。",
+  "checks": [
+    {
+      "what": "立体視の2つの視点で 15 ノードを描いた",
+      "ok": true
+    },
+    {
+      "what": "視点を左右に移してもノード同士の相対位置が同じ",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "視点の移動はそのまま見え方に出る",
+      "ok": true,
+      "detail": 0
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "対応ヘッドセットの代わりに WebXR エミュレーター（IWER の Quest 3）"
+  ],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:09:29.554Z",
+  "took_ms": 1002
+}

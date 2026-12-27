@@ -1,0 +1,7 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Wasm Atlas XR</title><style>body{background:#0b1220;color:#e8eef6;font:20px/1.6 system-ui;margin:24px}button{font:inherit;padding:.5em 1em;margin:.3em}</style>
+<h1>XR（46〜50）</h1><p>対応ヘッドセットまたは AR 対応端末のブラウザで、HTTPS で開いてください。</p>
+<button data-k="modules">46 VR 空間配置</button><button data-k="select">47 VR 選択</button><button data-k="place">48 AR 仮置き</button><button data-k="measure">49 AR 採寸</button><button data-k="hand">50 ハンド入力</button><pre id="out"></pre>
+<script type="module">import { start } from '/web/xr.js'
+const out = document.getElementById('out'), log = []
+document.onclick = async e => { const k = e.target.dataset.k; if (!k) return; try { const s = await start(k); const t = setInterval(() => { const m = s.metres; if (m && log.at(-1)?.metres !== m) log.push({ metres: m }); out.textContent = JSON.stringify({ kind: k, opened: s.opened, misses: s.misses, placed: s.balls.length, refused: s.refused, metres: s.metres, hold: s.hold, log }, null, 1) }, 200); s.session.addEventListener('end', () => clearInterval(t)) } catch (x) { out.textContent = '開始できません: ' + x.message } }
+</script></html>

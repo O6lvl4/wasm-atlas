@@ -2,7 +2,7 @@
 <title>Wasm Atlas</title>
 <style>body{background:#0b1220;color:#e8eef6;font:15px/1.6 system-ui;margin:24px}canvas{background:#000;max-width:100%;image-rendering:pixelated}pre{white-space:pre-wrap;color:#9fb3c8}</style>
 <h1 id="name"></h1><p id="done"></p><div id="stage"></div><pre id="out">…</pre>
-<script type="importmap">{"imports":{"apache-arrow":"/node_modules/apache-arrow/Arrow.dom.mjs","flatbuffers":"/node_modules/flatbuffers/mjs/flatbuffers.js","tslib":"/node_modules/tslib/tslib.es6.mjs"}}</script>
+<script type="importmap">{"imports":{"iwer":"/node_modules/iwer/build/iwer.module.js","apache-arrow":"/node_modules/apache-arrow/Arrow.dom.mjs","flatbuffers":"/node_modules/flatbuffers/mjs/flatbuffers.js","tslib":"/node_modules/tslib/tslib.es6.mjs"}}</script>
 <script type="module">
 const id = +new URLSearchParams(location.search).get('id'), nnn = String(id).padStart(3, '0')
 const it = (await (await fetch('/atlas/items.json')).json()).find(x => x.id === id)

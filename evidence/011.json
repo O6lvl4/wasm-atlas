@@ -12,6 +12,13 @@
       }
     },
     {
+      "what": "辺が画素の中心を通る格子でも、ちょうど1回ずつ",
+      "ok": true,
+      "detail": {
+        "1": 3600
+      }
+    },
+    {
       "what": "CLI の RGBA とブラウザの RGBA が一致",
       "ok": true,
       "detail": "efeae448a37a5fa66416fcdf2c5f641fbef665e66e6aed072ea7be55833c1322"
@@ -29,6 +36,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:02:21.179Z",
-  "took_ms": 613
+  "at": "2026-12-27T12:11:26.667Z",
+  "took_ms": 947
 }

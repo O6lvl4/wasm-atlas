@@ -1,0 +1,44 @@
+{
+  "id": 47,
+  "name": "VR選択",
+  "status": "partial",
+  "condition": "光線上に2個の部品を重ねた試験で手前だけが選ばれ、空振りでは何も開かない。",
+  "checks": [
+    {
+      "what": "重ねた2個のうち手前だけが選ばれる",
+      "ok": true,
+      "detail": [
+        2
+      ]
+    },
+    {
+      "what": "空振りの2回では何も開かない",
+      "ok": true,
+      "detail": {
+        "opened": [
+          2
+        ],
+        "misses": 2
+      }
+    },
+    {
+      "what": "手前を外すと奥が選ばれる",
+      "ok": true,
+      "detail": [
+        2,
+        1
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "対応ヘッドセットの代わりに WebXR エミュレーター（IWER の Quest 3）"
+  ],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:09:30.845Z",
+  "took_ms": 1287
+}
