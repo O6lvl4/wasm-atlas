@@ -7,6 +7,12 @@ export default async c => {
   const seen = { 'この Mac': Object.fromEntries(Object.keys(want).map(f => { const r = sh(wasmtime, ['run', '--dir', `${dir}::.`, 'build/tidy.wasm', f]); return [f, [r.code, r.text]] })) }
   c.env.engine = must(wasmtime, ['--version']).text.trim()
   const systems = new Set(['macos'])
+  // Linux here: a container on Docker's arm64 VM, with the Linux wasmtime of the same version.
+  const linux = at('.tools/wasmtime-v52.0.1-aarch64-linux')
+  if (existsSync(linux) && !sh('docker', ['info']).code) {
+    seen['Linux arm64（Docker）'] = Object.fromEntries(Object.keys(want).map(f => { const r = sh('docker', ['run', '--rm', '--name', 'atlas-tidy', '--network', 'none', '-v', `${linux}:/w:ro`, '-v', `${dir}:/d:ro`, '-v', `${at('build/tidy.wasm')}:/tidy.wasm:ro`, 'mirror.gcr.io/library/debian:trixie-slim', '/w/wasmtime', 'run', '--dir', '/d::.', '/tidy.wasm', f]); return [f, [r.code, r.text]] }))
+    systems.add('linux')
+  }
   for (const os of ['linux-x64', 'linux-arm64', 'windows-x64', 'macos-arm64']) {
     const f = at(`evidence/ci/${os}.json`); if (!existsSync(f)) continue
     const r = JSON.parse(readFileSync(f)); if (!r.tidy) continue

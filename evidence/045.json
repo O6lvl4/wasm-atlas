@@ -21,20 +21,38 @@
           ""
         ]
       }
+    },
+    {
+      "what": "Linux arm64（Docker）: 出力のバイト列と終了コード",
+      "ok": true,
+      "detail": {
+        "good.csv": [
+          0,
+          "品番,品名,数量\nA-1,ねじ,10\nB-2,ばね,3\nC-3,歯車,7\n"
+        ],
+        "bad.csv": [
+          2,
+          "k,v\na,1\nb,2\n"
+        ],
+        "missing.csv": [
+          1,
+          ""
+        ]
+      }
     }
   ],
   "measures": [
     {
       "what": "比べた OS",
-      "value": "この Mac"
+      "value": "この Mac、Linux arm64（Docker）"
     }
   ],
   "substitutes": [],
-  "blocked": "Linux と Windows での実行（CI のワークフロー platforms）",
+  "blocked": "Windows での実行（CI のワークフロー platforms）",
   "env": {
     "engine": "wasmtime 52.0.1 (f2806c6e8 2026-12-22)"
   },
   "error": null,
-  "at": "2026-12-27T13:11:24.969Z",
-  "took_ms": 99
+  "at": "2026-12-27T13:47:20.757Z",
+  "took_ms": 5424
 }
