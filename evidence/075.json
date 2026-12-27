@@ -1,0 +1,307 @@
+{
+  "id": 75,
+  "name": "複数CDN対応",
+  "status": "partial",
+  "condition": "両環境に20件のURLを渡し、ステータスと転送先が全件一致する。",
+  "checks": [
+    {
+      "what": "URL は 20 件",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "what": "http://example.com/ は両方で 301 http://www.example.com/",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/"
+        ],
+        [
+          301,
+          "http://www.example.com/"
+        ]
+      ]
+    },
+    {
+      "what": "http://example.com/about?x=1 は両方で 301 http://www.example.com/about?x=1",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/about?x=1"
+        ],
+        [
+          301,
+          "http://www.example.com/about?x=1"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/ は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/about は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/about.html は両方で 301 http://www.example.com/about",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/about"
+        ],
+        [
+          301,
+          "http://www.example.com/about"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/contact-us?ref=a&b=2 は両方で 301 http://www.example.com/contact?ref=a&b=2",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/contact?ref=a&b=2"
+        ],
+        [
+          301,
+          "http://www.example.com/contact?ref=a&b=2"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/blog/2019/03/hello は両方で 301 http://www.example.com/articles/hello",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/articles/hello"
+        ],
+        [
+          301,
+          "http://www.example.com/articles/hello"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/blog/2019/03/hello/?p=1 は両方で 301 http://www.example.com/articles/hello?p=1",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/articles/hello?p=1"
+        ],
+        [
+          301,
+          "http://www.example.com/articles/hello?p=1"
+        ]
+      ]
+    },
+    {
+      "what": "http://example.com/blog/2020/11/news は両方で 301 http://www.example.com/articles/news",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/articles/news"
+        ],
+        [
+          301,
+          "http://www.example.com/articles/news"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/blog/about/us/team は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/beta は両方で 410",
+      "ok": true,
+      "detail": [
+        [
+          410,
+          null
+        ],
+        [
+          410,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/campaign-2019/ は両方で 410",
+      "ok": true,
+      "detail": [
+        [
+          410,
+          null
+        ],
+        [
+          410,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/tmp/report は両方で 302 http://www.example.com/maintenance",
+      "ok": true,
+      "detail": [
+        [
+          302,
+          "http://www.example.com/maintenance"
+        ],
+        [
+          302,
+          "http://www.example.com/maintenance"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/docs/ は両方で 301 http://www.example.com/docs",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/docs"
+        ],
+        [
+          301,
+          "http://www.example.com/docs"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/docs/index.html は両方で 301 http://www.example.com/docs/",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/docs/"
+        ],
+        [
+          301,
+          "http://www.example.com/docs/"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/%E4%BC%9A%E7%A4%BE%E6%A6%82%E8%A6%81 は両方で 301 http://www.example.com/about",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/about"
+        ],
+        [
+          301,
+          "http://www.example.com/about"
+        ]
+      ]
+    },
+    {
+      "what": "http://shop.example.com/cart は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://shop.example.com/cart/ は両方で 301 http://shop.example.com/cart",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://shop.example.com/cart"
+        ],
+        [
+          301,
+          "http://shop.example.com/cart"
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/search?q=a%20b は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "http://www.example.com/articles/hello?utm_source=x は両方で 200",
+      "ok": true,
+      "detail": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "Cloudflare と Fastly の配信網の代わりに、それぞれの公式のローカル実行環境 workerd と Viceroy"
+  ],
+  "blocked": null,
+  "env": {
+    "redirect.wasm_sha256": "01c7c019e82d50c9f238eb293cf81303c7ea4d44f8ee9f6697d92d765c9bcbe5",
+    "workerd": "1.20261217.1",
+    "viceroy": "viceroy 0.23.0",
+    "fastly_module_sha256": "62e308107b3c5e2e1cdf776b063844c64ebf47111a6d92465e2636c8250b3eb6"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:19.409Z",
+  "took_ms": 282
+}

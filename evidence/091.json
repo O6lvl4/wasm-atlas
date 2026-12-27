@@ -1,0 +1,41 @@
+{
+  "id": 91,
+  "name": "HTTPヘッダ",
+  "status": "met",
+  "condition": "Envoyを通した応答だけに指定の版が表示される。",
+  "checks": [
+    {
+      "what": "Envoy を通した応答に、設定した版が付く",
+      "ok": true,
+      "detail": "1.2.0"
+    },
+    {
+      "what": "API を直接呼んだ応答には付かない",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "what": "本文はどちらも同じ",
+      "ok": true,
+      "detail": [
+        "{\"ok\":true}",
+        "{\"ok\":true}"
+      ]
+    },
+    {
+      "what": "API が別の版を名乗っても、フィルターの版 1 つだけになる",
+      "ok": true,
+      "detail": "1.2.0"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "envoy": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "filter_sha256": "fe5c5b315ca083a1a9455347aefcab3adbb0034a53551e84fe8b67dfa259ed10"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:20.399Z",
+  "took_ms": 989
+}

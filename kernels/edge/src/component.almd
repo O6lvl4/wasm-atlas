@@ -1,0 +1,55 @@
+// What a component's core module does beside its work: a place for the text that comes in,
+// and results laid out as the component model's canonical ABI has them. Used by the three
+// components below native/edge/wit/doc.wit; native/edge/component.wat gives the exports the
+// types that ABI wants.
+import bytes
+import ffi
+import list
+
+@extern(wasm, "abi", "address")
+local fn address(r: Region) -> Int = _
+
+var inbox: Region = ffi.region(bytes.new())
+
+// Where the other side writes a text of `size` bytes. A text already there may shrink.
+@export(wasm, "realloc", returns: address)
+effect fn realloc(old: Int, old_size: Int, size: Int) -> Region = {
+  if old == 0 then {
+    inbox = ffi.alloc(size)!
+  } else {
+    guard size <= old_size else err("cabi_realloc: ${old_size} to ${size} bytes")
+  }
+  inbox
+}
+
+mod effect fn text_in(n: Int) -> String = bytes.to_string_lossy(ffi.read(inbox, 0, n)!)
+
+// A string result: its address and length, then its bytes, in one block.
+mod effect fn string_out(text: String) -> Region = {
+  let b = bytes.from_string(text)
+  let out = ffi.alloc(8 + bytes.len(b))!
+  var head = bytes.new()
+  bytes.append_u32_le(head, address(out) + 8)
+  bytes.append_u32_le(head, bytes.len(b))
+  ffi.write(out, 0, head + b)!
+  out
+}
+
+// list<record { u32, string }>: address and count, a row of 12 bytes for each, the strings.
+mod effect fn rows_out(rows: List[(Int, String)]) -> Region = {
+  let count = list.len(rows)
+  let size = rows |> list.fold(0, (n, r) => n + string.byte_len(r.1))
+  let out = ffi.alloc(8 + count * 12 + size)!
+  var head = bytes.new()
+  var tail = bytes.new()
+  bytes.append_u32_le(head, address(out) + 8)
+  bytes.append_u32_le(head, count)
+  for (number, text) in rows {
+    bytes.append_u32_le(head, number)
+    bytes.append_u32_le(head, address(out) + 8 + count * 12 + bytes.len(tail))
+    bytes.append_u32_le(head, string.byte_len(text))
+    bytes.append_bytes(tail, bytes.from_string(text))
+  }
+  ffi.write(out, 0, head + tail)!
+  out
+}

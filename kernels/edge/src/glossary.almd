@@ -1,0 +1,24 @@
+// Item 97: an Extism plugin that asks the application's dictionary about every
+// word of its input. The dictionary stays in the application: `lookup` is a host
+// function that takes a block with the word and returns a block, or 0.
+import json
+import list
+import string
+import value
+import self.extism
+
+@extern(wasm, "extism:host/user", "lookup")
+local fn lookup(word: Int) -> Int = _
+
+local fn entry(word: String) -> Value = {
+  let found = lookup(extism.block_of(word))
+  let meaning = if found == 0 then "該当なし" else extism.block_text(found)
+  value.object([("word", value.string(word)), ("found", value.bool(found != 0)), ("meaning", value.string(meaning))])
+}
+
+@export(wasm, "explain")
+fn run() -> Bool = {
+  let words = string.split(string.replace(extism.input(), "\n", " "), " ") |> list.filter((w) => w != "")
+  extism.output(json.stringify(value.array(words |> list.map((w) => entry(w)))))
+  false
+}

@@ -1,0 +1,106 @@
+{
+  "id": 100,
+  "name": "部品の合成",
+  "status": "met",
+  "condition": "合成した部品を1回呼び出すだけで、改行形式が異なる2文書に同じ検査結果が返る。",
+  "checks": [
+    {
+      "what": "合成前の検査部品は、正規化の部品を必要としている",
+      "ok": true
+    },
+    {
+      "what": "合成した部品は 1 ファイルで、ほかの部品も WASI も必要としない",
+      "ok": true
+    },
+    {
+      "what": "LF と CRLF の文書に同じ検査結果が返る",
+      "ok": true,
+      "detail": {
+        "lf.md": [
+          [
+            1,
+            "「サーバ」は「サーバー」と書きます"
+          ],
+          [
+            4,
+            "TODO が残っています"
+          ],
+          [
+            5,
+            "行末に空白があります"
+          ]
+        ],
+        "crlf.md": [
+          [
+            1,
+            "「サーバ」は「サーバー」と書きます"
+          ],
+          [
+            4,
+            "TODO が残っています"
+          ],
+          [
+            5,
+            "行末に空白があります"
+          ]
+        ]
+      }
+    },
+    {
+      "what": "CR だけの文書と BOM つきの文書も同じ",
+      "ok": true,
+      "detail": {
+        "cr.md": [
+          [
+            1,
+            "「サーバ」は「サーバー」と書きます"
+          ],
+          [
+            4,
+            "TODO が残っています"
+          ],
+          [
+            5,
+            "行末に空白があります"
+          ]
+        ],
+        "bom.md": [
+          [
+            1,
+            "「サーバ」は「サーバー」と書きます"
+          ],
+          [
+            4,
+            "TODO が残っています"
+          ],
+          [
+            5,
+            "行末に空白があります"
+          ]
+        ]
+      }
+    },
+    {
+      "what": "正規化の部品がなければ、2 文書の結果は違う",
+      "ok": true,
+      "detail": {
+        "lf": 3,
+        "crlf": 8
+      }
+    },
+    {
+      "what": "合成前の検査部品だけでは動かない",
+      "ok": true,
+      "detail": "Error: component imports instance `atlas:doc/normalizer@0.1.0`, but a matching implementation was not found in the linker  Caused by:     0: instance export `normalize` has the wrong type"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "composed_sha256": "91ade63ab89e310d7bc834b7dae5983cce9b0bc0b51e960e817c7ad8535d2e78"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:25.097Z",
+  "took_ms": 83
+}

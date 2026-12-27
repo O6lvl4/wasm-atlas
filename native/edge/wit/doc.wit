@@ -1,0 +1,32 @@
+// The contract of items 98-100: extensions that read a document.
+package atlas:doc@0.1.0;
+
+interface checker {
+  record finding {
+    // counted from 1
+    line: u32,
+    message: string,
+  }
+  // The findings, in the order of the lines.
+  check: func(text: string) -> list<finding>;
+}
+
+interface normalizer {
+  // The same text with LF line ends, no byte order mark, and one LF at the end.
+  normalize: func(text: string) -> string;
+}
+
+// What a host runs. The Almide, Rust and Go checkers are this.
+world checker-plugin {
+  export checker;
+}
+
+world normalizer-plugin {
+  export normalizer;
+}
+
+// A checker that hands the document to a normalizer first; wac fills the import in.
+world normalizing-checker {
+  import normalizer;
+  export checker;
+}

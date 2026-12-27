@@ -1,0 +1,58 @@
+// What Extism's PDKs do, for Almide: input, output, and blocks of the memory
+// that the host and the plugin share. Extism has no Almide PDK; its guest ABI is
+// functions over i64 offsets (https://github.com/extism/extism/blob/main/kernel),
+// which is how Almide passes an Int. Only the single-byte pair needs a shim
+// (native/edge/pdk.wat).
+import bytes
+
+@extern(wasm, "extism:host/env", "input_offset")
+local fn input_offset() -> Int = _
+
+@extern(wasm, "extism:host/env", "input_length")
+local fn input_length() -> Int = _
+
+@extern(wasm, "extism:host/env", "alloc")
+local fn alloc(n: Int) -> Int = _
+
+@extern(wasm, "extism:host/env", "length")
+local fn length(block: Int) -> Int = _
+
+@extern(wasm, "extism:host/env", "load_u64")
+local fn load_u64(at: Int) -> Int = _
+
+@extern(wasm, "extism:host/env", "store_u64")
+local fn store_u64(at: Int, x: Int) -> Unit = _
+
+@extern(wasm, "pdk", "load_u8")
+local fn load_u8(at: Int) -> Int = _
+
+@extern(wasm, "pdk", "store_u8")
+local fn store_u8(at: Int, x: Int) -> Unit = _
+
+@extern(wasm, "extism:host/env", "output_set")
+local fn output_set(block: Int, n: Int) -> Unit = _
+
+local fn read(at: Int, n: Int) -> String = {
+  var out = bytes.zeros(n)
+  let whole = n / 8 * 8
+  for i in 0..<(n / 8) { bytes.put_i64_le(out, i * 8, load_u64(at + i * 8)) }
+  for i in whole..<n { bytes.put_u8(out, i, load_u8(at + i)) }
+  bytes.to_string_lossy(out)
+}
+
+mod fn input() -> String = read(input_offset(), input_length())
+
+// The text of a block another side allocated.
+mod fn block_text(block: Int) -> String = read(block, length(block))
+
+mod fn block_of(text: String) -> Int = {
+  let b = bytes.from_string(text)
+  let n = bytes.len(b)
+  let whole = n / 8 * 8
+  let block = alloc(n)
+  for i in 0..<(n / 8) { store_u64(block + i * 8, bytes.get_i64_le(b, i * 8) ?? 0) }
+  for i in whole..<n { store_u8(block + i, bytes.get_u8(b, i) ?? 0) }
+  block
+}
+
+mod fn output(text: String) -> Unit = output_set(block_of(text), string.byte_len(text))

@@ -1,0 +1,66 @@
+// Item 71: unit conversion for an API at the edge.
+import float
+import json
+import list
+import string
+import url
+import value
+
+// A unit is a quantity and a line to its base unit: base = x * scale + offset.
+type Unit = { name: String, quantity: String, scale: Float, offset: Float }
+
+let UNITS: List[Unit] = [
+  Unit { name: "m", quantity: "length", scale: 1.0, offset: 0.0 },
+  Unit { name: "km", quantity: "length", scale: 1000.0, offset: 0.0 },
+  Unit { name: "mi", quantity: "length", scale: 1609.344, offset: 0.0 },
+  Unit { name: "in", quantity: "length", scale: 0.0254, offset: 0.0 },
+  Unit { name: "cm", quantity: "length", scale: 0.01, offset: 0.0 },
+  Unit { name: "kg", quantity: "mass", scale: 1.0, offset: 0.0 },
+  Unit { name: "lb", quantity: "mass", scale: 0.45359237, offset: 0.0 },
+  Unit { name: "g", quantity: "mass", scale: 0.001, offset: 0.0 },
+  Unit { name: "oz", quantity: "mass", scale: 0.028349523125, offset: 0.0 },
+  Unit { name: "K", quantity: "temperature", scale: 1.0, offset: 0.0 },
+  Unit { name: "C", quantity: "temperature", scale: 1.0, offset: 273.15 },
+  Unit { name: "F", quantity: "temperature", scale: 0.5555555555555556, offset: 255.3722222222222 },
+  Unit { name: "L", quantity: "volume", scale: 1.0, offset: 0.0 },
+  Unit { name: "gal", quantity: "volume", scale: 3.785411784, offset: 0.0 },
+  Unit { name: "m/s", quantity: "speed", scale: 1.0, offset: 0.0 },
+  Unit { name: "km/h", quantity: "speed", scale: 0.2777777777777778, offset: 0.0 },
+  Unit { name: "kn", quantity: "speed", scale: 0.5144444444444445, offset: 0.0 },
+  Unit { name: "Pa", quantity: "pressure", scale: 1.0, offset: 0.0 },
+  Unit { name: "hPa", quantity: "pressure", scale: 100.0, offset: 0.0 },
+  Unit { name: "atm", quantity: "pressure", scale: 101325.0, offset: 0.0 },
+  Unit { name: "byte", quantity: "data", scale: 1.0, offset: 0.0 },
+  Unit { name: "MiB", quantity: "data", scale: 1048576.0, offset: 0.0 },
+  Unit { name: "MJ", quantity: "energy", scale: 1000000.0, offset: 0.0 },
+  Unit { name: "kWh", quantity: "energy", scale: 3600000.0, offset: 0.0 },
+]
+
+local fn unit(name: String) -> Unit! =
+  (UNITS |> list.find((u) => u.name == name)) |> option.to_result("unknown unit: ${name}")
+
+local fn converted(x: String, from: String, to: String) -> Float! = {
+  let n = float.parse(x)!
+  let a = unit(from)!
+  let b = unit(to)!
+  guard a.quantity == b.quantity else err("${from} is a ${a.quantity}, ${to} is a ${b.quantity}")
+  (n * a.scale + a.offset - b.offset) / b.scale
+}
+
+type Answer = { status: Int, body: String }
+
+local fn answer(address: String) -> Answer = {
+  let query = (string.split_once(address, "?") ?? (address, "")).1
+  let given = string.split(query, "&") |> list.map((pair) => string.split_once(pair, "=") ?? (pair, ""))
+  let of = (name) => given |> list.find((p) => p.0 == name) |> option.map((p) => url.decode_form(p.1) ?? "") ?? ""
+  let to = of("to")
+  match converted(of("value"), of("from"), to) {
+    ok(v) => Answer { status: 200, body: json.stringify(value.object([("value", value.float(v)), ("unit", value.string(to))])) },
+    err(e) => Answer { status: 400, body: json.stringify(value.object([("error", value.string(e))])) },
+  }
+}
+
+// GET ?value=1&from=mi&to=km: 200 {"value":1.609344,"unit":"km"}, or 400 {"error":…}
+fn status(address: String) -> Int = answer(address).status
+
+fn body(address: String) -> String = answer(address).body

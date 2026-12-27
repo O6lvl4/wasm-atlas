@@ -1,0 +1,94 @@
+{
+  "id": 74,
+  "name": "Fastly KV",
+  "status": "partial",
+  "condition": "転送表を1件更新し、反映後は再デプロイなしで転送先が変わる。",
+  "checks": [
+    {
+      "what": "更新前の転送先",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/new"
+        ],
+        [
+          301,
+          "http://www.example.com/articles"
+        ],
+        [
+          404,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "クエリは転送先に引き継ぐ",
+      "ok": true,
+      "detail": [
+        301,
+        "http://www.example.com/new?a=1"
+      ]
+    },
+    {
+      "what": "鍵がなければ転送表は変わらない",
+      "ok": true,
+      "detail": [
+        403,
+        [
+          301,
+          "http://www.example.com/new"
+        ]
+      ]
+    },
+    {
+      "what": "転送表の 1 件を更新した",
+      "ok": true,
+      "detail": 204
+    },
+    {
+      "what": "更新後は転送先が変わり、ほかの項目はそのまま",
+      "ok": true,
+      "detail": [
+        [
+          301,
+          "http://www.example.com/newer"
+        ],
+        [
+          301,
+          "http://www.example.com/articles"
+        ],
+        [
+          404,
+          null
+        ]
+      ]
+    },
+    {
+      "what": "プログラムは同じファイル、同じプロセスのまま",
+      "ok": true,
+      "detail": [
+        "ff7e1ac94deea087874112f3a321254442d85f08dd419596e6468cdf440e13e6",
+        1798374133286.2588,
+        70276,
+        null
+      ]
+    },
+    {
+      "what": "転送先はプログラムの中に書かれていない",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "Fastly の配信網と KV Store の代わりに、Fastly 公式のローカル実行環境 Viceroy。更新が全拠点に反映されるまでの動きは確かめていない"
+  ],
+  "blocked": null,
+  "env": {
+    "program_sha256": "ff7e1ac94deea087874112f3a321254442d85f08dd419596e6468cdf440e13e6",
+    "viceroy": "viceroy 0.23.0"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:19.126Z",
+  "took_ms": 218
+}

@@ -1,0 +1,156 @@
+{
+  "id": 93,
+  "name": "本文変換",
+  "status": "met",
+  "condition": "2つに分割して届いた応答でも68°Fが20℃に変わり、JSONとして読み取れる。",
+  "checks": [
+    {
+      "what": "「6」と「8」の間で切れて 2 つに分かれて届いている",
+      "ok": true,
+      "detail": [
+        34,
+        82
+      ]
+    },
+    {
+      "what": "「6」と「8」の間で切れた応答（分割転送）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "what": "「6」と「8」の間で切れた応答（Content-Length つき）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "what": "「°」の 2 バイトの間で切れて 2 つに分かれて届いている",
+      "ok": true,
+      "detail": [
+        45,
+        71
+      ]
+    },
+    {
+      "what": "「°」の 2 バイトの間で切れた応答（分割転送）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "what": "「°」の 2 バイトの間で切れた応答（Content-Length つき）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "what": "先頭の 1 バイトで切れて 2 つに分かれて届いている",
+      "ok": true,
+      "detail": [
+        1,
+        115
+      ]
+    },
+    {
+      "what": "先頭の 1 バイトで切れた応答（分割転送）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    },
+    {
+      "what": "先頭の 1 バイトで切れた応答（Content-Length つき）が JSON として読め、68°F が 20℃ になる",
+      "ok": true,
+      "detail": {
+        "place": "東京",
+        "now": {
+          "value": 20,
+          "unit": "℃"
+        },
+        "water": {
+          "value": -10,
+          "unit": "℃"
+        },
+        "wind": {
+          "value": 3,
+          "unit": "m/s"
+        }
+      }
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "envoy": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "filter_sha256": "fe5c5b315ca083a1a9455347aefcab3adbb0034a53551e84fe8b67dfa259ed10"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:21.914Z",
+  "took_ms": 919
+}

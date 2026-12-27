@@ -1,0 +1,6 @@
+// Items 98 and 99: a component that exports atlas:doc/checker.
+import self.component
+import self.lint
+
+@export(wasm, "call", returns: address)
+effect fn check(n: Int) -> Region = component.rows_out(lint.findings(component.text_in(n)!))!

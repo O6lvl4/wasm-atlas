@@ -1,0 +1,82 @@
+{
+  "id": 97,
+  "name": "ホスト関数",
+  "status": "met",
+  "condition": "登録語には説明が返り、未登録語には該当なしが返る。",
+  "checks": [
+    {
+      "what": "登録語には説明、未登録語には該当なし",
+      "ok": true,
+      "detail": [
+        {
+          "word": "Wasm",
+          "found": true,
+          "meaning": "可搬なバイトコード形式"
+        },
+        {
+          "word": "Docker",
+          "found": false,
+          "meaning": "該当なし"
+        },
+        {
+          "word": "WASI",
+          "found": true,
+          "meaning": "Wasm から OS の機能を呼ぶための標準"
+        },
+        {
+          "word": "Envoy",
+          "found": true,
+          "meaning": "L7 プロキシ"
+        },
+        {
+          "word": "未登録",
+          "found": false,
+          "meaning": "該当なし"
+        }
+      ]
+    },
+    {
+      "what": "アプリの辞書は単語単位で引かれた",
+      "ok": true,
+      "detail": [
+        "Wasm",
+        "Docker",
+        "WASI",
+        "Envoy",
+        "未登録",
+        "Docker",
+        "Envoy"
+      ]
+    },
+    {
+      "what": "アプリ側で辞書を変えると、同じ拡張の答えが変わる",
+      "ok": true,
+      "detail": [
+        {
+          "word": "Docker",
+          "found": true,
+          "meaning": "コンテナの実行環境"
+        },
+        {
+          "word": "Envoy",
+          "found": false,
+          "meaning": "該当なし"
+        }
+      ]
+    },
+    {
+      "what": "辞書の説明は拡張の中に入っていない",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "plugin_sha256": "61a3c30eddc2078b52091509eeaf6f7d090eaaef76c635204e6747a3c011629c",
+    "host": "@extism/extism 2.0.0-rc13"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:24.111Z",
+  "took_ms": 2
+}

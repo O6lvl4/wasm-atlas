@@ -1,0 +1,123 @@
+{
+  "id": 92,
+  "name": "形式の判定",
+  "status": "met",
+  "condition": "JSONは模擬サーバーに届き、テキストにはHTTP 415が返り、サーバーの受信件数が増えない。",
+  "checks": [
+    {
+      "what": "application/json は模擬サーバーに届く",
+      "ok": true,
+      "detail": [
+        201,
+        "stored",
+        1,
+        "{\"n\":0}"
+      ]
+    },
+    {
+      "what": "application/json; charset=utf-8 は模擬サーバーに届く",
+      "ok": true,
+      "detail": [
+        201,
+        "stored",
+        2,
+        "{\"n\":1}"
+      ]
+    },
+    {
+      "what": "APPLICATION/JSON は模擬サーバーに届く",
+      "ok": true,
+      "detail": [
+        201,
+        "stored",
+        3,
+        "{\"n\":2}"
+      ]
+    },
+    {
+      "what": "application/problem+json は模擬サーバーに届く",
+      "ok": true,
+      "detail": [
+        201,
+        "stored",
+        4,
+        "{\"n\":3}"
+      ]
+    },
+    {
+      "what": "text/plain には 415 が返り、受信件数は 4 のまま",
+      "ok": true,
+      "detail": [
+        415,
+        4
+      ]
+    },
+    {
+      "what": "415 の本文は Envoy のフィルターが書いたもの",
+      "ok": true,
+      "detail": "{\"error\":\"application/json だけを受け付けます\"}\n"
+    },
+    {
+      "what": "text/plain; note=application/json には 415 が返り、受信件数は 4 のまま",
+      "ok": true,
+      "detail": [
+        415,
+        4
+      ]
+    },
+    {
+      "what": "415 の本文は Envoy のフィルターが書いたもの",
+      "ok": true,
+      "detail": "{\"error\":\"application/json だけを受け付けます\"}\n"
+    },
+    {
+      "what": "application/jsonp には 415 が返り、受信件数は 4 のまま",
+      "ok": true,
+      "detail": [
+        415,
+        4
+      ]
+    },
+    {
+      "what": "415 の本文は Envoy のフィルターが書いたもの",
+      "ok": true,
+      "detail": "{\"error\":\"application/json だけを受け付けます\"}\n"
+    },
+    {
+      "what": "application/x-www-form-urlencoded には 415 が返り、受信件数は 4 のまま",
+      "ok": true,
+      "detail": [
+        415,
+        4
+      ]
+    },
+    {
+      "what": "415 の本文は Envoy のフィルターが書いたもの",
+      "ok": true,
+      "detail": "{\"error\":\"application/json だけを受け付けます\"}\n"
+    },
+    {
+      "what": "空の Content-Type には 415 が返り、受信件数は 4 のまま",
+      "ok": true,
+      "detail": [
+        415,
+        4
+      ]
+    },
+    {
+      "what": "415 の本文は Envoy のフィルターが書いたもの",
+      "ok": true,
+      "detail": "{\"error\":\"application/json だけを受け付けます\"}\n"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "envoy": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "filter_sha256": "fe5c5b315ca083a1a9455347aefcab3adbb0034a53551e84fe8b67dfa259ed10"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:20.994Z",
+  "took_ms": 594
+}

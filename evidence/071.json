@@ -1,0 +1,195 @@
+{
+  "id": 71,
+  "name": "Workers",
+  "status": "partial",
+  "condition": "単位の異なる10件の入力で、ローカルの同じWasmと応答が一致する。",
+  "checks": [
+    {
+      "what": "単位の異なる 10 件",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "what": "1 mi → km が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":1.609344,\"unit\":\"km\"}"
+      ]
+    },
+    {
+      "what": "1 mi は 1.609344 km",
+      "ok": true,
+      "detail": {
+        "value": 1.609344,
+        "unit": "km"
+      }
+    },
+    {
+      "what": "212 F → C が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":100,\"unit\":\"C\"}"
+      ]
+    },
+    {
+      "what": "212 F は 100 C",
+      "ok": true,
+      "detail": {
+        "value": 100,
+        "unit": "C"
+      }
+    },
+    {
+      "what": "10 lb → kg が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":4.535923700000001,\"unit\":\"kg\"}"
+      ]
+    },
+    {
+      "what": "10 lb は 4.5359237 kg",
+      "ok": true,
+      "detail": {
+        "value": 4.535923700000001,
+        "unit": "kg"
+      }
+    },
+    {
+      "what": "2 gal → L が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":7.570823568,\"unit\":\"L\"}"
+      ]
+    },
+    {
+      "what": "2 gal は 7.570823568 L",
+      "ok": true,
+      "detail": {
+        "value": 7.570823568,
+        "unit": "L"
+      }
+    },
+    {
+      "what": "36 km/h → m/s が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":10,\"unit\":\"m/s\"}"
+      ]
+    },
+    {
+      "what": "36 km/h は 10 m/s",
+      "ok": true,
+      "detail": {
+        "value": 10,
+        "unit": "m/s"
+      }
+    },
+    {
+      "what": "12 in → cm が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":30.479999999999997,\"unit\":\"cm\"}"
+      ]
+    },
+    {
+      "what": "12 in は 30.48 cm",
+      "ok": true,
+      "detail": {
+        "value": 30.479999999999997,
+        "unit": "cm"
+      }
+    },
+    {
+      "what": "1 atm → hPa が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":1013.25,\"unit\":\"hPa\"}"
+      ]
+    },
+    {
+      "what": "1 atm は 1013.25 hPa",
+      "ok": true,
+      "detail": {
+        "value": 1013.25,
+        "unit": "hPa"
+      }
+    },
+    {
+      "what": "1.5 kWh → MJ が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":5.4,\"unit\":\"MJ\"}"
+      ]
+    },
+    {
+      "what": "1.5 kWh は 5.4 MJ",
+      "ok": true,
+      "detail": {
+        "value": 5.4,
+        "unit": "MJ"
+      }
+    },
+    {
+      "what": "3 MiB → byte が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":3145728,\"unit\":\"byte\"}"
+      ]
+    },
+    {
+      "what": "3 MiB は 3145728 byte",
+      "ok": true,
+      "detail": {
+        "value": 3145728,
+        "unit": "byte"
+      }
+    },
+    {
+      "what": "300 K → C が手元の同じ Wasm と一致",
+      "ok": true,
+      "detail": [
+        200,
+        "{\"value\":26.850000000000023,\"unit\":\"C\"}"
+      ]
+    },
+    {
+      "what": "300 K は 26.85 C",
+      "ok": true,
+      "detail": {
+        "value": 26.850000000000023,
+        "unit": "C"
+      }
+    },
+    {
+      "what": "量の違う単位は断る",
+      "ok": true,
+      "detail": [
+        400,
+        {
+          "error": "kg is a mass, m is a length"
+        }
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "Cloudflare の配信網の代わりに、手元で動かした workerd（Workers の実行エンジン）"
+  ],
+  "blocked": null,
+  "env": {
+    "units.wasm_sha256": "a2bf247dd3b684d89cc55bd86ea5ba431159bfe0d282a4a3d0a049b90668c278",
+    "workerd": "1.20261217.1"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:17.976Z",
+  "took_ms": 323
+}

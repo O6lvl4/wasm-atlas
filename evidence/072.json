@@ -1,0 +1,95 @@
+{
+  "id": 72,
+  "name": "Cache API",
+  "status": "met",
+  "condition": "計測値だけ異なる入力は同じキーになり、言語指定が違う場合は別のキーになる。",
+  "checks": [
+    {
+      "what": "最初の 1 回はキャッシュにない",
+      "ok": true,
+      "detail": "MISS"
+    },
+    {
+      "what": "計測値だけ異なる /guide?page=2&lang=ja&utm_source=x&utm_medium=social は同じキーになり、同じページが返る",
+      "ok": true,
+      "detail": {
+        "cache": "HIT",
+        "key": "https://www.example.com/guide?page=2&lang=ja",
+        "body": "<html lang=\"ja\">こんにちは #1</html>"
+      }
+    },
+    {
+      "what": "計測値だけ異なる /guide?utm_campaign=%E5%86%AC&page=2&lang=ja は同じキーになり、同じページが返る",
+      "ok": true,
+      "detail": {
+        "cache": "HIT",
+        "key": "https://www.example.com/guide?page=2&lang=ja",
+        "body": "<html lang=\"ja\">こんにちは #1</html>"
+      }
+    },
+    {
+      "what": "計測値だけ異なる /guide?gclid=abc123&lang=ja&page=2 は同じキーになり、同じページが返る",
+      "ok": true,
+      "detail": {
+        "cache": "HIT",
+        "key": "https://www.example.com/guide?page=2&lang=ja",
+        "body": "<html lang=\"ja\">こんにちは #1</html>"
+      }
+    },
+    {
+      "what": "計測値だけ異なる /guide?page=2&fbclid=z&lang=ja#top は同じキーになり、同じページが返る",
+      "ok": true,
+      "detail": {
+        "cache": "HIT",
+        "key": "https://www.example.com/guide?page=2&lang=ja",
+        "body": "<html lang=\"ja\">こんにちは #1</html>"
+      }
+    },
+    {
+      "what": "言語が違えば別のキーで、別のページが作られる",
+      "ok": true,
+      "detail": [
+        "MISS",
+        "MISS",
+        3,
+        true,
+        true
+      ]
+    },
+    {
+      "what": "言語ごとのページは取り違えない",
+      "ok": true,
+      "detail": [
+        "<html lang=\"en\">Hello #2</html>",
+        "<html lang=\"fr\">Bonjour #3</html>",
+        "<html lang=\"ja\">こんにちは #1</html>"
+      ]
+    },
+    {
+      "what": "計測用でないパラメータが違えば別のキー",
+      "ok": true,
+      "detail": "https://www.example.com/guide?page=3&lang=ja"
+    },
+    {
+      "what": "名前が似ているだけのパラメータは落とさない",
+      "ok": true,
+      "detail": "MISS"
+    }
+  ],
+  "measures": [
+    {
+      "what": "キー",
+      "value": "https://www.example.com/guide?page=2&lang=ja"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cachekey.wasm_sha256": "f511252a83f044c92400fcb2e29e99afdb64ec2cd39126eac549a0cf2e1f7aea",
+    "workerd": "1.20261217.1",
+    "cache": "caches.default。保存先は miniflare の実装"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:18.080Z",
+  "took_ms": 103
+}

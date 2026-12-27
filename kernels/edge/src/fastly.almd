@@ -1,0 +1,150 @@
+// Fastly Compute for Almide programs (items 74 and 75): the request, the response, and
+// KV stores. The host calls come through native/edge/fastly.wat, which changes the widths
+// of their numbers; what they mean is here. Handles are Ints.
+import bytes
+import ffi
+
+@extern(wasm, "fastly", "downstream")
+local fn downstream(out: Region) -> Int = _
+
+@extern(wasm, "fastly", "uri")
+local fn uri(req: Int, text: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "method")
+local fn method(req: Int, text: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "req_header")
+local fn req_header(req: Int, name: Region, text: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "body_new")
+local fn body_new(out: Region) -> Int = _
+
+@extern(wasm, "fastly", "body_read")
+local fn body_read(body: Int, text: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "body_write")
+local fn body_write(body: Int, text: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "resp_new")
+local fn resp_new(out: Region) -> Int = _
+
+@extern(wasm, "fastly", "resp_status")
+local fn resp_status(resp: Int, code: Int) -> Int = _
+
+@extern(wasm, "fastly", "resp_header")
+local fn resp_header(resp: Int, name: Region, text: Region) -> Int = _
+
+@extern(wasm, "fastly", "resp_send")
+local fn resp_send(resp: Int, body: Int) -> Int = _
+
+@extern(wasm, "fastly", "kv_open")
+local fn kv_open(name: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "kv_lookup")
+local fn kv_lookup(store: Int, key: Region, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "kv_lookup_wait")
+local fn kv_lookup_wait(pending: Int, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "kv_insert")
+local fn kv_insert(store: Int, key: Region, body: Int, out: Region) -> Int = _
+
+@extern(wasm, "fastly", "kv_insert_wait")
+local fn kv_insert_wait(pending: Int, out: Region) -> Int = _
+
+let MAX = 8192
+
+local fn region(s: String) -> Region = ffi.region(bytes.from_string(s))
+
+// A guard, not `if … else err(…)`: Almide 0.71.3 loses that err on wasm in a fn returning Unit.
+local effect fn done(what: String, status: Int) -> Unit = {
+  guard status == 0 else err("${what}: Fastly status ${status}")
+}
+
+local effect fn u32(out: Region, at: Int) -> Int = bytes.get_u32_le(ffi.to_bytes(out)!, at)!
+
+local effect fn text_of(buffer: Region, length: Region) -> String =
+  bytes.to_string_lossy(ffi.read(buffer, 0, u32(length, 0)!)!)
+
+mod effect fn read_body(body: Int) -> String = {
+  let b = ffi.alloc(MAX)!
+  let n = ffi.alloc(4)!
+  var all = bytes.new()
+  var more = true
+  while more {
+    done("body read", body_read(body, b, n))!
+    let got = u32(n, 0)!
+    all = all + ffi.read(b, 0, got)!
+    more = got > 0
+  }
+  bytes.to_string_lossy(all)
+}
+
+local effect fn new_body(text: String) -> Int = {
+  let h = ffi.alloc(4)!
+  done("body new", body_new(h))!
+  let body = u32(h, 0)!
+  if text != "" then done("body write", body_write(body, region(text), ffi.alloc(4)!))! else ()
+  body
+}
+
+// The request being served.
+type Request = { handle: Int, body: Int, url: String, method: String }
+
+mod effect fn request() -> Request = {
+  let handles = ffi.alloc(8)!
+  done("downstream", downstream(handles))!
+  let req = u32(handles, 0)!
+  let buffer = ffi.alloc(MAX)!
+  let n = ffi.alloc(4)!
+  done("uri", uri(req, buffer, n))!
+  let url = text_of(buffer, n)!
+  done("method", method(req, buffer, n))!
+  Request { handle: req, body: u32(handles, 4)!, url: url, method: text_of(buffer, n)! }
+}
+
+mod effect fn header(req: Request, name: String) -> String? = {
+  let buffer = ffi.alloc(MAX)!
+  let n = ffi.alloc(4)!
+  if req_header(req.handle, region(name), buffer, n) == 0 then some(text_of(buffer, n)!) else none
+}
+
+mod effect fn open(store: String) -> Int = {
+  let out = ffi.alloc(4)!
+  done("KV open", kv_open(region(store), out))!
+  u32(out, 0)!
+}
+
+// KV errors: 1 ok, 3 not found.
+mod effect fn lookup(store: Int, key: String) -> String? = {
+  let out = ffi.alloc(24)!
+  done("KV lookup", kv_lookup(store, region(key), out))!
+  let pending = u32(out, 0)!
+  done("KV lookup", kv_lookup_wait(pending, out))!
+  match u32(out, 4)! {
+    1 => some(read_body(u32(out, 0)!)!),
+    3 => none,
+    e => err("KV lookup: KV error ${e}"),
+  }
+}
+
+mod effect fn insert(store: Int, key: String, text: String) -> Unit = {
+  let out = ffi.alloc(44)! // a handle, and a configuration of 32 zero bytes: overwrite
+  done("KV insert", kv_insert(store, region(key), new_body(text)!, out))!
+  let pending = u32(out, 0)!
+  done("KV insert", kv_insert_wait(pending, out))!
+  let e = u32(out, 0)!
+  guard e == 1 else err("KV insert: KV error ${e}")
+}
+
+mod effect fn respond(code: Int, location: String?, text: String) -> Unit = {
+  let h = ffi.alloc(4)!
+  done("response new", resp_new(h))!
+  let resp = u32(h, 0)!
+  done("status", resp_status(resp, code))!
+  match location {
+    some(to) => done("header", resp_header(resp, region("location"), region(to)))!,
+    none => (),
+  }
+  done("send", resp_send(resp, new_body(text)!))!
+}

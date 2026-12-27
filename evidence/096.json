@@ -1,0 +1,74 @@
+{
+  "id": 96,
+  "name": "Extism拡張",
+  "status": "met",
+  "condition": "3つの見出しと本文を含む文書から、見出しだけを元の順番で返せる。",
+  "checks": [
+    {
+      "what": "3 つの見出しだけが元の順番で返る",
+      "ok": true,
+      "detail": [
+        {
+          "level": 1,
+          "text": "導入 — Wasm とは"
+        },
+        {
+          "level": 2,
+          "text": "使い方"
+        },
+        {
+          "level": 3,
+          "text": "注意"
+        }
+      ]
+    },
+    {
+      "what": "コードブロックの中の # は見出しにしない",
+      "ok": true,
+      "detail": [
+        {
+          "level": 1,
+          "text": "本物"
+        }
+      ]
+    },
+    {
+      "what": "下線の見出し、7 個の #、空白のない #、C# で終わる見出し",
+      "ok": true,
+      "detail": [
+        {
+          "level": 1,
+          "text": "題名"
+        },
+        {
+          "level": 2,
+          "text": "節"
+        },
+        {
+          "level": 1,
+          "text": "C#"
+        }
+      ]
+    },
+    {
+      "what": "入力の長さが 8 の倍数でなくても欠けない",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "空の文書は空の一覧",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "plugin_sha256": "dcc8e93573c9ae833470109211920ce26ecfb878648d82314c9dfaf17ed09fd0",
+    "host": "@extism/extism 2.0.0-rc13"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:24.107Z",
+  "took_ms": 8
+}

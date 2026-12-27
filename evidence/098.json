@@ -1,0 +1,56 @@
+{
+  "id": 98,
+  "name": "WIT型定義",
+  "status": "met",
+  "condition": "仕様から生成した呼び出し口を使い、行番号とメッセージを別々の値として取得できる。",
+  "checks": [
+    {
+      "what": "部品が公開しているのは、書いた仕様の check",
+      "ok": true,
+      "detail": "package root:component;\n\nworld root {\n  export atlas:doc/checker@0.1.0;\n}\npackage atlas:doc@0.1.0 {\n  interface checker {\n    record finding {\n      line: u32,\n      message: string,\n    }\n\n    check: func(text: string) -> list<finding>;\n  }\n}\n"
+    },
+    {
+      "what": "部品はほかに何も求めない",
+      "ok": true
+    },
+    {
+      "what": "ホストの呼び出し口は仕様から生成している",
+      "ok": true
+    },
+    {
+      "what": "行番号とメッセージが別々の値で返る",
+      "ok": true,
+      "detail": [
+        [
+          2,
+          "行末に空白があります"
+        ],
+        [
+          2,
+          "「サーバ」は「サーバー」と書きます"
+        ],
+        [
+          5,
+          "TODO が残っています"
+        ]
+      ]
+    },
+    {
+      "what": "指摘がなければ空の一覧",
+      "ok": true,
+      "detail": [
+        [],
+        []
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "component_sha256": "c0490e94477736448d42b4b2e7ac46755e91e6c35b2148f2f7bc801f53e8df8a"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:24.166Z",
+  "took_ms": 52
+}

@@ -1,0 +1,22 @@
+// The rules of the document checker (items 98-100): line numbers and what is wrong there.
+import list
+import string
+
+let BLANK = [" ", "\t", "\r", "　"]
+let FULL_WIDTH = "０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ"
+
+local fn messages(line: String) -> List[String] = {
+  let n = list.len(string.to_list(line))
+  [
+    if list.contains(BLANK, string.last(line) ?? "") then some("行末に空白があります") else none,
+    if string.contains(line, "\t") then some("タブが使われています") else none,
+    if string.contains(line, "TODO") then some("TODO が残っています") else none,
+    string.to_list(line) |> list.find((ch) => string.contains(FULL_WIDTH, ch)) |> option.map((ch) => "全角の英数字「${ch}」があります"),
+    if string.contains(string.replace(line, "サーバー", ""), "サーバ") then some("「サーバ」は「サーバー」と書きます") else none,
+    if n > 60 then some("1 行が 60 文字を超えています（${n} 文字）") else none,
+  ] |> list.filter_map((m) => m)
+}
+
+// Line numbers count from 1.
+mod fn findings(text: String) -> List[(Int, String)] =
+  string.split(text, "\n") |> list.enumerate |> list.flat_map((row) => messages(row.1) |> list.map((m) => (row.0 + 1, m)))

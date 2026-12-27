@@ -1,0 +1,11 @@
+{
+  "name": "wasm-atlas-edge",
+  "private": true,
+  "type": "module",
+  "description": "Runtimes for items 71-75, 96 and 97: Cloudflare's workerd through miniflare, Extism's JS host, and wasm-merge",
+  "dependencies": {
+    "@extism/extism": "2.0.0-rc13",
+    "binaryen": "134.0.0",
+    "miniflare": "5.20261217.1"
+  }
+}

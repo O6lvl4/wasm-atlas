@@ -1,0 +1,36 @@
+// Item 72: the address a public page is cached under. Parameters that only
+// measure where a visitor came from are not part of it; the language is.
+import list
+import string
+
+let LANGUAGES = ["ja", "en", "fr"]
+
+local fn measures(name: String) -> Bool =
+  string.starts_with(name, "utm_") or list.contains(["gclid", "fbclid", "msclkid", "yclid", "_ga"], name)
+
+local fn name_of(pair: String) -> String = (string.split(pair, "=") |> list.first) ?? ""
+
+// ?lang= first, then the first language of Accept-Language this site has, then Japanese.
+local fn language(pairs: List[String], accept: String) -> String = {
+  let asked = pairs |> list.filter((p) => name_of(p) == "lang") |> list.map((p) => string.drop(p, 5))
+  let accepted = string.split(accept, ",") |> list.map((part) => string.trim((string.split(part, ";") |> list.first) ?? ""))
+  (asked + accepted)
+    |> list.map((tag) => string.to_lower((string.split(tag, "-") |> list.first) ?? ""))
+    |> list.find((tag) => list.contains(LANGUAGES, tag))
+    ?? "ja"
+}
+
+fn cache_key(url: String, accept_language: String) -> String = {
+  let address = (string.split(url, "#") |> list.first) ?? ""
+  let (page, query) = string.split_once(address, "?") ?? (address, "")
+  let pairs = string.split(query, "&") |> list.filter((p) => p != "")
+  let kept = pairs |> list.filter((p) => not measures(name_of(p)) and name_of(p) != "lang") |> list.sort
+  "${page}?${list.join(kept + ["lang=${language(pairs, accept_language)}"], "&")}"
+}
+
+// The page itself, for the address cache_key gave. `n` counts renderings.
+fn page(key: String, n: Int) -> String = {
+  let lang = string.take_end(key, 2)
+  let hello = match lang { "en" => "Hello", "fr" => "Bonjour", _ => "こんにちは" }
+  "<html lang=\"${lang}\">${hello} #${n}</html>"
+}

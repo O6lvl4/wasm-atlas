@@ -1,0 +1,44 @@
+// Item 75: what a URL is answered with. No I/O. Workers runs it behind
+// native/edge/workers/redirect.mjs, and Fastly Compute behind redirect_fastly.almd.
+import list
+import string
+
+let GONE = ["/campaign-2019", "/beta"]
+let MOVED = [("/about.html", "/about"), ("/contact-us", "/contact"), ("/会社概要", "/about")]
+
+local fn decoded(path: String) -> String = string.replace(path, "%E4%BC%9A%E7%A4%BE%E6%A6%82%E8%A6%81", "会社概要")
+
+// /blog/2019/03/slug -> /articles/slug
+local fn article(path: String) -> String? = match string.split(path, "/") {
+  ["", "blog", year, month, slug] if string.len(year) == 4 and string.is_digit(year) and string.is_digit(month) and slug != "" => some("/articles/${slug}"),
+  _ => none,
+}
+
+type Answer = { status: Int, location: String? }
+
+mod fn decide(url: String) -> Answer = {
+  let (address, query) = match string.split_once(url, "?") {
+    some((a, q)) => (a, "?${q}"),
+    none => (url, ""),
+  }
+  let (scheme, after) = string.split_once(address, "://") ?? ("https", address)
+  let (host, tail) = string.split_once(after, "/") ?? (after, "")
+  let path = decoded("/${tail}")
+  let clean = if path != "/" and string.ends_with(path, "/") then string.drop_end(path, 1) else string.replace(path, "/index.html", "/")
+  let target = match (list.find(MOVED, (m) => m.0 == clean), article(clean)) {
+    (some(m), _) => m.1,
+    (_, some(p)) => p,
+    _ => clean,
+  }
+  let name = string.to_lower(host)
+  let site = if name == "example.com" then "www.example.com" else name
+  if list.contains(GONE, clean) then Answer { status: 410, location: none }
+  else if string.starts_with(clean, "/tmp/") then Answer { status: 302, location: some("${scheme}://${site}/maintenance") }
+  else if site != name or target != path then Answer { status: 301, location: some("${scheme}://${site}${target}${query}") }
+  else Answer { status: 200, location: none }
+}
+
+// For a JavaScript host: the parts as text, the location empty when there is none.
+fn status(url: String) -> Int = decide(url).status
+
+fn location(url: String) -> String = decide(url).location ?? ""

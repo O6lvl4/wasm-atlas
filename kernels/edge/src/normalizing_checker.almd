@@ -1,0 +1,19 @@
+// Item 100: a component that exports atlas:doc/checker and imports atlas:doc/normalizer.
+// It hands the document to whatever normalizer it is composed with, and checks the answer.
+import bytes
+import ffi
+import self.component
+import self.lint
+
+@extern(wasm, "normalizer", "normalize")
+local fn normalize(text: Region, out: Region) -> Unit = _
+
+local effect fn normalized(text: String) -> String = {
+  let out = ffi.alloc(8)!
+  normalize(ffi.region(bytes.from_string(text)), out)
+  // The answer is where `realloc` made room for it; `out` holds its address and length.
+  component.text_in(bytes.get_u32_le(ffi.to_bytes(out)!, 4)!)!
+}
+
+@export(wasm, "call", returns: address)
+effect fn check(n: Int) -> Region = component.rows_out(lint.findings(normalized(component.text_in(n)!)!))!

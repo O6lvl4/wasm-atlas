@@ -1,0 +1,8 @@
+// Item 75, the Fastly Compute side: the adapter around redirect.almd.
+import self.fastly
+import self.redirect
+
+effect fn main() -> Unit = {
+  let answer = redirect.decide(fastly.request()!.url)
+  fastly.respond(answer.status, answer.location, "")!
+}

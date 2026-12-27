@@ -1,0 +1,35 @@
+// Item 74: a Fastly Compute program. The table of old and new addresses is in a KV
+// store, one entry per path, so the table changes without a new version of the program.
+//   GET /old            301 to what the store says, or 404
+//   PUT /_table/old     writes one entry. Needs the key the store holds under "_key"; on
+//                       Fastly itself the entry is written through its API or CLI instead.
+import string
+import self.fastly
+
+// A URL is split into its path and its query.
+local fn parts(url: String) -> (String, String) = {
+  let (address, query) = string.split_once(url, "?") ?? (url, "")
+  let after = (string.split_once(address, "://") ?? ("", address)).1
+  ("/" + (string.split_once(after, "/") ?? ("", "")).1, query)
+}
+
+effect fn main() -> Unit = {
+  let req = fastly.request()!
+  let (path, query) = parts(req.url)
+  let store = fastly.open("redirects")!
+  match (req.method, string.strip_prefix(path, "/_table")) {
+    ("PUT", some(old)) => {
+      let given = fastly.header(req, "x-atlas-key")! ?? ""
+      let known = fastly.lookup(store, "_key")! ?? ""
+      if known == "" or not string.is_equal_constant_time(given, known) then fastly.respond(403, none, "wrong key\n")!
+      else {
+        fastly.insert(store, old, fastly.read_body(req.body)!)!
+        fastly.respond(204, none, "")!
+      }
+    },
+    _ => match fastly.lookup(store, path)! {
+      some(to) => fastly.respond(301, some(if query == "" then to else "${to}?${query}"), "")!,
+      none => fastly.respond(404, none, "no such page\n")!,
+    },
+  }
+}

@@ -1,0 +1,11 @@
+// Item 100: a component that exports atlas:doc/normalizer.
+import string
+import self.component
+
+local fn normalized(text: String) -> String = {
+  let lf = string.replace(string.replace(string.strip_prefix(text, "\u{feff}") ?? text, "\r\n", "\n"), "\r", "\n")
+  if lf == "" or string.ends_with(lf, "\n") then lf else lf + "\n"
+}
+
+@export(wasm, "call", returns: address)
+effect fn normalize(n: Int) -> Region = component.string_out(normalized(component.text_in(n)!))!

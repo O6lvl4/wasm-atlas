@@ -1,0 +1,55 @@
+// Item 73: log lines out of a body that arrives in pieces. A piece may end in
+// the middle of a line, and in the middle of a character: what follows the last
+// newline waits here, as bytes, for the next piece.
+import bytes
+import ffi
+import list
+import string
+
+var rest: Bytes = bytes.new()
+var number: Int = 0
+var inbox: Region = ffi.region(bytes.new())
+
+// "2026-12-27T10:00:00Z ERROR 接続に失敗" -> "[3] ERROR | 接続に失敗 (10:00:00)"
+local fn shaped(line: String, n: Int) -> String = {
+  let parts = string.split(string.trim_end(line), " ")
+  match (list.get(parts, 0), list.get(parts, 1)) {
+    (some(at), some(level)) if string.contains(at, "T") =>
+      "[${n}] ${string.pad_end(level, 5, " ")} | ${list.join(list.drop(parts, 2), " ")} (${string.slice(at, 11, 19)})",
+    _ => "[${n}] ${line}",
+  }
+}
+
+local fn emit(lines: List[Bytes]) -> Bytes = {
+  var out = bytes.new()
+  for line in lines {
+    if bytes.len(line) > 0 then {
+      number = number + 1
+      bytes.append_bytes(out, bytes.from_string(shaped(bytes.to_string_lossy(line), number) + "\n"))
+    } else ()
+  }
+  out
+}
+
+// Where the host writes the next piece.
+@export(wasm, "piece", returns: address)
+effect fn piece(n: Int) -> Region = {
+  inbox = ffi.alloc(n)!
+  inbox
+}
+
+// The lines the piece completed, shaped.
+@export(wasm, "push")
+effect fn push() -> Region = {
+  let parts = bytes.split(rest + ffi.to_bytes(inbox)!, bytes.from_string("\n"))
+  rest = list.last(parts) ?? bytes.new()
+  ffi.region(emit(list.drop_end(parts, 1)))
+}
+
+// The last line, when the body did not end with a newline.
+@export(wasm, "finish")
+effect fn finish() -> Region = {
+  let last = rest
+  rest = bytes.new()
+  ffi.region(emit([last]))
+}

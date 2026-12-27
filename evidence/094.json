@@ -1,0 +1,41 @@
+{
+  "id": 94,
+  "name": "遅延の計測",
+  "status": "met",
+  "condition": "ローカルで100 ms待つ模擬APIと即時応答APIを各10回呼び、中央値の差が80 ms以上になる。",
+  "checks": [
+    {
+      "what": "経路ごとに 10 件ずつ記録された",
+      "ok": true,
+      "detail": [
+        10,
+        10,
+        20
+      ]
+    },
+    {
+      "what": "中央値の差が 80 ms 以上",
+      "ok": true,
+      "detail": {
+        "slow_ms": 101.71000000000001,
+        "fast_ms": 0.79,
+        "差": 100.92
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "中央値 /slow / /fast",
+      "value": "101.71 ms / 0.79 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "envoy": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/1.40.2/Clean/RELEASE/BoringSSL",
+    "filter_sha256": "fe5c5b315ca083a1a9455347aefcab3adbb0034a53551e84fe8b67dfa259ed10"
+  },
+  "error": null,
+  "at": "2026-12-27T12:24:23.595Z",
+  "took_ms": 1680
+}

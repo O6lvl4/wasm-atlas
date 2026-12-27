@@ -1,0 +1,72 @@
+// Item 96: an Extism plugin that returns the headings of a Markdown document,
+// in order, as JSON: [{"level":1,"text":"…"}].
+import json
+import list
+import string
+import self.extism
+
+type Heading: Codec = { level: Int, text: String }
+
+// "## Title ##" is level 2, "Title". "#tag" and seven hashes are text.
+local fn atx(line: String) -> Heading? = {
+  let level = string.len(string.take_while(line, (ch) => ch == "#"))
+  let rest = string.drop(line, level)
+  if level < 1 or level > 6 or not (rest == "" or string.starts_with(rest, " ") or string.starts_with(rest, "\t")) then none
+  else {
+    let body = string.trim(rest)
+    let open = string.trim_end(string.reverse(string.drop_while(string.reverse(body), (ch) => ch == "#")))
+    let closed = open == "" or string.len(open) < string.len(body) and string.starts_with(string.drop(body, string.len(open)), " ")
+    some(Heading { level: level, text: if closed then open else body })
+  }
+}
+
+// The line under a paragraph that makes it a heading: === is 1, --- is 2.
+local fn underline(line: String) -> Int? = {
+  let t = string.trim(line)
+  if t == "" then none
+  else if string.replace(t, "=", "") == "" then some(1)
+  else if string.replace(t, "-", "") == "" then some(2)
+  else none
+}
+
+local fn fence(line: String) -> String? =
+  if string.starts_with(line, "```") then some("```") else if string.starts_with(line, "~~~") then some("~~~") else none
+
+local fn indent(line: String) -> Int = string.len(string.take_while(line, (ch) => ch == " "))
+
+local fn headings_of(doc: String) -> List[Heading] = {
+  var out: List[Heading] = []
+  var inside: String? = none
+  var paragraph: List[String] = []
+  for raw in string.lines(doc) {
+    let line = if indent(raw) <= 3 then string.trim_start(raw) else raw
+    match inside {
+      some(mark) => if string.starts_with(line, mark) then { inside = none } else (),
+      none => match (fence(line), atx(line), underline(line)) {
+        (some(mark), _, _) => {
+          inside = some(mark)
+          paragraph = []
+        },
+        (_, some(h), _) => {
+          out = out + [h]
+          paragraph = []
+        },
+        (_, _, some(level)) if not list.is_empty(paragraph) => {
+          out = out + [Heading { level: level, text: list.join(paragraph, " ") }]
+          paragraph = []
+        },
+        _ => {
+          paragraph = if string.trim(line) == "" or indent(line) > 3 then [] else paragraph + [string.trim(line)]
+        },
+      },
+    }
+  }
+  out
+}
+
+// 0 is success for Extism, and a Bool is the i32 its functions return.
+@export(wasm, "headings")
+fn run() -> Bool = {
+  extism.output(json.stringify(value.array(headings_of(extism.input()) |> list.map((h) => h.encode()))))
+  false
+}
