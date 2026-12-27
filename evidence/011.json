@@ -1,0 +1,34 @@
+{
+  "id": 11,
+  "name": "CPUラスタ化",
+  "status": "met",
+  "condition": "三角形の共有辺に欠けがなく、決めた入力に対してブラウザとCLIのRGBAが一致する。",
+  "checks": [
+    {
+      "what": "どの画素もちょうど1回だけ塗られる（共有辺の欠けも重なりもない）",
+      "ok": true,
+      "detail": {
+        "1": 76800
+      }
+    },
+    {
+      "what": "CLI の RGBA とブラウザの RGBA が一致",
+      "ok": true,
+      "detail": "efeae448a37a5fa66416fcdf2c5f641fbef665e66e6aed072ea7be55833c1322"
+    }
+  ],
+  "measures": [
+    {
+      "what": "三角形",
+      "value": 40
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:02:21.179Z",
+  "took_ms": 613
+}

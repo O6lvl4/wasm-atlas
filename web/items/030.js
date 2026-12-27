@@ -1,0 +1,1 @@
+export default async ({ stage }) => { stage.innerHTML = '<iframe src="/web/offline.html" width="600" height="80"></iframe><p><a href="/web/offline.html">単独で開く</a></p>'; return { open: '/web/offline.html' } }

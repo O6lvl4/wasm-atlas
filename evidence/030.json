@@ -1,0 +1,31 @@
+{
+  "id": 30,
+  "name": "オフライン起動",
+  "status": "met",
+  "condition": "初回の保存後に通信を切り、新しいタブで起動して再計算できる。",
+  "checks": [
+    {
+      "what": "通信を切った新しいタブで起動",
+      "ok": true,
+      "detail": "3960"
+    },
+    {
+      "what": "再計算できる",
+      "ok": true,
+      "detail": "9240"
+    },
+    {
+      "what": "ほかの URL には届かない",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:07:39.674Z",
+  "took_ms": 617
+}

@@ -1,0 +1,7 @@
+// Judging runs: the class of a duration, used from SQL as a function.
+fn is_slow(ms: Int, limit: Int) -> Int = if ms >= limit then 1 else 0
+
+test "the limit itself is slow" {
+  assert_eq(is_slow(99, 100), 0)
+  assert_eq(is_slow(100, 100), 1)
+}

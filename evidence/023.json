@@ -1,0 +1,148 @@
+{
+  "id": 23,
+  "name": "リングバッファ",
+  "status": "met",
+  "condition": "入出力ブロック長を変えてもテスト信号のサンプル順が保存され、欠落と遅延を数えられる。",
+  "checks": [
+    {
+      "what": "入力 64 → 出力 128: 順序が保たれる",
+      "ok": true,
+      "detail": {
+        "block": 64,
+        "size": 4096,
+        "total": 3000,
+        "heard": 3000,
+        "first": 1,
+        "in_order": true,
+        "unbroken": true,
+        "dropped": 0,
+        "missing": 9800,
+        "longest_delay": 3000
+      }
+    },
+    {
+      "what": "入力 64: 欠落の数が合う",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "入力 100 → 出力 128: 順序が保たれる",
+      "ok": true,
+      "detail": {
+        "block": 100,
+        "size": 4096,
+        "total": 3000,
+        "heard": 3000,
+        "first": 1,
+        "in_order": true,
+        "unbroken": true,
+        "dropped": 0,
+        "missing": 9800,
+        "longest_delay": 3000
+      }
+    },
+    {
+      "what": "入力 100: 欠落の数が合う",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "入力 441 → 出力 128: 順序が保たれる",
+      "ok": true,
+      "detail": {
+        "block": 441,
+        "size": 4096,
+        "total": 4000,
+        "heard": 4000,
+        "first": 1,
+        "in_order": true,
+        "unbroken": true,
+        "dropped": 0,
+        "missing": 8800,
+        "longest_delay": 4000
+      }
+    },
+    {
+      "what": "入力 441: 欠落の数が合う",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "入力 1024 → 出力 128: 順序が保たれる",
+      "ok": true,
+      "detail": {
+        "block": 1024,
+        "size": 4096,
+        "total": 4096,
+        "heard": 4096,
+        "first": 1,
+        "in_order": true,
+        "unbroken": true,
+        "dropped": 0,
+        "missing": 8704,
+        "longest_delay": 4096
+      }
+    },
+    {
+      "what": "入力 1024: 欠落の数が合う",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "入力 1000 → 出力 128: 順序が保たれる",
+      "ok": true,
+      "detail": {
+        "block": 1000,
+        "size": 2048,
+        "total": 6000,
+        "heard": 2048,
+        "first": 1,
+        "in_order": true,
+        "unbroken": true,
+        "dropped": 3952,
+        "missing": 10752,
+        "longest_delay": 2048
+      }
+    },
+    {
+      "what": "入力 1000: 欠落の数が合う",
+      "ok": true,
+      "detail": 3952
+    },
+    {
+      "what": "あふれる条件では欠落を数えている",
+      "ok": true,
+      "detail": 3952
+    }
+  ],
+  "measures": [
+    {
+      "what": "入力 64、容量 4096",
+      "value": "欠落 0、最長の遅延 3000 サンプル"
+    },
+    {
+      "what": "入力 100、容量 4096",
+      "value": "欠落 0、最長の遅延 3000 サンプル"
+    },
+    {
+      "what": "入力 441、容量 4096",
+      "value": "欠落 0、最長の遅延 4000 サンプル"
+    },
+    {
+      "what": "入力 1024、容量 4096",
+      "value": "欠落 0、最長の遅延 4096 サンプル"
+    },
+    {
+      "what": "入力 1000、容量 2048",
+      "value": "欠落 3952、最長の遅延 2048 サンプル"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:06:51.040Z",
+  "took_ms": 528
+}

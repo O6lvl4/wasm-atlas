@@ -1,0 +1,49 @@
+{
+  "id": 88,
+  "name": "SQL関数",
+  "status": "met",
+  "condition": "SQLから99 msと100 msを渡すと、指定した境界で判定が切り替わる。",
+  "checks": [
+    {
+      "what": "99 ms と 100 ms で判定が切り替わる",
+      "ok": true,
+      "detail": [
+        0,
+        1
+      ]
+    },
+    {
+      "what": "境界を動かすと切り替わる場所も動く",
+      "ok": true,
+      "detail": [
+        1,
+        0
+      ]
+    },
+    {
+      "what": "表の行にも使える",
+      "ok": true,
+      "detail": [
+        3,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "what": "Wasm 関数が呼ばれている",
+      "ok": true,
+      "detail": 14
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:08:12.477Z",
+  "took_ms": 468
+}

@@ -1,0 +1,72 @@
+{
+  "id": 20,
+  "name": "推論先の選択",
+  "status": "met",
+  "condition": "各経路を一つずつ無効にして、選んだ経路・理由・推論結果を表示できる。",
+  "checks": [
+    {
+      "what": "この環境では3経路とも使える",
+      "ok": true,
+      "detail": {
+        "WebNN": "",
+        "WebGPU": "",
+        "CPU": ""
+      }
+    },
+    {
+      "what": "無効にした経路ごとの選択",
+      "ok": true,
+      "detail": [
+        [
+          "",
+          "WebNN"
+        ],
+        [
+          "WebNN",
+          "WebGPU"
+        ],
+        [
+          "WebGPU",
+          "WebNN"
+        ],
+        [
+          "CPU",
+          "WebNN"
+        ],
+        [
+          "WebNN+WebGPU",
+          "CPU"
+        ],
+        [
+          "WebNN+WebGPU+CPU",
+          ""
+        ]
+      ]
+    },
+    {
+      "what": "理由と推論結果が画面に出ている",
+      "ok": true
+    },
+    {
+      "what": "どの経路でも10枚を正しく分類",
+      "ok": true,
+      "detail": [
+        "0123456789",
+        "0123456789",
+        "0123456789",
+        "0123456789",
+        "0123456789",
+        ""
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:05:57.687Z",
+  "took_ms": 969
+}

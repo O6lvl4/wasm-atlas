@@ -7,6 +7,10 @@
     "report": "node scripts/atlas.mjs report"
   },
   "devDependencies": {
+    "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "iwer": "^2.10.0",
+    "onnxruntime-web": "^1.31.1",
     "playwright-core": "^1.66.1"
   }
 }

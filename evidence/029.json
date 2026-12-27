@@ -1,0 +1,51 @@
+{
+  "id": 29,
+  "name": "OPFS",
+  "status": "met",
+  "condition": "同じオリジンで再読込すると索引を作り直さず同じ検索結果を返す。",
+  "checks": [
+    {
+      "what": "初回は索引を作り、検索結果が正しい",
+      "ok": true,
+      "detail": [
+        364,
+        182,
+        10,
+        0
+      ]
+    },
+    {
+      "what": "再読込では作り直さない",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "what": "同じ検索結果",
+      "ok": true,
+      "detail": [
+        364,
+        182,
+        10,
+        0
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "索引",
+      "value": "33381 bytes"
+    },
+    {
+      "what": "作成 / 再読込",
+      "value": "7.7 / 0.3 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:07:39.056Z",
+  "took_ms": 511
+}

@@ -1,0 +1,33 @@
+{
+  "id": 13,
+  "name": "WebGL 2",
+  "status": "met",
+  "condition": "テスト用の立方体を一周させ、最初と最後で対応する頂点の投影位置が一致する。",
+  "checks": [
+    {
+      "what": "立方体が描かれている",
+      "ok": true,
+      "detail": 27990
+    },
+    {
+      "what": "途中では頂点が動いている",
+      "ok": true,
+      "detail": 195.23643835367128
+    },
+    {
+      "what": "一周後、GPU が投影した全頂点が最初の位置に戻る",
+      "ok": true,
+      "detail": 0
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "error": null,
+  "at": "2026-12-27T12:02:34.403Z",
+  "took_ms": 1469
+}

@@ -1,0 +1,41 @@
+{
+  "id": 86,
+  "name": "SQLite内蔵",
+  "status": "met",
+  "condition": "通信を切った状態で10件のうち失敗した3件だけを抽出できる。",
+  "checks": [
+    {
+      "what": "通信が切れている",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "what": "10件入っている",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "what": "失敗した3件だけを抽出",
+      "ok": true,
+      "detail": [
+        3,
+        6,
+        9
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "SQLite",
+      "value": "3.55.0"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:08:10.876Z",
+  "took_ms": 496
+}

@@ -1,0 +1,7 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>オフライン計算</title><label>単価 <input id="price" value="1200"></label> <label>数量 <input id="count" value="3"></label> <b id="total"></b>
+<script type="module">
+import * as t from '/build/tables.js'
+await t.init(); const $ = i => document.getElementById(i), run = () => $('total').textContent = t.bill([{ name: '', price: +$('price').value, count: +$('count').value }]).total
+document.body.addEventListener('input', run); run()
+await navigator.serviceWorker?.register('/web/sw.js', { scope: '/' }); await navigator.serviceWorker.ready; document.body.dataset.ready = 1
+</script></html>

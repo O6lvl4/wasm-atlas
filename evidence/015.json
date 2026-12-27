@@ -1,0 +1,88 @@
+{
+  "id": 15,
+  "name": "描画先の交換",
+  "status": "met",
+  "condition": "2種類の描画先で見本画面を描き、レイアウトとクリック対象が一致する。",
+  "checks": [
+    {
+      "what": "400×300 のレイアウトが全画素一致",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "400×300 のクリック対象が一致",
+      "ok": true,
+      "detail": {
+        "9": 159
+      }
+    },
+    {
+      "what": "800×600 のレイアウトが全画素一致",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "800×600 のクリック対象が一致",
+      "ok": true,
+      "detail": {
+        "9": 45
+      }
+    },
+    {
+      "what": "1600×1200 のレイアウトが全画素一致",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "1600×1200 のクリック対象が一致",
+      "ok": true,
+      "detail": {
+        "9": 12
+      }
+    },
+    {
+      "what": "3200×2400 のレイアウトが全画素一致",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "3200×2400 のクリック対象が一致",
+      "ok": true,
+      "detail": {
+        "9": 3
+      }
+    },
+    {
+      "what": "GPU のエラーなし",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "400×300 CPU / GPU",
+      "value": "1.3 / 1.5 ms"
+    },
+    {
+      "what": "800×600 CPU / GPU",
+      "value": "1.2 / 1.8 ms"
+    },
+    {
+      "what": "1600×1200 CPU / GPU",
+      "value": "4.1 / 1.0 ms"
+    },
+    {
+      "what": "3200×2400 CPU / GPU",
+      "value": "15.0 / 2.0 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:02:24.317Z",
+  "took_ms": 597
+}

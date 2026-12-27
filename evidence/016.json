@@ -1,0 +1,47 @@
+{
+  "id": 16,
+  "name": "ONNX CPU",
+  "status": "met",
+  "condition": "ネットワークを切ってもキャッシュした小型モデルで見本10枚を分類できる。",
+  "checks": [
+    {
+      "what": "ネットワークに届かない",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "what": "見本10枚を正しく分類",
+      "ok": true,
+      "detail": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "モデル",
+      "value": "MNIST-12、26143 bytes"
+    },
+    {
+      "what": "1枚",
+      "value": "0.23 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:06:47.363Z",
+  "took_ms": 1037
+}

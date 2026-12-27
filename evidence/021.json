@@ -1,0 +1,48 @@
+{
+  "id": 21,
+  "name": "AudioWorklet",
+  "status": "met",
+  "condition": "テスト信号で利得0.5を指定すると振幅が半分になり、連続処理中の欠落を記録できる。",
+  "checks": [
+    {
+      "what": "利得 0.5 で振幅が半分",
+      "ok": true,
+      "detail": {
+        "whole": {
+          "peak": 0.7999999523162842,
+          "rms": 0.5656853160806669
+        },
+        "half": {
+          "peak": 0.3999999761581421,
+          "rms": 0.28284265804033343
+        },
+        "live": {
+          "blocks": 738,
+          "gaps": 0
+        }
+      }
+    },
+    {
+      "what": "実時間の連続処理で、処理した数と欠落を記録した",
+      "ok": true,
+      "detail": {
+        "blocks": 738,
+        "gaps": 0
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "2秒間",
+      "value": "738 ブロック、欠落 0"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:06:49.968Z",
+  "took_ms": 2604
+}

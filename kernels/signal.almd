@@ -1,0 +1,134 @@
+// Sound and picture signals: what an AudioWorklet, a spectrum view and a
+// video filter compute. Samples cross as little-endian f32.
+import bytes
+import float
+import int
+import math
+
+local fn at(b: Bytes, i: Int) -> Float = bytes.get_f32_le(b, i * 4) ?? 0.0
+
+fn gain(block: Bytes, by: Float) -> Bytes = {
+  let n = bytes.len(block) / 4
+  var out = bytes.zeros(n * 4)
+  for i in 0..<n {
+    bytes.put_f32_le(out, i * 4, at(block, i) * by)
+  }
+  out
+}
+
+// Magnitudes of bins 0..n/2 of a Hann-windowed block; n is a power of two.
+fn spectrum(block: Bytes) -> Bytes = {
+  let n = bytes.len(block) / 4
+  let bits = int.log2_floor(n)
+  var re = bytes.zeros(n * 8)
+  var im = bytes.zeros(n * 8)
+  for i in 0..<n {
+    let w = 0.5 - 0.5 * math.cos(2.0 * math.pi() * float.from(i) / float.from(n))
+    let j = int.bshr_logical(int.bit_reverse(i), 64 - bits)
+    bytes.put_f64_le(re, j * 8, at(block, i) * w)
+  }
+  var half = 1
+  while half < n {
+    let step = 0.0 - math.pi() / float.from(half)
+    for k in 0..<half {
+      let c = math.cos(step * float.from(k))
+      let s = math.sin(step * float.from(k))
+      var i = k
+      while i < n {
+        let a = i * 8
+        let b = (i + half) * 8
+        let br = bytes.get_f64_le(re, b) ?? 0.0
+        let bi = bytes.get_f64_le(im, b) ?? 0.0
+        let tr = br * c - bi * s
+        let ti = br * s + bi * c
+        let ar = bytes.get_f64_le(re, a) ?? 0.0
+        let ai = bytes.get_f64_le(im, a) ?? 0.0
+        bytes.put_f64_le(re, b, ar - tr)
+        bytes.put_f64_le(im, b, ai - ti)
+        bytes.put_f64_le(re, a, ar + tr)
+        bytes.put_f64_le(im, a, ai + ti)
+        i = i + 2 * half
+      }
+    }
+    half = half * 2
+  }
+  var out = bytes.zeros((n / 2 + 1) * 4)
+  for i in 0..<(n / 2 + 1) {
+    bytes.put_f32_le(out, i * 4, math.hypot(bytes.get_f64_le(re, i * 8) ?? 0.0, bytes.get_f64_le(im, i * 8) ?? 0.0))
+  }
+  out
+}
+
+fn loudest(mags: Bytes) -> Int = {
+  var best = 0
+  for i in 1..<(bytes.len(mags) / 4) {
+    if at(mags, i) > at(mags, best) then { best = i } else ()
+  }
+  best
+}
+
+// A ring of f32 samples. `written` and `read` count samples from the start,
+// so the difference is the delay; what does not fit is dropped and counted.
+type Ring = { data: Bytes, size: Int, written: Int, read: Int, dropped: Int, missing: Int }
+type Taken = { ring: Ring, block: Bytes }
+
+fn ring(size: Int) -> Ring = { data: bytes.zeros(size * 4), size: size, written: 0, read: 0, dropped: 0, missing: 0 }
+
+fn put(r: Ring, block: Bytes) -> Ring = {
+  let n = bytes.len(block) / 4
+  let fits = int.min(n, r.size - (r.written - r.read))
+  var data = r.data
+  for i in 0..<fits {
+    bytes.put_f32_le(data, (r.written + i) % r.size * 4, at(block, i))
+  }
+  { ...r, data: data, written: r.written + fits, dropped: r.dropped + n - fits }
+}
+
+// n samples, silence where there are none yet.
+fn take(r: Ring, n: Int) -> Taken = {
+  let have = int.min(n, r.written - r.read)
+  var out = bytes.zeros(n * 4)
+  for i in 0..<have {
+    bytes.put_f32_le(out, i * 4, at(r.data, (r.read + i) % r.size))
+  }
+  { ring: { ...r, read: r.read + have, missing: r.missing + n - have }, block: out }
+}
+
+// Sobel outline of an RGBA frame: white where the gradient of luma passes `limit`.
+fn outline(rgba: Bytes, w: Int, h: Int, limit: Int) -> Bytes = {
+  var luma = bytes.zeros(w * h)
+  for i in 0..<(w * h) {
+    let o = i * 4
+    bytes.put_u8(luma, i, ((bytes.get(rgba, o) ?? 0) * 77 + (bytes.get(rgba, o + 1) ?? 0) * 150 + (bytes.get(rgba, o + 2) ?? 0) * 29) / 256)
+  }
+  var out = bytes.zeros(w * h * 4)
+  for y in 0..<h {
+    for x in 0..<w {
+      let o = (y * w + x) * 4
+      let v = if x == 0 or y == 0 or x == w - 1 or y == h - 1 then 0 else {
+        let l = (dx: Int, dy: Int) => bytes.get(luma, (y + dy) * w + x + dx) ?? 0
+        let gx = l(1, -1) + 2 * l(1, 0) + l(1, 1) - l(-1, -1) - 2 * l(-1, 0) - l(-1, 1)
+        let gy = l(-1, 1) + 2 * l(0, 1) + l(1, 1) - l(-1, -1) - 2 * l(0, -1) - l(1, -1)
+        if int.abs(gx) + int.abs(gy) >= limit then 255 else 0
+      }
+      bytes.put_u8(out, o, v)
+      bytes.put_u8(out, o + 1, v)
+      bytes.put_u8(out, o + 2, v)
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
+test "a ring keeps order across its seam and counts what it loses" {
+  var b = bytes.zeros(12)
+  bytes.put_f32_le(b, 0, 1.0)
+  bytes.put_f32_le(b, 4, 2.0)
+  bytes.put_f32_le(b, 8, 3.0)
+  let a = take(put(ring(4), b), 2)
+  let c = take(put(put(a.ring, b), b), 5)
+  assert_eq(at(c.block, 0), 3.0)
+  assert_eq(at(c.block, 3), 3.0)
+  assert_eq(c.ring.dropped, 3)
+  assert_eq(c.ring.missing, 1)
+}

@@ -1,0 +1,41 @@
+{
+  "id": 25,
+  "name": "映像フィルタ",
+  "status": "met",
+  "condition": "見本映像で指定フレームの輪郭位置がCPUの参照実装と一致し、遅延を計測できる。",
+  "checks": [
+    {
+      "what": "30フレームを処理",
+      "ok": true,
+      "detail": 30
+    },
+    {
+      "what": "輪郭が参照実装と全画素一致",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "輪郭が、描いた四角の辺から 2px 以内",
+      "ok": true,
+      "detail": 0.5
+    }
+  ],
+  "measures": [
+    {
+      "what": "フィルタ",
+      "value": "2.65 ms/フレーム"
+    },
+    {
+      "what": "取り出しから書き戻しまで",
+      "value": "2.84 ms/フレーム"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:06:58.933Z",
+  "took_ms": 4327
+}

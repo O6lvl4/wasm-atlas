@@ -1,0 +1,36 @@
+{
+  "id": 87,
+  "name": "OPFS保存",
+  "status": "met",
+  "condition": "対応ブラウザの同じプロファイルでタブを開き直し、保存済みの10件を復元できる。",
+  "checks": [
+    {
+      "what": "最初は空だった",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "what": "開き直したタブで保存済みの10件を復元",
+      "ok": true,
+      "detail": [
+        true,
+        10
+      ]
+    },
+    {
+      "what": "内容が同じ",
+      "ok": true
+    },
+    {
+      "what": "ブラウザを再起動しても残る",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T12:08:12.008Z",
+  "took_ms": 1131
+}

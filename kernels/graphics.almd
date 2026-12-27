@@ -1,8 +1,10 @@
+// host: js
 // Geometry and pixels for the GPU, rendering and UI items. No I/O: a host
 // (Canvas, WebGL, WebGPU, or a command) draws what these functions return.
 import bytes
 import float
 import int
+import io
 import list
 import math
 import string
@@ -349,4 +351,10 @@ test "every pixel of a fan is painted once" {
 test "the button wins over the background" {
   assert_eq(hit(400, 300, 300, 270), 9)
   assert_eq(hit(400, 300, 5, 5), 0)
+}
+
+// As a command: the fan picture's RGBA on stdout, for comparison with a page.
+effect fn main() -> Unit = {
+  let out = io.stdout()!
+  io.write(out, raster(fan_picture(320, 240, 37), 320, 240, false))!
 }

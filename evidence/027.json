@@ -1,0 +1,48 @@
+{
+  "id": 27,
+  "name": "Web Worker",
+  "status": "met",
+  "condition": "10万行の集計中に中止ボタンが効き、再実行すると正解表と一致する。",
+  "checks": [
+    {
+      "what": "集計中に中止ボタンが効いた",
+      "ok": true,
+      "detail": {
+        "stopped": 19000
+      }
+    },
+    {
+      "what": "再実行の結果が正解表と一致",
+      "ok": true,
+      "detail": [
+        6200000,
+        6287500,
+        6275000,
+        6262500,
+        6250000,
+        6237500,
+        6225000,
+        6212500
+      ]
+    },
+    {
+      "what": "行数",
+      "ok": true,
+      "detail": 100000
+    },
+    {
+      "what": "集計中も画面のタイマーが動いていた",
+      "ok": true,
+      "detail": 54
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:07:37.811Z",
+  "took_ms": 1263
+}

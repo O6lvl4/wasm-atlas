@@ -1,0 +1,80 @@
+{
+  "id": 18,
+  "name": "GPU推論",
+  "status": "met",
+  "condition": "CPU版と上位候補を比較し、初回と連続推論の所要時間を別に示す。",
+  "checks": [
+    {
+      "what": "画像1 の上位5候補が CPU 版と同じ",
+      "ok": true,
+      "detail": [
+        722,
+        417,
+        522,
+        950,
+        940
+      ]
+    },
+    {
+      "what": "画像2 の上位5候補が CPU 版と同じ",
+      "ok": true,
+      "detail": [
+        904,
+        599,
+        811,
+        632,
+        753
+      ]
+    },
+    {
+      "what": "画像3 の上位5候補が CPU 版と同じ",
+      "ok": true,
+      "detail": [
+        574,
+        984,
+        978,
+        916,
+        818
+      ]
+    },
+    {
+      "what": "CPU の初回と連続を別に測った",
+      "ok": true
+    },
+    {
+      "what": "WebGPU の初回と連続を別に測った",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "画像1 上位の確率の差",
+      "value": "0.0000015"
+    },
+    {
+      "what": "画像2 上位の確率の差",
+      "value": "0.0000014"
+    },
+    {
+      "what": "画像3 上位の確率の差",
+      "value": "9.6e-7"
+    },
+    {
+      "what": "CPU 読み込み / 初回 / 連続",
+      "value": "255.9 / 24.2 / 11.9 ms"
+    },
+    {
+      "what": "WebGPU 読み込み / 初回 / 連続",
+      "value": "48.3 / 513.6 / 3.2 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:05:56.717Z",
+  "took_ms": 1679
+}

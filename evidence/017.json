@@ -1,0 +1,93 @@
+{
+  "id": 17,
+  "name": "WebNN",
+  "status": "met",
+  "condition": "NPUが使えた範囲と未確認の範囲を記録し、CPU版と出力を比較できる。",
+  "checks": [
+    {
+      "what": "CPU（Wasm）版が10枚を正しく分類",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "what": "NPU を指定した結果が記録されている",
+      "ok": true,
+      "detail": {
+        "asked": "npu",
+        "api": true,
+        "context": true,
+        "ran": true,
+        "right": 10,
+        "max_score_difference": 0.0029296875,
+        "same_answers": true,
+        "first_ms": 2.760000005364418,
+        "later_ms": 0.2149999886751175
+      }
+    },
+    {
+      "what": "WebNN で動いた経路があり、出力を CPU 版と比べられる",
+      "ok": true,
+      "detail": [
+        {
+          "asked": "npu",
+          "api": true,
+          "context": true,
+          "ran": true,
+          "right": 10,
+          "max_score_difference": 0.0029296875,
+          "same_answers": true,
+          "first_ms": 2.760000005364418,
+          "later_ms": 0.2149999886751175
+        },
+        {
+          "asked": "gpu",
+          "api": true,
+          "context": true,
+          "ran": true,
+          "right": 10,
+          "max_score_difference": 0.0029296875,
+          "same_answers": true,
+          "first_ms": 0.574999988079071,
+          "later_ms": 0.23499999940395355
+        },
+        {
+          "asked": "cpu",
+          "api": true,
+          "context": true,
+          "ran": true,
+          "right": 10,
+          "max_score_difference": 0.0029296875,
+          "same_answers": true,
+          "first_ms": 0.3049999922513962,
+          "later_ms": 0.13500000536441803
+        }
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "deviceType=npu",
+      "value": "実行できた。スコアの差の最大 0.0029、初回 2.8 ms、以後 0.2 ms"
+    },
+    {
+      "what": "deviceType=gpu",
+      "value": "実行できた。スコアの差の最大 0.0029、初回 0.6 ms、以後 0.2 ms"
+    },
+    {
+      "what": "deviceType=cpu",
+      "value": "実行できた。スコアの差の最大 0.0029、初回 0.3 ms、以後 0.1 ms"
+    },
+    {
+      "what": "未確認の範囲",
+      "value": "WebNN は希望する装置を伝えるだけで、演算が実際に Neural Engine で走ったかは API から分からない"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:05:55.038Z",
+  "took_ms": 828
+}

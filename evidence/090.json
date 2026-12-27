@@ -1,0 +1,40 @@
+{
+  "id": 90,
+  "name": "Parquet結合",
+  "status": "met",
+  "condition": "10件中2件が失敗した版と5件すべて成功した版が、20%と0%に分かれる。",
+  "checks": [
+    {
+      "what": "Parquet のファイルを読んでいる",
+      "ok": true,
+      "detail": "PAR1PAR1"
+    },
+    {
+      "what": "10件中2件失敗の版は20%、5件すべて成功の版は0%",
+      "ok": true,
+      "detail": [
+        {
+          "version": "v1",
+          "runs": 10,
+          "failed": 2,
+          "percent": 20
+        },
+        {
+          "version": "v2",
+          "runs": 5,
+          "failed": 0,
+          "percent": 0
+        }
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:08:14.788Z",
+  "took_ms": 1502
+}

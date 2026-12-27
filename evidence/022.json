@@ -1,0 +1,68 @@
+{
+  "id": 22,
+  "name": "FFT",
+  "status": "met",
+  "condition": "既知の1 kHz信号を入力し、最大成分が正しい周波数のビンかその隣に出る。",
+  "checks": [
+    {
+      "what": "44100 Hz で最大成分が 1 kHz のビンかその隣",
+      "ok": true,
+      "detail": {
+        "rate": 44100,
+        "bin": 46,
+        "exact": 46.439909297052154,
+        "drawn": true,
+        "dft_difference": 7.289463255233386e-8,
+        "ms": 2.5499999970197678
+      }
+    },
+    {
+      "what": "44100 Hz で定義どおりの DFT と一致",
+      "ok": true,
+      "detail": 7.289463255233386e-8
+    },
+    {
+      "what": "Canvas の棒もそこにある",
+      "ok": true
+    },
+    {
+      "what": "48000 Hz で最大成分が 1 kHz のビンかその隣",
+      "ok": true,
+      "detail": {
+        "rate": 48000,
+        "bin": 43,
+        "exact": 42.666666666666664,
+        "drawn": true,
+        "dft_difference": 0.0000066314286186752724,
+        "ms": 1.385000005364418
+      }
+    },
+    {
+      "what": "48000 Hz で定義どおりの DFT と一致",
+      "ok": true,
+      "detail": 0.0000066314286186752724
+    },
+    {
+      "what": "Canvas の棒もそこにある",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "44100 Hz",
+      "value": "ビン 46（計算上 46.44）、2.55 ms"
+    },
+    {
+      "what": "48000 Hz",
+      "value": "ビン 43（計算上 42.67）、1.39 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:06:50.511Z",
+  "took_ms": 542
+}

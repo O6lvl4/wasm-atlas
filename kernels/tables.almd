@@ -1,0 +1,99 @@
+// Rows in, answers out: the invoice form, the background tally, the chart
+// that keeps its extremes, the text index and the offline calculator.
+import bytes
+import int
+import list
+import map
+import string
+
+type Line = { name: String, price: Int, count: Int }
+type Bill = { lines: List[Int], net: Int, tax: Int, total: Int }
+
+// Yen, tax 10 percent rounded down once on the sum.
+fn bill(items: List[Line]) -> Bill = {
+  let lines = items |> list.map((i) => i.price * i.count)
+  let net = lines |> list.fold(0, (a, b) => a + b)
+  { lines: lines, net: net, tax: net / 10, total: net + net / 10 }
+}
+
+// "key,amount" rows added into `sums`, one sum per key in 0..<len(sums).
+fn tally(sums: List[Int], csv: String) -> List[Int] = {
+  var out = sums
+  for row in string.lines(csv) {
+    match string.split(row, ",") {
+      [k, v] => {
+        let i = int.parse(k) ?? -1
+        if i >= 0 and i < list.len(out) then { out[i] = (out[i]) + (int.parse(v) ?? 0) } else ()
+      },
+      _ => (),
+    }
+  }
+  out
+}
+
+// Of f32 samples, min and max for each of `columns` equal slices: no spike is averaged away.
+fn extremes(samples: Bytes, columns: Int) -> Bytes = {
+  let n = bytes.len(samples) / 4
+  var out = bytes.zeros(columns * 8)
+  for c in 0..<columns {
+    let from = c * n / columns
+    let to = int.max((c + 1) * n / columns, from + 1)
+    var lo = bytes.get_f32_le(samples, from * 4) ?? 0.0
+    var hi = lo
+    for i in from..<int.min(to, n) {
+      let v = bytes.get_f32_le(samples, i * 4) ?? 0.0
+      if v < lo then { lo = v } else ()
+      if v > hi then { hi = v } else ()
+    }
+    bytes.put_f32_le(out, c * 8, lo)
+    bytes.put_f32_le(out, c * 8 + 4, hi)
+  }
+  out
+}
+
+local fn words(text: String) -> List[String] =
+  string.split(string.to_lower(text), " ") |> list.filter((w) => w != "") |> list.unique
+
+// Word → document numbers, one "word<tab>0,2,5" line per word: a file as it is.
+fn index(docs: List[String]) -> String = {
+  var found: Map[String, List[String]] = [:]
+  for (i, doc) in list.enumerate(docs) {
+    for w in words(doc) {
+      found[w] = (map.get(found, w) ?? []) + [int.to_string(i)]
+    }
+  }
+  map.to_list(found) |> list.map((e) => {
+    let (w, ids) = e
+    "${w}\t${list.join(ids, ",")}"
+  }) |> list.join("\n")
+}
+
+// Documents holding every word of the query.
+fn search(idx: String, query: String) -> List[Int] = {
+  let want = words(query)
+  var hits: Map[String, List[Int]] = [:]
+  for line in string.lines(idx) {
+    match string.split(line, "\t") {
+      [w, ids] => {
+        if list.contains(want, w) then { hits[w] = string.split(ids, ",") |> list.filter_map((s) => int.parse(s)?) } else ()
+      },
+      _ => (),
+    }
+  }
+  let sets = want |> list.map((w) => map.get(hits, w) ?? [])
+  match list.first(sets) {
+    none => [],
+    some(first) => sets |> list.fold(first, (a, b) => a |> list.filter((x) => list.contains(b, x))),
+  }
+}
+
+test "tax is taken once" {
+  assert_eq(bill([{ name: "a", price: 105, count: 1 }, { name: "b", price: 105, count: 1 }]).total, 231)
+}
+
+test "every word must match" {
+  let i = index(["red fox", "red hen", "blue fox"])
+  assert_eq(search(i, "red fox"), [0])
+  assert_eq(search(i, "fox"), [0, 2])
+  assert_eq(search(i, "owl"), [])
+}

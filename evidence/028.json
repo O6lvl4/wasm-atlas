@@ -1,0 +1,39 @@
+{
+  "id": 28,
+  "name": "別スレッド描画",
+  "status": "met",
+  "condition": "10万点のデータを縮小しても、仕込んだ最大値と最小値が画面に残る。",
+  "checks": [
+    {
+      "what": "10万点を 800 列に縮小",
+      "ok": true,
+      "detail": [
+        100000,
+        800
+      ]
+    },
+    {
+      "what": "最大値が、ある列の最上段に残る",
+      "ok": true,
+      "detail": [
+        494
+      ]
+    },
+    {
+      "what": "最小値が、ある列の最下段に残る",
+      "ok": true,
+      "detail": [
+        217
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:07:38.544Z",
+  "took_ms": 732
+}

@@ -1,0 +1,61 @@
+// Around a model: pixels to a tensor, scores to an answer, and which
+// execution provider to ask. The model itself runs in ONNX Runtime Web.
+import bytes
+import float
+import int
+import list
+import math
+import string
+
+// 28x28 grey bytes to the 1x1x28x28 f32 tensor MNIST-12 takes (0 to 255).
+fn digit_tensor(grey: Bytes) -> Bytes = {
+  var out = bytes.zeros(bytes.len(grey) * 4)
+  for i in 0..<bytes.len(grey) {
+    bytes.put_f32_le(out, i * 4, float.from(bytes.get(grey, i) ?? 0))
+  }
+  out
+}
+
+type Guess = { label: Int, share: Float }
+
+// The k best classes with their softmax share, best first.
+fn best(scores: Bytes, k: Int) -> List[Guess] = {
+  let n = bytes.len(scores) / 4
+  let v = list.range(0, n) |> list.map((i) => bytes.get_f32_le(scores, i * 4) ?? 0.0)
+  let top = v |> list.fold(0.0 - float.max_value(), (a, x) => float.max(a, x))
+  let total = v |> list.fold(0.0, (a, x) => a + math.exp(x - top))
+  var out: List[Guess] = []
+  var left = list.enumerate(v)
+  for _ in 0..<int.min(k, n) {
+    let (i, x) = left |> list.fold((-1, 0.0 - float.infinity()), (a, b) => {
+      let (_, av) = a
+      let (_, bv) = b
+      if bv > av then b else a
+    })
+    out = out + [{ label: i, share: math.exp(x - top) / total }]
+    left = left |> list.filter((p) => {
+      let (j, _) = p
+      j != i
+    })
+  }
+  out
+}
+
+type Route = { name: String, supported: Bool, allowed: Bool, note: String }
+type Choice = { name: String, reason: String }
+
+// The first route that is there and not switched off, and why the earlier ones were passed over.
+fn choose(routes: List[Route]) -> Choice = {
+  var passed: List[String] = []
+  var picked = ""
+  for r in routes {
+    if picked != "" then () else if not r.allowed then { passed = passed + ["${r.name} は無効にされている"] } else if not r.supported then { passed = passed + ["${r.name} は使えない（${r.note}）"] } else { picked = r.name }
+  }
+  { name: picked, reason: if picked == "" then "使える経路がない: " + list.join(passed, "、") else if list.is_empty(passed) then "最優先の ${picked} が使える" else list.join(passed, "、") + "ので ${picked}" }
+}
+
+test "a switched-off route is passed over with its reason" {
+  let c = choose([{ name: "WebNN", supported: true, allowed: false, note: "" }, { name: "CPU", supported: true, allowed: true, note: "" }])
+  assert_eq(c.name, "CPU")
+  assert(string.contains(c.reason, "WebNN"))
+}

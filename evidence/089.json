@@ -1,0 +1,33 @@
+{
+  "id": 89,
+  "name": "CSV分析",
+  "status": "met",
+  "condition": "2環境分のサンプルを読み込み、各環境の平均値が手計算と一致する。",
+  "checks": [
+    {
+      "what": "2環境の平均が手計算と一致",
+      "ok": true,
+      "detail": [
+        {
+          "env": "browser",
+          "mean": 14,
+          "n": 3
+        },
+        {
+          "env": "cli",
+          "mean": 5,
+          "n": 4
+        }
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:08:13.285Z",
+  "took_ms": 808
+}
