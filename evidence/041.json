@@ -1,0 +1,88 @@
+{
+  "id": 41,
+  "name": "macOS版",
+  "status": "met",
+  "condition": "日本語の列名を含む見本を開き、行数と合計が正解表に一致する。",
+  "checks": [
+    {
+      "what": "ページの誤り",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "行数",
+      "ok": true,
+      "detail": "売上.csv: 5 行"
+    },
+    {
+      "what": "日本語の列名と列ごとの合計",
+      "ok": true,
+      "detail": [
+        [
+          "列",
+          "入力済み",
+          "合計"
+        ],
+        [
+          "店舗名",
+          "5",
+          "—"
+        ],
+        [
+          "売上（円）",
+          "5",
+          "5595.5"
+        ],
+        [
+          "重さ",
+          "5",
+          "1"
+        ],
+        [
+          "備考",
+          "2",
+          "—"
+        ]
+      ]
+    },
+    {
+      "what": "Shift_JIS の見本",
+      "ok": true,
+      "detail": [
+        "sjis.csv: 2 行",
+        [
+          [
+            "列",
+            "入力済み",
+            "合計"
+          ],
+          [
+            "日付",
+            "2",
+            "—"
+          ],
+          [
+            "数量",
+            "2",
+            "7"
+          ]
+        ]
+      ]
+    },
+    {
+      "what": "列数の合わない行は集計せず知らせる",
+      "ok": true,
+      "detail": "broken.csv: 読めません（row 2 has 1 cells, the header 2）"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "macos": "26.3",
+    "drop": "ドロップは AppKit が渡す NSDraggingInfo を検査側で作って渡した"
+  },
+  "error": null,
+  "at": "2026-12-27T13:10:14.245Z",
+  "took_ms": 2698
+}

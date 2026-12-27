@@ -1,0 +1,42 @@
+{
+  "id": 31,
+  "name": "TV内蔵Web",
+  "status": "partial",
+  "condition": "異なる年式の実機2台で、演算結果または非対応の理由を機種名とともに記録できる。",
+  "checks": [
+    {
+      "what": "Tizen 5.0（2019 年）と同じ Chromium 63: 結果か理由が名前とともに残る",
+      "ok": true,
+      "detail": "足りない機能: 書き換えられるグローバルの公開、飽和する小数→整数の変換、メモリの一括コピー"
+    },
+    {
+      "what": "Tizen 5.0（2019 年）と同じ Chromium 63: 動くかどうかが版どおり",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "what": "webOS 22（2022 年）と同じ Chromium 87: 結果か理由が名前とともに残る",
+      "ok": true,
+      "detail": 2046989392
+    },
+    {
+      "what": "webOS 22（2022 年）と同じ Chromium 87: 動くかどうかが版どおり",
+      "ok": true,
+      "detail": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "webOS 22（2022 年）と同じ Chromium 87: 読み込み / 100 万回",
+      "value": "161.0 / 6.3 ms"
+    }
+  ],
+  "substitutes": [
+    "年式の違う TV 2 台の代わりに、同じエンジンの版の Chromium 63 と 87（この Mac）"
+  ],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T13:42:30.422Z",
+  "took_ms": 13512
+}

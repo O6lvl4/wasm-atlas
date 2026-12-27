@@ -1,0 +1,81 @@
+{
+  "id": 36,
+  "name": "iOS埋め込み",
+  "status": "partial",
+  "condition": "機内モードで起動し、縦横を入れ替えた画像でも計算結果が正解表と一致する。",
+  "checks": [
+    {
+      "what": "正解表と一致",
+      "ok": true,
+      "detail": {
+        "portrait.jpg": [
+          3024,
+          4032,
+          256.032,
+          341.376,
+          "A4"
+        ],
+        "landscape.jpg": [
+          4032,
+          3024,
+          341.376,
+          256.032,
+          "A4"
+        ],
+        "turned.jpg": [
+          3024,
+          4032,
+          256.032,
+          341.376,
+          "A4"
+        ],
+        "small.jpg": [
+          1200,
+          1800,
+          101.6,
+          152.4,
+          "L判"
+        ],
+        "small-swapped.jpg": [
+          1800,
+          1200,
+          152.4,
+          101.6,
+          "L判"
+        ],
+        "tiny.jpg": [
+          1000,
+          1000,
+          84.667,
+          84.667,
+          "なし"
+        ]
+      }
+    },
+    {
+      "what": "画面の表",
+      "ok": true,
+      "detail": [
+        "3024×4032 → 256.0×341.4 mm（A4）",
+        "4032×3024 → 341.4×256.0 mm（A4）"
+      ]
+    },
+    {
+      "what": "外へは出られない状態で動いた",
+      "ok": true,
+      "detail": "unreachable"
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "機内モードの iPhone の代わりに iOS シミュレーター。機内モードがないので、WebKit の規則で http と https をすべて止めて動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "iphone": "iPhone 17 シミュレーター iOS 26.5",
+    "engine": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+  },
+  "error": null,
+  "at": "2026-12-27T13:36:14.882Z",
+  "took_ms": 35565
+}

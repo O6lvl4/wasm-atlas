@@ -1,0 +1,50 @@
+{
+  "id": 38,
+  "name": "NautraKit",
+  "status": "partial",
+  "condition": "JSPI対応実機で見本の集計に成功し、非対応環境では未対応と表示する。",
+  "checks": [
+    {
+      "what": "JSPI のない iOS では未対応と表示",
+      "ok": true,
+      "detail": "この iOS では未対応です"
+    },
+    {
+      "what": "画面にもそう出る",
+      "ok": true,
+      "detail": [
+        "22:09",
+        "店ごとの売上",
+        "このiOSでは未対応です",
+        "、①",
+        ""
+      ]
+    },
+    {
+      "what": "JSPI のあるエンジンでの集計",
+      "ok": true,
+      "detail": [
+        0,
+        "池袋\t1\t3900\n渋谷\t2\t3900\n新宿\t1\t1500\n",
+        []
+      ]
+    },
+    {
+      "what": "同じ Almide を Wasm にした結果とも一致",
+      "ok": true,
+      "detail": "池袋\t1\t3900\n渋谷\t2\t3900\n新宿\t1\t1500\n"
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "JSPI 対応の iPhone（iOS 27 以降）の代わりに、NautraKit の同じページとカーネルを Chrome で動かした。未対応の表示は iOS 26.5 のシミュレーター"
+  ],
+  "blocked": null,
+  "env": {
+    "iphone": "iPhone 17 シミュレーター iOS 26.5",
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T13:10:11.543Z",
+  "took_ms": 60369
+}

@@ -1,0 +1,123 @@
+{
+  "id": 35,
+  "name": "字幕同期",
+  "status": "partial",
+  "condition": "試験動画の3か所に移動して期待する字幕が表示され、非対応機では切替を無効にする。",
+  "checks": [
+    {
+      "what": "Android TV: ページの誤り",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "Android TV: 30 秒の試験動画を開けた",
+      "ok": true,
+      "detail": {
+        "kind": "player",
+        "supported": true,
+        "disabled": false,
+        "button": "字幕: 切",
+        "duration": 30,
+        "tracks": [
+          "ja",
+          "en"
+        ],
+        "engine": "Mozilla/5.0 (Linux; Android 16; sdk_google_atv64_arm64 Build/BT2A.260319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.24 Mobile Safari/537.36",
+        "model": null,
+        "os": "Android 16"
+      }
+    },
+    {
+      "what": "Android TV: 3 か所の日本語",
+      "ok": true,
+      "detail": [
+        [
+          3.2,
+          "はじめに"
+        ],
+        [
+          12.6,
+          "配置を決める"
+        ],
+        [
+          26.3,
+          "おわり"
+        ]
+      ]
+    },
+    {
+      "what": "Android TV: 切り替えて英語",
+      "ok": true,
+      "detail": [
+        [
+          3.2,
+          "Introduction"
+        ],
+        [
+          12.6,
+          "Layout"
+        ],
+        [
+          26.3,
+          "The end"
+        ]
+      ]
+    },
+    {
+      "what": "Android TV: 切では出ない",
+      "ok": true
+    },
+    {
+      "what": "Android TV: 動画がその位置にある",
+      "ok": true,
+      "detail": [
+        3.2,
+        12.6,
+        26.3,
+        3.2,
+        12.6,
+        26.3,
+        3.2,
+        12.6,
+        26.3
+      ]
+    },
+    {
+      "what": "Android TV: ボタンの表示",
+      "ok": true,
+      "detail": [
+        "字幕: 日本語",
+        "字幕: English",
+        "字幕: 切"
+      ]
+    },
+    {
+      "what": "TextTrack を無いことにした同じページ: 非対応機では切替が無効",
+      "ok": true,
+      "detail": {
+        "kind": "player",
+        "supported": false,
+        "disabled": true,
+        "button": "字幕: 非対応",
+        "duration": 30,
+        "tracks": [],
+        "engine": "Mozilla/5.0 (Linux; Android 16; sdk_google_atv64_arm64 Build/BT2A.260319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.24 Mobile Safari/537.36",
+        "model": null,
+        "os": "Android 16"
+      }
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "対応 TV の代わりに Android TV 16 のエミュレーター",
+    "非対応機の代わりに TextTrack がないことにした同じページ"
+  ],
+  "blocked": null,
+  "env": {
+    "android": "Google sdk_google_atv64_arm64 / Android 16 エミュレーター",
+    "webview": "Android WebView 143.0.7499.24"
+  },
+  "error": null,
+  "at": "2026-12-27T13:43:24.574Z",
+  "took_ms": 54137
+}

@@ -1,8 +1,8 @@
 import { android, missing } from '../apps/android/device.mjs'
 import { recorded } from '../apps/tv/record.mjs'
 // The files say 2–4 s, 11–13 s and 23–25 s at 25 fps; on this film they start 25025/24000 later plus 0.5 s:
-// 2.585–4.671, 11.970–14.055, 24.482–26.568. At 25.4 s the uncorrected files would show nothing.
-const want = [[3.2, 'はじめに', 'Introduction'], [12.6, '配置を決める', 'Layout'], [25.4, 'おわり', 'The end']]
+// 2.585–4.671, 11.970–14.055, 24.482–26.568. At 26.3 s nothing shows if either the rate or the offset is forgotten.
+const want = [[3.2, 'はじめに', 'Introduction'], [12.6, '配置を決める', 'Layout'], [26.3, 'おわり', 'The end']]
 const seeks = r => r.filter(x => x.kind === 'seek')
 function works(c, who, r) {
   const p = r.find(x => x.kind === 'player'), s = seeks(r)

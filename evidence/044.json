@@ -1,0 +1,55 @@
+{
+  "id": 44,
+  "name": "拡張の差替え",
+  "status": "met",
+  "condition": "同じホストに2種類の変換モジュールを順に読み込み、各出力が期待値と一致する。",
+  "checks": [
+    {
+      "what": "1 つめの変換（画面の文字）",
+      "ok": true,
+      "detail": "[{\"名前\":\"ねじ\",\"数\":10,\"メモ\":\"a|b\"},{\"名前\":\"ばね\",\"数\":-3,\"メモ\":\"\\\"x\"}]\n"
+    },
+    {
+      "what": "この時点で動いている",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "what": "起動したまま足した 2 つめの変換",
+      "ok": true,
+      "detail": "| 名前 | 数 | メモ |\n| --- | --- | --- |\n| ねじ | 10 | a\\|b |\n| ばね | -3 | \"x |\n"
+    },
+    {
+      "what": "同じプロセスのまま",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "what": "壊れたモジュールは理由を出して、アプリは落ちない",
+      "ok": true,
+      "detail": [
+        0,
+        "zz は変換できませんでした: failed to parse WebAssembly module: magic header not detected: bad magic number - expected=[\n    0x0,\n  ",
+        ""
+      ]
+    },
+    {
+      "what": "アプリ本体は同じファイル",
+      "ok": true,
+      "detail": "90b328c978110e158ce438eb9061b644ed539accc2161d6d4a6466d0e1ddc399"
+    },
+    {
+      "what": "2 つは別のモジュール",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "host": "wasmtime 52（Rust の crate）、AppKit のウィンドウ"
+  },
+  "error": null,
+  "at": "2026-12-27T13:11:24.868Z",
+  "took_ms": 1441
+}

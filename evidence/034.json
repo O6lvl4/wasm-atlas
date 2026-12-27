@@ -1,0 +1,50 @@
+{
+  "id": 34,
+  "name": "Android TV",
+  "status": "partial",
+  "condition": "WebViewの版を記録し、実機で全カードに移動でき、詳細から戻ると元の選択に戻る。",
+  "checks": [
+    {
+      "what": "WebView の版を記録",
+      "ok": true,
+      "detail": "Android WebView 143.0.7499.24"
+    },
+    {
+      "what": "リモコンのキーだけで全カードに移動",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "選んだカードが画面からはみ出た回数",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "詳細が 4 回とも選んだカードのもの",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "詳細から戻ると元の選択",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "押したキー",
+      "value": 50
+    }
+  ],
+  "substitutes": [
+    "Android TV の実機とリモコンの代わりに、Android TV 16 のエミュレーターと adb の方向キー"
+  ],
+  "blocked": null,
+  "env": {
+    "android": "Google sdk_google_atv64_arm64 / Android 16 エミュレーター",
+    "webview": "Android WebView 143.0.7499.24"
+  },
+  "error": null,
+  "at": "2026-12-27T13:35:00.439Z",
+  "took_ms": 32834
+}

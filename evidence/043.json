@@ -1,0 +1,78 @@
+{
+  "id": 43,
+  "name": "Linux版",
+  "status": "met",
+  "condition": "時差を含む見本のログが期待する順序で並び、同時刻の順序も再現できる。",
+  "checks": [
+    {
+      "what": "Linux arm64（Docker）: ページの誤り",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "Linux arm64（Docker）: 期待する順序",
+      "ok": true,
+      "detail": [
+        [
+          "2026-02-28T23:59:59.250Z",
+          "camera",
+          "night mode off"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "router",
+          "link up"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "server",
+          "boot"
+        ],
+        [
+          "2026-03-01T00:00:01.000Z",
+          "camera",
+          "motion"
+        ],
+        [
+          "2026-03-01T00:00:02.500Z",
+          "server",
+          "ready"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client joined"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client named"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "server",
+          "login"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "camera",
+          "door open"
+        ]
+      ]
+    },
+    {
+      "what": "Linux arm64（Docker）: 20 回とも同じ順序（同時刻も）",
+      "ok": true,
+      "detail": 20
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "Linux arm64（Docker）": "WebKitGTK 2.54.5 / GTK 4.18"
+  },
+  "error": null,
+  "at": "2026-12-27T13:11:23.426Z",
+  "took_ms": 38359
+}

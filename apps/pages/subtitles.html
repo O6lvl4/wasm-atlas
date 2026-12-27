@@ -24,6 +24,6 @@ const v = document.getElementById('v'), b = document.getElementById('lang'), q =
   if (v.readyState < 1) await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('動画を開けません: ' + v.error?.message)) })
   report('player', { supported, disabled: b.disabled, button: b.textContent, duration: v.duration, tracks: tracks.map(t => t.language), engine, ...device() })
   b.focus()
-  if (q.has('demo')) for (let i = 0; i < 3; i++) { b.click(); for (const s of [3.2, 12.6, 25.4]) await seek(s) }
+  if (q.has('demo')) for (let i = 0; i < 3; i++) { b.click(); for (const s of [3.2, 12.6, 26.3]) await seek(s) }
 })()
 </script></html>

@@ -1,0 +1,87 @@
+{
+  "id": 39,
+  "name": "Android版",
+  "status": "partial",
+  "condition": "通信を切った状態で初回起動し、既知の3地点で最寄りの設備名が一致する。",
+  "checks": [
+    {
+      "what": "通信が切れている",
+      "ok": true,
+      "detail": [
+        "unreachable",
+        false
+      ]
+    },
+    {
+      "what": "最寄りの設備名",
+      "ok": true,
+      "detail": [
+        [
+          "札幌駅",
+          "札幌・大通AED"
+        ],
+        [
+          "東京駅",
+          "東京・丸の内AED"
+        ],
+        [
+          "那覇・旭橋",
+          "那覇・県庁前AED"
+        ]
+      ]
+    },
+    {
+      "what": "画面の表示",
+      "ok": true,
+      "detail": [
+        [
+          "札幌駅",
+          "札幌・大通AED"
+        ],
+        [
+          "東京駅",
+          "東京・丸の内AED"
+        ],
+        [
+          "那覇・旭橋",
+          "那覇・県庁前AED"
+        ]
+      ]
+    },
+    {
+      "what": "距離が平面の近似と 1 m 以内",
+      "ok": true,
+      "detail": [
+        [
+          974.7833508016602,
+          974.7826482711965
+        ],
+        [
+          198.70615354046694,
+          198.70601016690316
+        ],
+        [
+          189.54416959475043,
+          189.54403282961727
+        ]
+      ]
+    },
+    {
+      "what": "通信を戻すと外に届く（切断の確認が効いている）",
+      "ok": true,
+      "detail": "reached"
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "Android 端末の代わりにエミュレーター（Android TV のイメージ）"
+  ],
+  "blocked": null,
+  "env": {
+    "android": "Google sdk_google_atv64_arm64 / Android 16 エミュレーター",
+    "webview": "Android WebView 143.0.7499.24"
+  },
+  "error": null,
+  "at": "2026-12-27T13:37:21.510Z",
+  "took_ms": 29889
+}

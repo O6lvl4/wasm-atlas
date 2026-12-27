@@ -1,0 +1,65 @@
+{
+  "id": 40,
+  "name": "端末間の互換",
+  "status": "partial",
+  "condition": "iPhoneとAndroidで同じ100件の入力を処理し、結果と各端末の実行時間を比較できる。",
+  "checks": [
+    {
+      "what": "iOS に入れた .wasm",
+      "ok": true,
+      "detail": "96fee2f841286ecab30f29358fc7ced3c9e905e5915c06681cb2703c38393036"
+    },
+    {
+      "what": "Android に入れた .wasm",
+      "ok": true,
+      "detail": "96fee2f841286ecab30f29358fc7ced3c9e905e5915c06681cb2703c38393036"
+    },
+    {
+      "what": "両方で 100 件",
+      "ok": true,
+      "detail": [
+        100,
+        100
+      ]
+    },
+    {
+      "what": "違った件",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "21 回くり返しても同じ",
+      "ok": true
+    },
+    {
+      "what": "80 件は別の実装とも一致",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "100 件の実行時間 iOS / Android",
+      "value": "1.00 ms / 0.50 ms"
+    },
+    {
+      "what": "モジュールの準備 iOS / Android",
+      "value": "26.00 ms / 24.60 ms"
+    }
+  ],
+  "substitutes": [
+    "iPhone の代わりに iOS シミュレーター（この Mac の CPU で動く）",
+    "Android の端末の代わりに Android TV 16 のエミュレーター（同上）"
+  ],
+  "blocked": null,
+  "env": {
+    "iphone": "iPhone 17 シミュレーター iOS 26.5",
+    "android": "Google sdk_google_atv64_arm64 / Android 16 エミュレーター",
+    "webview": "Android WebView 143.0.7499.24",
+    "ios_engine": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    "android_engine": "Mozilla/5.0 (Linux; Android 16; sdk_google_atv64_arm64 Build/BT2A.260319.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.24 Mobile Safari/537.36"
+  },
+  "error": null,
+  "at": "2026-12-27T13:45:18.709Z",
+  "took_ms": 114121
+}
