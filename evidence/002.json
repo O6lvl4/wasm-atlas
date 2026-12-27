@@ -1,0 +1,45 @@
+{
+  "id": 2,
+  "name": "AOT",
+  "status": "met",
+  "condition": "自分で生成した同じターゲット向けの成果物で初回の所要時間と容量を通常版と比べる。",
+  "checks": [
+    {
+      "what": "通常版と同じ出力",
+      "ok": true,
+      "detail": "9f66d18ba1312dfc32da63b2b765f0449ad59e69dc4b6c39c365d37528e8fb36"
+    },
+    {
+      "what": "起動から終了までが通常版より短い",
+      "ok": true,
+      "detail": {
+        "通常": 6.812083000000001,
+        "事前": 6.511624999999981
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "通常版",
+      "value": "6.81 ms"
+    },
+    {
+      "what": "事前コンパイル版",
+      "value": "6.51 ms"
+    },
+    {
+      "what": "コンパイル",
+      "value": "6.59 ms"
+    },
+    {
+      "what": "容量",
+      "value": "10603 → 154624 bytes"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T12:00:01.599Z",
+  "took_ms": 208
+}

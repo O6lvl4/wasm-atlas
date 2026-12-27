@@ -1,0 +1,46 @@
+// Two generated pictures, one laid over the other with its alpha. The finished
+// RGBA goes to stdout, so two machines are compared byte by byte.
+//   blend [width height rounds]
+import bytes
+import env
+import hash
+import int
+import io
+import list
+
+fn over(top: Int, below: Int, alpha: Int) -> Int = (top * alpha + below * (255 - alpha) + 127) / 255
+
+fn blend(w: Int, h: Int, seed: Int) -> Bytes = {
+  var out = bytes.zeros(w * h * 4)
+  for y in 0..<h {
+    for x in 0..<w {
+      let o = (y * w + x) * 4
+      let a = (x * 7 + y * 3 + seed) % 256
+      bytes.put_u8(out, o, over((x * 5 + seed) % 256, (y * 11) % 256, a))
+      bytes.put_u8(out, o + 1, over((x + y) % 256, (x * y + seed) % 256, a))
+      bytes.put_u8(out, o + 2, over((y * 13) % 256, 255 - x % 256, a))
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
+local fn arg(args: List[String], i: Int, otherwise: Int) -> Int =
+  match list.get(args, i) {
+    some(s) => int.parse(s) ?? otherwise,
+    none => otherwise,
+  }
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let w = arg(args, 0, 320)
+  let h = arg(args, 1, 200)
+  let rounds = arg(args, 2, 1)
+  var img = blend(w, h, 0)
+  for i in 1..<rounds {
+    img = blend(w, h, i)
+  }
+  io.eprint("${w}x${h} sha256 ${hash.sha256_hex(img)}\n")
+  let out = io.stdout()!
+  io.write(out, img)!
+}

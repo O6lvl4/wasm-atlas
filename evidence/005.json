@@ -1,0 +1,44 @@
+{
+  "id": 5,
+  "name": "Pulley",
+  "status": "met",
+  "condition": "同じテスト群について、対応するホスト上でCranelift版と結果・起動時間・実行時間を比較する。",
+  "checks": [
+    {
+      "what": "1×1×1 の結果が一致",
+      "ok": true,
+      "detail": "b7d1b3a1104cc86b1cea310793cf777002db0517281d135a02de079b0ea87c23"
+    },
+    {
+      "what": "17×13×1 の結果が一致",
+      "ok": true,
+      "detail": "b863bd3bd298771d1df24e5c79bb09c91ff5ad00b46ff649bd1a292dc3293f19"
+    },
+    {
+      "what": "320×200×1 の結果が一致",
+      "ok": true,
+      "detail": "9f66d18ba1312dfc32da63b2b765f0449ad59e69dc4b6c39c365d37528e8fb36"
+    },
+    {
+      "what": "101×77×5 の結果が一致",
+      "ok": true,
+      "detail": "b547467ddb81b338c83087dd50244f3c1794f0aa2eb8a07301a29e753d61377c"
+    }
+  ],
+  "measures": [
+    {
+      "what": "cranelift 起動 / 640×400 を10回",
+      "value": "4.11 ms / 20.19 ms"
+    },
+    {
+      "what": "pulley 起動 / 640×400 を10回",
+      "value": "4.30 ms / 362.88 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T12:00:08.415Z",
+  "took_ms": 2182
+}

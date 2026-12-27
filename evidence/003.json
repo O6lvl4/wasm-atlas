@@ -1,0 +1,37 @@
+{
+  "id": 3,
+  "name": "SIMD 128",
+  "status": "met",
+  "condition": "16の倍数でない画像幅でも逐次版と全画素が一致し、処理時間を比較できる。",
+  "checks": [
+    {
+      "what": "v128 の命令を使っている",
+      "ok": true
+    },
+    {
+      "what": "幅が16の倍数でない画像も含めて全画素が一致",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "SIMD 版のほうが速い",
+      "ok": true,
+      "detail": {
+        "逐次": 0.8761250000000018,
+        "SIMD": 0.06152099999999905
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "4099×1024 逐次 / SIMD",
+      "value": "0.88 ms / 0.06 ms（14.2 倍）"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T12:00:01.640Z",
+  "took_ms": 41
+}

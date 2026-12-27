@@ -1,0 +1,15 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Wasm Atlas</title>
+<style>body{background:#0b1220;color:#e8eef6;font:15px/1.6 system-ui;margin:24px}canvas{background:#000;max-width:100%;image-rendering:pixelated}pre{white-space:pre-wrap;color:#9fb3c8}</style>
+<h1 id="name"></h1><p id="done"></p><div id="stage"></div><pre id="out">…</pre>
+<script type="module">
+const id = +new URLSearchParams(location.search).get('id'), nnn = String(id).padStart(3, '0')
+const it = (await (await fetch('/atlas/items.json')).json()).find(x => x.id === id)
+document.title = `${id} ${it.name}`; document.getElementById('name').textContent = document.title; document.getElementById('done').textContent = it.done
+const stage = document.getElementById('stage')
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; stage.append(c); return c }
+let r
+try { r = await (await import(`/web/items/${nnn}.js`)).default({ stage, canvas }) } catch (e) { r = { error: String(e?.stack ?? e) } }
+document.getElementById('out').textContent = JSON.stringify(r, null, 1).slice(0, 4000)
+window.result = r
+</script></html>

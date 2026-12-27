@@ -1,0 +1,42 @@
+{
+  "id": 1,
+  "name": "JIT",
+  "status": "partial",
+  "condition": "同じ.wasmで両端末の画素が一致し、初回コンパイルと2回目以降の時間を分けて測れる。",
+  "checks": [
+    {
+      "what": "2回目以降も同じ画素",
+      "ok": true,
+      "detail": "9f66d18ba1312dfc32da63b2b765f0449ad59e69dc4b6c39c365d37528e8fb36"
+    },
+    {
+      "what": "全端末で画素が一致",
+      "ok": true,
+      "detail": [
+        [
+          "このMac",
+          "arm64",
+          "9f66d18ba1312dfc32da63b2b765f0449ad59e69dc4b6c39c365d37528e8fb36"
+        ]
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "初回（コンパイルを含む）",
+      "value": "10.34 ms"
+    },
+    {
+      "what": "2回目以降の中央値",
+      "value": "6.64 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": "x86-64 の実機での実行（CI のワークフロー platforms）",
+  "env": {
+    "engine": "wasmtime 52.0.1 (f2806c6e8 2026-12-22)"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:01.389Z",
+  "took_ms": 83
+}

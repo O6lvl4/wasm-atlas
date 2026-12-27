@@ -1,0 +1,12 @@
+{
+  "name": "wasm-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/atlas.mjs run",
+    "report": "node scripts/atlas.mjs report"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

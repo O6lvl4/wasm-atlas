@@ -1,0 +1,102 @@
+{
+  "id": 8,
+  "name": "GPU描画",
+  "status": "met",
+  "condition": "1万本の線を表示し、カメラを移動しても基準点が所定の画面座標を通る。",
+  "checks": [
+    {
+      "what": "1万本の線",
+      "ok": true,
+      "detail": 10000
+    },
+    {
+      "what": "カメラ (-20, -30) ×1 で基準点が計算した座標を通る",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "x": -20,
+          "y": -30,
+          "zoom": 1
+        },
+        "expected": {
+          "x": 30,
+          "y": 50
+        },
+        "nearest": {
+          "x": 30,
+          "y": 49,
+          "d": 0.7071067811865476
+        },
+        "starts_there": true,
+        "lit": 86744,
+        "ms": 1.3599999994039536
+      }
+    },
+    {
+      "what": "カメラ (-60.5, 5.5) ×1 で基準点が計算した座標を通る",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "x": -60.5,
+          "y": 5.5,
+          "zoom": 1
+        },
+        "expected": {
+          "x": 70.5,
+          "y": 14.5
+        },
+        "nearest": {
+          "x": 70,
+          "y": 14,
+          "d": 0
+        },
+        "starts_there": true,
+        "lit": 89127,
+        "ms": 1.2300000041723251
+      }
+    },
+    {
+      "what": "カメラ (0, 0) ×4 で基準点が計算した座標を通る",
+      "ok": true,
+      "detail": {
+        "cam": {
+          "x": 0,
+          "y": 0,
+          "zoom": 4
+        },
+        "expected": {
+          "x": 40,
+          "y": 80
+        },
+        "nearest": {
+          "x": 40,
+          "y": 79,
+          "d": 0.7071067811865476
+        },
+        "starts_there": true,
+        "lit": 6497,
+        "ms": 0.9449999928474426
+      }
+    },
+    {
+      "what": "GPU のエラーなし",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "描画",
+      "value": "1.36 ms / 1.23 ms / 0.94 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:10.031Z",
+  "took_ms": 523
+}

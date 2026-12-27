@@ -1,0 +1,48 @@
+{
+  "id": 10,
+  "name": "GPU常駐",
+  "status": "met",
+  "condition": "100フレームを描画中、毎フレームのCPU読み戻しがなく、最後の検査で粒子数が一致する。",
+  "checks": [
+    {
+      "what": "100 フレーム描いた",
+      "ok": true,
+      "detail": 100
+    },
+    {
+      "what": "描画中の読み戻しは 0 回",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "最後に数えた粒子数が一致",
+      "ok": true,
+      "detail": 10000
+    },
+    {
+      "what": "粒子が計算どおりの位置にある",
+      "ok": true,
+      "detail": 0.0000016653300513744288
+    },
+    {
+      "what": "GPU のエラーなし",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "1 フレーム",
+      "value": "16.50 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:12.724Z",
+  "took_ms": 2161
+}

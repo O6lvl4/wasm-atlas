@@ -1,0 +1,66 @@
+{
+  "id": 4,
+  "name": "CPU並列処理",
+  "status": "met",
+  "condition": "共有メモリを利用可能にした環境で1・2・4ワーカーの結果が一致し、フレーム時間を比較できる。",
+  "checks": [
+    {
+      "what": "共有メモリを使える環境で動いている",
+      "ok": true
+    },
+    {
+      "what": "1・2・4 ワーカーの画素が一致",
+      "ok": true,
+      "detail": [
+        "a80ee4b7ecd274f7e57a99311236f4c3b2c4a3148e5bc07a6c5707d98d56cf82",
+        "a80ee4b7ecd274f7e57a99311236f4c3b2c4a3148e5bc07a6c5707d98d56cf82",
+        "a80ee4b7ecd274f7e57a99311236f4c3b2c4a3148e5bc07a6c5707d98d56cf82"
+      ]
+    },
+    {
+      "what": "どのワーカーも行を受け持った",
+      "ok": true,
+      "detail": [
+        [
+          640
+        ],
+        [
+          322,
+          318
+        ],
+        [
+          165,
+          161,
+          162,
+          152
+        ]
+      ]
+    },
+    {
+      "what": "4 ワーカーが 1 ワーカーより速い",
+      "ok": true
+    }
+  ],
+  "measures": [
+    {
+      "what": "1 ワーカー",
+      "value": "168.3 ms/フレーム"
+    },
+    {
+      "what": "2 ワーカー",
+      "value": "83.9 ms/フレーム"
+    },
+    {
+      "what": "4 ワーカー",
+      "value": "42.1 ms/フレーム"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:06.233Z",
+  "took_ms": 4475
+}

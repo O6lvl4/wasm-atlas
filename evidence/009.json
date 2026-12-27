@@ -1,0 +1,43 @@
+{
+  "id": 9,
+  "name": "差分転送",
+  "status": "met",
+  "condition": "頂点の1%だけを動かし、全件転送版と見た目が一致したまま転送バイト数を比較できる。",
+  "checks": [
+    {
+      "what": "動かしたのは 1%",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "what": "全件転送版と全画素が同じ",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "動かした分だけ画面が変わった",
+      "ok": true,
+      "detail": 146859
+    },
+    {
+      "what": "GPU のエラーなし",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "転送量（10 回分）",
+      "value": "差分 16000 / 全件 1600000 bytes"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:10.563Z",
+  "took_ms": 531
+}

@@ -1,0 +1,352 @@
+// Geometry and pixels for the GPU, rendering and UI items. No I/O: a host
+// (Canvas, WebGL, WebGPU, or a command) draws what these functions return.
+import bytes
+import float
+import int
+import list
+import math
+import string
+
+// ---- vertices and lines -------------------------------------------------
+
+// n points on a spiral in clip space, f32 x,y pairs.
+fn vertices(n: Int) -> Bytes = {
+  var out = bytes.zeros(n * 8)
+  for i in 0..<n {
+    let t = float.from(i) / float.from(int.max(n, 1))
+    let a = t * 40.0 * math.pi()
+    bytes.put_f32_le(out, i * 8, t * 0.95 * math.cos(a))
+    bytes.put_f32_le(out, i * 8 + 4, t * 0.95 * math.sin(a))
+  }
+  out
+}
+
+// n segments x0,y0,x1,y1 in world units; segment 0 is the reference cross at (10, 20).
+fn segments(n: Int) -> Bytes = {
+  var out = bytes.zeros(n * 16)
+  bytes.put_f32_le(out, 0, 10.0)
+  bytes.put_f32_le(out, 4, 20.0)
+  bytes.put_f32_le(out, 8, 40.0)
+  bytes.put_f32_le(out, 12, 20.0)
+  for i in 1..<n {
+    let a = float.from(i) * 2.399963
+    let r = 3.0 * math.sqrt(float.from(i))
+    bytes.put_f32_le(out, i * 16, 400.0 + r * math.cos(a))
+    bytes.put_f32_le(out, i * 16 + 4, 300.0 + r * math.sin(a))
+    bytes.put_f32_le(out, i * 16 + 8, 400.0 + (r + 8.0) * math.cos(a + 0.05))
+    bytes.put_f32_le(out, i * 16 + 12, 300.0 + (r + 8.0) * math.sin(a + 0.05))
+  }
+  out
+}
+
+type Point = { x: Float, y: Float }
+
+// World to screen for a camera at (cx, cy): the shader does the same arithmetic.
+fn project(x: Float, y: Float, cx: Float, cy: Float, zoom: Float) -> Point =
+  { x: (x - cx) * zoom, y: (y - cy) * zoom }
+
+// Vertices moved at `step`: every `every`-th one. Rows of index, x, y.
+type Move = { index: Int, x: Float, y: Float }
+
+fn moves(n: Int, every: Int, step: Int) -> List[Move] = {
+  var out: List[Move] = []
+  for k in 0..<(n / every) {
+    let i = k * every
+    let a = float.from(i + step * 37) * 0.013
+    out = out + [{ index: i, x: 0.9 * math.cos(a), y: 0.9 * math.sin(a) }]
+  }
+  out
+}
+
+// ---- blur ---------------------------------------------------------------
+
+// The box blur both sides run: the radius and the divisor are decided here.
+type Blur = { radius: Int, count: Int }
+
+fn blur_plan(strength: Int) -> Blur = {
+  let r = int.clamp(strength, 1, 8)
+  { radius: r, count: (2 * r + 1) * (2 * r + 1) }
+}
+
+fn blur(rgba: Bytes, w: Int, h: Int, radius: Int) -> Bytes = {
+  var out = bytes.zeros(w * h * 4)
+  let n = (2 * radius + 1) * (2 * radius + 1)
+  for y in 0..<h {
+    for x in 0..<w {
+      for c in 0..<4 {
+        var sum = 0
+        for dy in (0 - radius)..<(radius + 1) {
+          for dx in (0 - radius)..<(radius + 1) {
+            let sx = int.clamp(x + dx, 0, w - 1)
+            let sy = int.clamp(y + dy, 0, h - 1)
+            sum = sum + (bytes.get(rgba, (sy * w + sx) * 4 + c) ?? 0)
+          }
+        }
+        bytes.put_u8(out, (y * w + x) * 4 + c, (sum + n / 2) / n)
+      }
+    }
+  }
+  out
+}
+
+// ---- a rasterizer -------------------------------------------------------
+
+// Twice the signed area of a, b, p, in 1/16-pixel units.
+local fn edge(ax: Int, ay: Int, bx: Int, by: Int, px: Int, py: Int) -> Int =
+  (bx - ax) * (py - ay) - (by - ay) * (px - ax)
+
+// The top-left rule: of two triangles sharing an edge, exactly one owns it.
+local fn owns(ax: Int, ay: Int, bx: Int, by: Int) -> Bool = (ay == by and bx > ax) or by < ay
+
+local fn at(tris: Bytes, i: Int) -> Int = bytes.get_i32_le(tris, i * 4) ?? 0
+
+// Triangles as rows of 7 i32: x0,y0,x1,y1,x2,y2 in 1/16 pixel, then 0xRRGGBB.
+// With `count` the red channel counts how often a pixel was painted instead.
+fn raster(tris: Bytes, w: Int, h: Int, count: Bool) -> Bytes = {
+  var out = bytes.zeros(w * h * 4)
+  for i in 0..<(w * h) {
+    bytes.put_u8(out, i * 4 + 3, 255)
+  }
+  for t in 0..<(bytes.len(tris) / 28) {
+    let k = t * 7
+    let ax = at(tris, k)
+    let ay = at(tris, k + 1)
+    let flip = edge(ax, ay, at(tris, k + 2), at(tris, k + 3), at(tris, k + 4), at(tris, k + 5)) < 0
+    let bx = at(tris, if flip then k + 4 else k + 2)
+    let by = at(tris, if flip then k + 5 else k + 3)
+    let cx = at(tris, if flip then k + 2 else k + 4)
+    let cy = at(tris, if flip then k + 3 else k + 5)
+    let color = at(tris, k + 6)
+    let x0 = int.max(int.min(ax, int.min(bx, cx)) / 16, 0)
+    let x1 = int.min(int.max(ax, int.max(bx, cx)) / 16 + 1, w)
+    let y0 = int.max(int.min(ay, int.min(by, cy)) / 16, 0)
+    let y1 = int.min(int.max(ay, int.max(by, cy)) / 16 + 1, h)
+    let oab = owns(ax, ay, bx, by)
+    let obc = owns(bx, by, cx, cy)
+    let oca = owns(cx, cy, ax, ay)
+    for y in y0..<y1 {
+      for x in x0..<x1 {
+        let px = x * 16 + 8
+        let py = y * 16 + 8
+        let e0 = edge(ax, ay, bx, by, px, py)
+        let e1 = edge(bx, by, cx, cy, px, py)
+        let e2 = edge(cx, cy, ax, ay, px, py)
+        if (e0 > 0 or (e0 == 0 and oab)) and (e1 > 0 or (e1 == 0 and obc)) and (e2 > 0 or (e2 == 0 and oca)) then {
+          let o = (y * w + x) * 4
+          if count then { bytes.put_u8(out, o, (bytes.get(out, o) ?? 0) + 1) } else {
+            bytes.put_u8(out, o, color / 65536 % 256)
+            bytes.put_u8(out, o + 1, color / 256 % 256)
+            bytes.put_u8(out, o + 2, color % 256)
+          }
+        } else ()
+      }
+    }
+  }
+  out
+}
+
+// A fan around an off-centre point that covers the whole picture: its rim is n
+// points spread along the border and the four corners.
+fn fan_picture(w: Int, h: Int, n: Int) -> Bytes = {
+  let cx = w * 16 * 3 / 7 + 5
+  let cy = h * 16 * 4 / 9 + 3
+  let around = 2 * (w + h) * 16
+  let rim = (d: Int) =>
+    if d < w * 16 then (d, 0)
+    else if d < (w + h) * 16 then (w * 16, d - w * 16)
+    else if d < (2 * w + h) * 16 then ((2 * w + h) * 16 - d, h * 16)
+    else (0, around - d)
+  let spread = list.range(0, n) |> list.map((i) => around * i / n)
+  let stops = (spread + [w * 16, (w + h) * 16, (2 * w + h) * 16]) |> list.sort |> list.dedup
+  let count = list.len(stops)
+  var out = bytes.zeros(count * 28)
+  for i in 0..<count {
+    let (ax, ay) = rim(list.get(stops, i) ?? 0)
+    let (bx, by) = rim(list.get(stops, (i + 1) % count) ?? 0)
+    for (j, v) in list.enumerate([cx, cy, ax, ay, bx, by, (i * 40503 + 8421504) % 16777216]) {
+      bytes.put_i32_le(out, i * 28 + j * 4, v)
+    }
+  }
+  out
+}
+
+// ---- a scene: one list of commands, any number of renderers ---------------
+
+type Cmd = { kind: String, id: Int, x: Int, y: Int, w: Int, h: Int, color: Int, text: String }
+
+local fn box(id: Int, x: Int, y: Int, w: Int, h: Int, color: Int) -> Cmd =
+  { kind: "rect", id: id, x: x, y: y, w: w, h: h, color: color, text: "" }
+
+local fn label(id: Int, x: Int, y: Int, text: String) -> Cmd =
+  { kind: "text", id: id, x: x, y: y, w: string.len(text) * 12, h: 14, color: 0xE8EEF6, text: text }
+
+// A settings panel: title, three rows with a switch, and a button.
+// `y` of a text command is its baseline.
+fn scene(w: Int, h: Int) -> List[Cmd] = {
+  var out = [box(0, 0, 0, w, h, 0x0B1220), box(0, 16, 16, w - 32, 36, 0x16324A), label(0, 28, 41, "WASM ATLAS")]
+  for (i, name) in list.enumerate(["CPU", "GPU", "DSP"]) {
+    let y = 68 + i * 44
+    out = out + [box(i + 1, 16, y, w - 32, 36, 0x18222F), label(i + 1, 28, y + 25, name), box(i + 1, w - 72, y + 8, 40, 20, if i % 2 == 0 then 0x42E0E7 else 0x445566)]
+  }
+  out + [box(9, w - 136, h - 52, 120, 36, 0x2A6F77), label(9, w - 124, h - 27, "APPLY")]
+}
+
+// The topmost thing with an id under a point, 0 for none.
+fn hit(w: Int, h: Int, x: Int, y: Int) -> Int =
+  scene(w, h) |> list.fold(0, (found, c) =>
+    if c.kind == "rect" and x >= c.x and x < c.x + c.w and y >= c.y and y < c.y + c.h then c.id else found)
+
+// 5x7 capitals, one row per 5 bits, top row first. Only the letters the scene uses.
+local fn glyph(ch: String) -> List[Int] = match ch {
+  "A" => [14, 17, 17, 31, 17, 17, 17],
+  "C" => [15, 16, 16, 16, 16, 16, 15],
+  "D" => [30, 17, 17, 17, 17, 17, 30],
+  "G" => [15, 16, 16, 19, 17, 17, 15],
+  "L" => [16, 16, 16, 16, 16, 16, 31],
+  "M" => [17, 27, 21, 21, 17, 17, 17],
+  "P" => [30, 17, 17, 30, 16, 16, 16],
+  "S" => [15, 16, 16, 14, 1, 1, 30],
+  "T" => [31, 4, 4, 4, 4, 4, 4],
+  "U" => [17, 17, 17, 17, 17, 17, 14],
+  "W" => [17, 17, 17, 21, 21, 27, 17],
+  "Y" => [17, 17, 10, 4, 4, 4, 4],
+  _ => [0, 0, 0, 0, 0, 0, 0],
+}
+
+// The scene as boxes only, x,y,w,h,color in i32: text becomes 2x2-pixel dots,
+// so a renderer without fonts and one on a GPU draw the same thing.
+fn scene_boxes(w: Int, h: Int) -> Bytes = {
+  var out = bytes.new()
+  let put = (x: Int, y: Int, bw: Int, bh: Int, color: Int) => [x, y, bw, bh, color]
+  var rows: List[List[Int]] = []
+  for c in scene(w, h) {
+    if c.kind == "rect" then { rows = rows + [put(c.x, c.y, c.w, c.h, c.color)] } else {
+      for (i, ch) in list.enumerate(string.to_list(c.text)) {
+        for (r, bits) in list.enumerate(glyph(ch)) {
+          for b in 0..<5 {
+            if int.band(bits, int.bshl(1, 4 - b)) != 0 then { rows = rows + [put(c.x + i * 12 + b * 2, c.y - 14 + r * 2, 2, 2, c.color)] } else ()
+          }
+        }
+      }
+    }
+  }
+  for row in rows {
+    for v in row {
+      bytes.append_i32_le(out, v)
+    }
+  }
+  out
+}
+
+// The same boxes painted here, on the CPU.
+fn paint(w: Int, h: Int) -> Bytes = {
+  let boxes = scene_boxes(w, h)
+  var out = bytes.zeros(w * h * 4)
+  for i in 0..<(bytes.len(boxes) / 20) {
+    let x = at(boxes, i * 5)
+    let y = at(boxes, i * 5 + 1)
+    let color = at(boxes, i * 5 + 4)
+    for py in int.max(y, 0)..<int.min(y + at(boxes, i * 5 + 3), h) {
+      for px in int.max(x, 0)..<int.min(x + at(boxes, i * 5 + 2), w) {
+        let o = (py * w + px) * 4
+        bytes.put_u8(out, o, color / 65536 % 256)
+        bytes.put_u8(out, o + 1, color / 256 % 256)
+        bytes.put_u8(out, o + 2, color % 256)
+        bytes.put_u8(out, o + 3, 255)
+      }
+    }
+  }
+  out
+}
+
+// ---- 3D -----------------------------------------------------------------
+
+// A cube as 36 vertices of x,y,z,face in f32.
+fn cube() -> Bytes = {
+  let faces = [
+    [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]],
+    [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]], [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]],
+    [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]],
+  ]
+  var out = bytes.new()
+  for (f, quad) in list.enumerate(faces) {
+    for i in [0, 1, 2, 0, 2, 3] {
+      for v in list.get(quad, i) ?? [] {
+        bytes.append_f32_le(out, float.from(v))
+      }
+      bytes.append_f32_le(out, float.from(f))
+    }
+  }
+  out
+}
+
+// Column-major view-projection for a cube turned by `turn` of a full circle.
+fn cube_matrix(turn: Float, aspect: Float) -> List[Float] = {
+  let a = turn * 2.0 * math.pi()
+  let c = math.cos(a)
+  let s = math.sin(a)
+  let tc = math.cos(0.5)
+  let ts = math.sin(0.5)
+  let f = 1.8
+  let near = 0.1
+  let far = 50.0
+  // rotate about y by a, tip about x by 0.5, step back 5, then perspective
+  let m = [[c, 0.0, s, 0.0], [ts * s, tc, 0.0 - ts * c, 0.0], [0.0 - tc * s, ts, tc * c, -5.0], [0.0, 0.0, 0.0, 1.0]]
+  let row = (i: Int, j: Int) => list.get(list.get(m, i) ?? [], j) ?? 0.0
+  var out: List[Float] = []
+  for j in 0..<4 {
+    out = out + [
+      f / aspect * row(0, j),
+      f * row(1, j),
+      (far + near) / (near - far) * row(2, j) + 2.0 * far * near / (near - far) * row(3, j),
+      0.0 - row(2, j),
+    ]
+  }
+  out
+}
+
+// ---- curves -------------------------------------------------------------
+
+local fn bez(p0: Float, p1: Float, p2: Float, p3: Float, t: Float) -> Float = {
+  let u = 1.0 - t
+  u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3
+}
+
+// How many pieces keep a cubic within `tolerance` pixels at `scale` (Wang's formula).
+fn pieces(p: List[Float], scale: Float, tolerance: Float) -> Int = {
+  let g = (i: Int) => list.get(p, i) ?? 0.0
+  let d1 = math.hypot(g(0) - 2.0 * g(2) + g(4), g(1) - 2.0 * g(3) + g(5))
+  let d2 = math.hypot(g(2) - 2.0 * g(4) + g(6), g(3) - 2.0 * g(5) + g(7))
+  int.max(1, int.from(float.ceil(math.sqrt(6.0 / 8.0 * float.max(d1, d2) * scale / tolerance))))
+}
+
+// The area between a cubic and the line y = base, as triangles of f32 x,y.
+fn curve_mesh(p: List[Float], base: Float, scale: Float, tolerance: Float) -> Bytes = {
+  let g = (i: Int) => list.get(p, i) ?? 0.0
+  let n = pieces(p, scale, tolerance)
+  var out = bytes.new()
+  for i in 0..<n {
+    let t0 = float.from(i) / float.from(n)
+    let t1 = float.from(i + 1) / float.from(n)
+    let ax = bez(g(0), g(2), g(4), g(6), t0)
+    let ay = bez(g(1), g(3), g(5), g(7), t0)
+    let bx = bez(g(0), g(2), g(4), g(6), t1)
+    let by = bez(g(1), g(3), g(5), g(7), t1)
+    for v in [ax, ay, bx, by, bx, base, ax, ay, bx, base, ax, base] {
+      bytes.append_f32_le(out, v)
+    }
+  }
+  out
+}
+
+test "every pixel of a fan is painted once" {
+  let counts = raster(fan_picture(97, 61, 23), 97, 61, true)
+  for i in 0..<(97 * 61) {
+    assert_eq(bytes.get(counts, i * 4) ?? 0, 1)
+  }
+}
+
+test "the button wins over the background" {
+  assert_eq(hit(400, 300, 300, 270), 9)
+  assert_eq(hit(400, 300, 5, 5), 0)
+}

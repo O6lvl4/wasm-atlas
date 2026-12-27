@@ -1,0 +1,37 @@
+{
+  "id": 7,
+  "name": "WGSL計算",
+  "status": "met",
+  "condition": "CPU版と比較して各色の差が8ビット値で1以内になり、転送込みの時間を測れる。",
+  "checks": [
+    {
+      "what": "CPU 版との差が各色で 1 以内",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "GPU のエラーなし",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measures": [
+    {
+      "what": "CPU（Almide）",
+      "value": "34.20 ms"
+    },
+    {
+      "what": "GPU（転送と読み戻し込み）",
+      "value": "0.70 ms"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "gpu": "apple metal-3"
+  },
+  "error": null,
+  "at": "2026-12-27T12:00:09.508Z",
+  "took_ms": 590
+}
