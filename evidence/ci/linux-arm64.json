@@ -1,0 +1,1065 @@
+{
+  "os": "linux",
+  "arch": "arm64",
+  "release": "7.0.0-1020-azure",
+  "cpu": "unknown",
+  "engine": "wasmtime 52.0.1 (f2806c6e8 2026-12-22)",
+  "run": "52119146402",
+  "blend": {
+    "wasm": "6de2de4fefff007fc4208652bfa5769781b0e7de7dd242dccb36e256678bd821",
+    "sha256": "9f66d18ba1312dfc32da63b2b765f0449ad59e69dc4b6c39c365d37528e8fb36",
+    "bytes": 256000,
+    "first_ms": 20.617845000000003,
+    "later_ms": 16.95563899999999
+  },
+  "tidy": {
+    "wasm": "f4e8d11f5be1ff6d3bd310d33215e25745b0263fdba94e43e49f6e148d86c9a4",
+    "runs": {
+      "good.csv": {
+        "code": 0,
+        "stdout": "5ZOB55WqLOWTgeWQjSzmlbDph48KQS0xLOOBreOBmCwxMApCLTIs44Gw44GtLDMKQy0zLOatr+i7iiw3Cg==",
+        "sha256": "8ed752b8afe0325cd44d2f63327ae285d3776c5a18d6c929567b59fddc93cd7c"
+      },
+      "bad.csv": {
+        "code": 2,
+        "stdout": "ayx2CmEsMQpiLDIK",
+        "sha256": "fbf87124b7e16b29577c52569e8a3eb8851ce2f3c3cf41ba00b5b5ee18a08732"
+      },
+      "missing.csv": {
+        "code": 1,
+        "stdout": "",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "gtk": {
+    "wasm": "dcda1f3a982df50b58105f4b5333bf626109c0e1ca609e8e1b309e4e7b567b92",
+    "webkitgtk": "2.52.6",
+    "gtk": "4.14",
+    "reports": [
+      {
+        "kind": "ready"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      },
+      {
+        "kind": "logs",
+        "rows": [
+          [
+            "2026-02-28T23:59:59.250Z",
+            "camera",
+            "night mode off"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "router",
+            "link up"
+          ],
+          [
+            "2026-03-01T00:00:00.000Z",
+            "server",
+            "boot"
+          ],
+          [
+            "2026-03-01T00:00:01.000Z",
+            "camera",
+            "motion"
+          ],
+          [
+            "2026-03-01T00:00:02.500Z",
+            "server",
+            "ready"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client joined"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "router",
+            "client named"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "server",
+            "login"
+          ],
+          [
+            "2026-03-01T00:00:05.000Z",
+            "camera",
+            "door open"
+          ]
+        ],
+        "engine": "Mozilla/5.0 (X11; Ubuntu; Linux aarch64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15"
+      }
+    ]
+  }
+}

@@ -1,9 +1,29 @@
 {
   "id": 45,
   "name": "共通CLI",
-  "status": "partial",
+  "status": "met",
   "condition": "3つのOSで同じ入力ファイルから同一の出力バイト列と終了コードを得る。",
   "checks": [
+    {
+      "what": "linux-x64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "f4e8d11f5be1ff6d3bd310d33215e25745b0263fdba94e43e49f6e148d86c9a4"
+    },
+    {
+      "what": "linux-arm64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "f4e8d11f5be1ff6d3bd310d33215e25745b0263fdba94e43e49f6e148d86c9a4"
+    },
+    {
+      "what": "windows-x64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "f4e8d11f5be1ff6d3bd310d33215e25745b0263fdba94e43e49f6e148d86c9a4"
+    },
+    {
+      "what": "macos-arm64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "f4e8d11f5be1ff6d3bd310d33215e25745b0263fdba94e43e49f6e148d86c9a4"
+    },
     {
       "what": "この Mac: 出力のバイト列と終了コード",
       "ok": true,
@@ -39,20 +59,92 @@
           ""
         ]
       }
+    },
+    {
+      "what": "linux-x64: 出力のバイト列と終了コード",
+      "ok": true,
+      "detail": {
+        "good.csv": [
+          0,
+          "品番,品名,数量\nA-1,ねじ,10\nB-2,ばね,3\nC-3,歯車,7\n"
+        ],
+        "bad.csv": [
+          2,
+          "k,v\na,1\nb,2\n"
+        ],
+        "missing.csv": [
+          1,
+          ""
+        ]
+      }
+    },
+    {
+      "what": "linux-arm64: 出力のバイト列と終了コード",
+      "ok": true,
+      "detail": {
+        "good.csv": [
+          0,
+          "品番,品名,数量\nA-1,ねじ,10\nB-2,ばね,3\nC-3,歯車,7\n"
+        ],
+        "bad.csv": [
+          2,
+          "k,v\na,1\nb,2\n"
+        ],
+        "missing.csv": [
+          1,
+          ""
+        ]
+      }
+    },
+    {
+      "what": "windows-x64: 出力のバイト列と終了コード",
+      "ok": true,
+      "detail": {
+        "good.csv": [
+          0,
+          "品番,品名,数量\nA-1,ねじ,10\nB-2,ばね,3\nC-3,歯車,7\n"
+        ],
+        "bad.csv": [
+          2,
+          "k,v\na,1\nb,2\n"
+        ],
+        "missing.csv": [
+          1,
+          ""
+        ]
+      }
+    },
+    {
+      "what": "macos-arm64: 出力のバイト列と終了コード",
+      "ok": true,
+      "detail": {
+        "good.csv": [
+          0,
+          "品番,品名,数量\nA-1,ねじ,10\nB-2,ばね,3\nC-3,歯車,7\n"
+        ],
+        "bad.csv": [
+          2,
+          "k,v\na,1\nb,2\n"
+        ],
+        "missing.csv": [
+          1,
+          ""
+        ]
+      }
     }
   ],
   "measures": [
     {
       "what": "比べた OS",
-      "value": "この Mac、Linux arm64（Docker）"
+      "value": "この Mac、Linux arm64（Docker）、linux-x64、linux-arm64、windows-x64、macos-arm64"
     }
   ],
   "substitutes": [],
-  "blocked": "Windows での実行（CI のワークフロー platforms）",
+  "blocked": null,
   "env": {
     "engine": "wasmtime 52.0.1 (f2806c6e8 2026-12-22)"
   },
   "error": null,
-  "at": "2026-12-27T13:47:20.757Z",
-  "took_ms": 5424
+  "at": "2026-12-27T14:00:13.058Z",
+  "took_ms": 1185
 }

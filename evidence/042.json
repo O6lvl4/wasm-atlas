@@ -1,16 +1,26 @@
 {
   "id": 42,
   "name": "Windows版",
-  "status": "partial",
+  "status": "met",
   "condition": "WebView2搭載機で2種類の帳票を切り替え、前の帳票の値が残らない。",
   "checks": [
     {
-      "what": "ページだけ（Chrome）: ページの誤り",
+      "what": "Windows のアプリが最後まで動いた",
+      "ok": true,
+      "detail": "158.0.4370.61"
+    },
+    {
+      "what": "Windows の .wasm が同じファイル",
+      "ok": true,
+      "detail": "dcda1f3a982df50b58105f4b5333bf626109c0e1ca609e8e1b309e4e7b567b92"
+    },
+    {
+      "what": "WebView2: ページの誤り",
       "ok": true,
       "detail": []
     },
     {
-      "what": "ページだけ（Chrome）: 2 種類を交互に 4 回",
+      "what": "WebView2: 2 種類を交互に 4 回",
       "ok": true,
       "detail": [
         {
@@ -116,18 +126,18 @@
       ]
     },
     {
-      "what": "ページだけ（Chrome）: 前の帳票の値の残り",
+      "what": "WebView2: 前の帳票の値の残り",
       "ok": true,
       "detail": []
     }
   ],
   "measures": [],
   "substitutes": [],
-  "blocked": "WebView2 のある Windows（CI のワークフロー platforms）",
+  "blocked": null,
   "env": {
-    "browser": "Chrome 159.0.8154.113 headless"
+    "windows": "WebView2 158.0.4370.61 / .NET 10.0.16"
   },
   "error": null,
-  "at": "2026-12-27T13:10:45.064Z",
-  "took_ms": 30818
+  "at": "2026-12-27T13:59:34.435Z",
+  "took_ms": 1
 }

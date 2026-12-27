@@ -1,14 +1,6 @@
 # 「一部」を達成にするために要るもの
 
-34 件とも実装は動いています。条件が名指しする実機やサービスの代わりに、シミュレーターやローカルの公式ツールを使っているので「一部」にしています。
-
-## GitHub Actions（1・42・45）
-
-`.github/workflows/platforms.yml` が x86-64、Windows、Linux で動かします。動いたら次のとおりです。
-
-```sh
-gh run download <run id> --dir tmp/ci && mkdir -p evidence/ci && cp tmp/ci/*/*.json evidence/ci/ && npm run check 1 42 43 45
-```
+31 件とも実装は動いています。条件が名指しする実機やサービスの代わりに、シミュレーターやローカルの公式ツールを使っているので「一部」にしています。
 
 ## 実機
 

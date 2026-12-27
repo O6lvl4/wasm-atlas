@@ -30,7 +30,7 @@ bash scripts/break.sh          # カーネルをわざと壊し、検査が落�
 | `infra/` `host/` | コンテナ、Kubernetes、ゲートウェイ、起動判定 |
 | `firmware/` `ros/` | マイコンと ROS 2 |
 | `web/` | ブラウザで動くデモ |
-| `evidence/` | 検査が書いた記録 |
+| `evidence/` | 検査が書いた記録。`evidence/ci/` は GitHub Actions の x86-64、Arm、Windows、macOS での実行結果 |
 
 ## Almide 以外で書いた部分
 

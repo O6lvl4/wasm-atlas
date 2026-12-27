@@ -5,6 +5,138 @@
   "condition": "時差を含む見本のログが期待する順序で並び、同時刻の順序も再現できる。",
   "checks": [
     {
+      "what": "linux-x64: ページの誤り",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "linux-x64: 期待する順序",
+      "ok": true,
+      "detail": [
+        [
+          "2026-02-28T23:59:59.250Z",
+          "camera",
+          "night mode off"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "router",
+          "link up"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "server",
+          "boot"
+        ],
+        [
+          "2026-03-01T00:00:01.000Z",
+          "camera",
+          "motion"
+        ],
+        [
+          "2026-03-01T00:00:02.500Z",
+          "server",
+          "ready"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client joined"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client named"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "server",
+          "login"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "camera",
+          "door open"
+        ]
+      ]
+    },
+    {
+      "what": "linux-x64: 20 回とも同じ順序（同時刻も）",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "what": "linux-x64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "dcda1f3a982df50b58105f4b5333bf626109c0e1ca609e8e1b309e4e7b567b92"
+    },
+    {
+      "what": "linux-arm64: ページの誤り",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "linux-arm64: 期待する順序",
+      "ok": true,
+      "detail": [
+        [
+          "2026-02-28T23:59:59.250Z",
+          "camera",
+          "night mode off"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "router",
+          "link up"
+        ],
+        [
+          "2026-03-01T00:00:00.000Z",
+          "server",
+          "boot"
+        ],
+        [
+          "2026-03-01T00:00:01.000Z",
+          "camera",
+          "motion"
+        ],
+        [
+          "2026-03-01T00:00:02.500Z",
+          "server",
+          "ready"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client joined"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "router",
+          "client named"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "server",
+          "login"
+        ],
+        [
+          "2026-03-01T00:00:05.000Z",
+          "camera",
+          "door open"
+        ]
+      ]
+    },
+    {
+      "what": "linux-arm64: 20 回とも同じ順序（同時刻も）",
+      "ok": true,
+      "detail": 20
+    },
+    {
+      "what": "linux-arm64 の .wasm が同じファイル",
+      "ok": true,
+      "detail": "dcda1f3a982df50b58105f4b5333bf626109c0e1ca609e8e1b309e4e7b567b92"
+    },
+    {
       "what": "Linux arm64（Docker）: ページの誤り",
       "ok": true,
       "detail": []
@@ -70,9 +202,11 @@
   "substitutes": [],
   "blocked": null,
   "env": {
+    "linux-x64": "WebKitGTK 2.52.6 / GTK 4.14",
+    "linux-arm64": "WebKitGTK 2.52.6 / GTK 4.14",
     "Linux arm64（Docker）": "WebKitGTK 2.54.5 / GTK 4.18"
   },
   "error": null,
-  "at": "2026-12-27T13:11:23.426Z",
-  "took_ms": 38359
+  "at": "2026-12-27T14:00:11.871Z",
+  "took_ms": 37435
 }
