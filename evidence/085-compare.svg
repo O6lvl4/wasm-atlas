@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370"><rect width="800" height="370" fill="#fff"/>
+<rect x="366.1" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="381.3" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="396.5" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="411.7" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="426.9" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="442.2" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="457.4" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="472.6" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="487.8" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="503.0" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="518.2" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="533.5" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="548.7" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="563.9" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="579.1" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="594.3" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="609.5" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="624.8" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="640.0" y="20" width="7" height="320" fill="#ffe08a"/>
+<rect x="655.2" y="20" width="7" height="320" fill="#ffe08a"/>
+<path d="M50 135H750M50 114H750" stroke="#999" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#444" stroke-width="2" points="50.0,85.3 65.2,86.7 80.4,88.1 95.7,89.5 110.9,90.9 126.1,92.3 141.3,93.7 156.5,95.1 171.7,96.5 187.0,97.9 202.2,99.3 217.4,100.7 232.6,102.1 247.8,103.5 263.0,104.9 278.3,106.3 293.5,107.7 308.7,109.1 323.9,110.5 339.1,111.9 354.3,113.3 369.6,114.7 384.8,116.1 400.0,117.5 415.2,118.9 430.4,120.3 445.7,121.0 460.9,121.0 476.1,121.0 491.3,121.0 506.5,121.0 521.7,121.7 537.0,123.1 552.2,124.5 567.4,125.9 582.6,127.3 597.8,128.7 613.0,130.1 628.3,131.5 643.5,132.9 658.7,134.3 673.9,135.7 689.1,137.1 704.3,138.5 719.6,139.9 734.8,141.3 750.0,142.7"/>
+<polyline fill="none" stroke="#0a58ca" stroke-width="2" points="50.0,230.0 65.2,230.0 80.4,230.0 95.7,230.0 110.9,230.0 126.1,230.0 141.3,230.0 156.5,230.0 171.7,230.0 187.0,230.0 202.2,230.0 217.4,232.0 232.6,236.0 247.8,240.0 263.0,244.0 278.3,248.0 293.5,252.0 308.7,256.0 323.9,260.0 339.1,264.0 354.3,268.0 369.6,272.0 384.8,276.0 400.0,280.0 415.2,284.0 430.4,288.0 445.7,290.0 460.9,290.0 476.1,290.0 491.3,290.0 506.5,290.0 521.7,292.0 537.0,296.0 552.2,300.0 567.4,304.0 582.6,308.0 597.8,312.0 613.0,316.0 628.3,320.0 643.5,324.0 658.7,328.0 673.9,330.0 689.1,330.0 704.3,330.0 719.6,330.0 734.8,330.0 750.0,330.0"/>
+<polyline fill="none" stroke="#c2410c" stroke-width="2" points="50.0,248.0 65.2,252.0 80.4,256.0 95.7,260.0 110.9,264.0 126.1,268.0 141.3,272.0 156.5,276.0 171.7,280.0 187.0,284.0 202.2,288.0 217.4,292.0 232.6,296.0 247.8,300.0 263.0,304.0 278.3,308.0 293.5,312.0 308.7,316.0 323.9,320.0 339.1,324.0 354.3,328.0 369.6,330.0 384.8,330.0 400.0,330.0 415.2,330.0 430.4,330.0 445.7,330.0 460.9,330.0 476.1,330.0 491.3,330.0 506.5,330.0 521.7,330.0 537.0,330.0 552.2,330.0 567.4,330.0 582.6,330.0 597.8,330.0 613.0,330.0 628.3,330.0 643.5,330.0 658.7,330.0 673.9,330.0 689.1,330.0 704.3,330.0 719.6,330.0 734.8,330.0 750.0,330.0"/>
+<text x="55" y="16" fill="#444" font-size="13" font-family="sans-serif">distance ahead; dashed: 0.8 m and 0.5 m</text>
+<text x="55" y="215" fill="#0a58ca" font-size="13" font-family="sans-serif">old, stops at 0.5 m</text>
+<text x="200" y="215" fill="#c2410c" font-size="13" font-family="sans-serif">new, stops at 0.8 m</text>
+<text x="345" y="215" fill="#8a6d00" font-size="13" font-family="sans-serif">yellow: one goes, the other stops</text>
+<text x="38" y="358" fill="#555" font-size="13" font-family="sans-serif">0.0 s</text>
+<text x="178" y="358" fill="#555" font-size="13" font-family="sans-serif">0.5 s</text>
+<text x="318" y="358" fill="#555" font-size="13" font-family="sans-serif">0.9 s</text>
+<text x="458" y="358" fill="#555" font-size="13" font-family="sans-serif">1.4 s</text>
+<text x="598" y="358" fill="#555" font-size="13" font-family="sans-serif">1.8 s</text>
+<text x="738" y="358" fill="#555" font-size="13" font-family="sans-serif">2.3 s</text>
+</svg>

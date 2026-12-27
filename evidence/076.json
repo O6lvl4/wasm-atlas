@@ -1,0 +1,84 @@
+{
+  "id": 76,
+  "name": "WAMR起動",
+  "status": "partial",
+  "condition": "実機を再起動しても、入力19と23に対して42が表示される。",
+  "checks": [
+    {
+      "what": "起動時に 19 + 23 = 42 と表示",
+      "ok": true,
+      "detail": [
+        "*** Booting Zephyr OS build 4966415a6112 ***",
+        "atlas on nucleo_h753zi, slot -",
+        "19 + 23 = 42"
+      ]
+    },
+    {
+      "what": "リセット 1 回目: 起動し直して 42 と表示",
+      "ok": true,
+      "detail": [
+        "*** Booting Zephyr OS build 4966415a6112 ***",
+        "atlas on nucleo_h753zi, slot -",
+        "19 + 23 = 42"
+      ]
+    },
+    {
+      "what": "リセット 2 回目: 起動し直して 42 と表示",
+      "ok": true,
+      "detail": [
+        "*** Booting Zephyr OS build 4966415a6112 ***",
+        "atlas on nucleo_h753zi, slot -",
+        "19 + 23 = 42"
+      ]
+    },
+    {
+      "what": "リセット 3 回目: 起動し直して 42 と表示",
+      "ok": true,
+      "detail": [
+        "*** Booting Zephyr OS build 4966415a6112 ***",
+        "atlas on nucleo_h753zi, slot -",
+        "19 + 23 = 42"
+      ]
+    },
+    {
+      "what": "加算は Wasm の関数が計算している（別の入力）",
+      "ok": true,
+      "detail": [
+        "= -41"
+      ]
+    },
+    {
+      "what": "実行後にメモリが戻る",
+      "ok": true,
+      "detail": {
+        "size": 524080,
+        "free": 523872
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "加算モジュール（Almide）",
+      "value": "131 B"
+    },
+    {
+      "what": "加算 1 回に要るメモリ（線形メモリ 7 ページ = 458,752 B を含む）",
+      "value": "466,248 B / プール 524,080 B"
+    },
+    {
+      "what": "ファームウェア（Zephyr + WAMR + モジュール 5 つ）",
+      "value": "182,944 B"
+    }
+  ],
+  "substitutes": [
+    "実機 NUCLEO-H753ZI の代わりに、同じファームウェアを Renode 1.17.1 の nucleo_h753zi で動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "firmware": "Zephyr 4.4.3, WAMR 2.4.6 (interpreter), nucleo_h753zi",
+    "board": "Renode 1.17.1 platforms/boards/nucleo_h753zi.repl"
+  },
+  "error": null,
+  "at": "2026-12-27T12:39:10.309Z",
+  "took_ms": 7909
+}

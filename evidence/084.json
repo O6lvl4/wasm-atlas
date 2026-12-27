@@ -1,0 +1,65 @@
+{
+  "id": 84,
+  "name": "走行リプレイ",
+  "status": "met",
+  "condition": "同じ100フレームを2回入力し、各フレームの速度指令がすべて一致する。",
+  "checks": [
+    {
+      "what": "rosbag2 の記録に LaserScan が 100 フレーム",
+      "ok": true,
+      "detail": [
+        [
+          "/scan",
+          "sensor_msgs/msg/LaserScan",
+          100
+        ]
+      ]
+    },
+    {
+      "what": "1 回目も 2 回目も 100 フレームすべてに指令が出た",
+      "ok": true,
+      "detail": [
+        100,
+        100
+      ]
+    },
+    {
+      "what": "指令はフレームの時刻と順番どおり",
+      "ok": true,
+      "detail": [
+        true,
+        true
+      ]
+    },
+    {
+      "what": "各フレームの速度指令がすべて一致（ビット単位。違ったフレームの番号）",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "記録には、進む・減速する・止まる場面がすべてある",
+      "ok": true,
+      "detail": {
+        "kinds": 25
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "記録の形式",
+      "value": "mcap、100 メッセージ（5 % のビームは NaN、雑音 1 cm）"
+    },
+    {
+      "what": "指令の種類",
+      "value": "25 通り、停止 31 フレーム"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "ros": "ROS 2 Jazzy（arm64 コンテナ）、ホストノードは rclpy + wasmtime-py"
+  },
+  "error": null,
+  "at": "2026-12-27T12:37:24.962Z",
+  "took_ms": 29049
+}

@@ -1,0 +1,27 @@
+// Items 78 and 80, version 1: a thermometer's reading plus that sensor's offset.
+// Everything is in thousandths of a degree.
+import int
+
+@extern(wasm, "board", "read_temp")
+fn read_temp(sensor: Int) -> Int
+
+fn offset(sensor: Int) -> Int =
+  match sensor {
+    0 => -400,
+    1 => 250,
+    _ => 0,
+  }
+
+@export(wasm, "version")
+fn version() -> Int = 1
+
+@export(wasm, "corrected")
+fn corrected(sensor: Int) -> Int = read_temp(sensor) + offset(sensor)
+
+// The same as people read it, to a tenth of a degree: `24.6 C`.
+@export(wasm, "show")
+effect fn show(sensor: Int) -> Unit = {
+  let t = corrected(sensor)
+  let tenths = (int.abs(t) + 50) / 100
+  println("${if t < 0 then "-" else ""}${tenths / 10}.${tenths % 10} C")
+}

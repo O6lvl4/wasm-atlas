@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.20)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(atlas_wamr LANGUAGES C ASM)
+
+# WAMR: the interpreter only, every byte it needs from one pool handed over by main.c.
+set(WAMR_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../.tools/zephyr/wamr)
+set(WAMR_BUILD_PLATFORM zephyr)
+set(WAMR_BUILD_TARGET THUMBV7EM_VFP)
+set(WAMR_BUILD_INTERP 1)
+set(WAMR_BUILD_FAST_INTERP 0)
+set(WAMR_BUILD_AOT 0)
+set(WAMR_BUILD_LIBC_BUILTIN 0)
+set(WAMR_BUILD_LIBC_WASI 0)
+set(WAMR_BUILD_BULK_MEMORY 1)
+set(WAMR_BUILD_REF_TYPES 1)
+set(WAMR_BUILD_TAIL_CALL 1)
+set(WAMR_BUILD_SIMD 0)
+include(${WAMR_ROOT_DIR}/build-scripts/runtime_lib.cmake)
+
+target_sources(app PRIVATE ${WAMR_RUNTIME_LIB_SOURCE} src/main.c)
+foreach(m add blink temp fill big)
+  generate_inc_file_for_target(app ${CMAKE_CURRENT_SOURCE_DIR}/../build/mcu_${m}.wasm ${ZEPHYR_BINARY_DIR}/include/generated/mcu_${m}.inc)
+endforeach()

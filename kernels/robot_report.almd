@@ -1,0 +1,97 @@
+// Items 81 and 85: pictures of what the robot did, from lines on standard input.
+//   track           "x y" per line          -> SVG of the path
+//   compare         "time_ns distance old new" per line, times in order
+//                                           -> one line of text per frame where one
+//                                              controller goes and the other stops
+//   compare-svg     the same input          -> SVG of both commands over time
+import env
+import float
+import int
+import io
+import list
+import string
+
+type Frame = { ns: Int, distance: Float, old: Float, new: Float }
+
+fn number(w: List[String], i: Int) -> Float? = float.parse(list.get(w, i)!)?
+
+fn point(line: String) -> (Float, Float)? = {
+  let w = string.split(line, " ")
+  some((number(w, 0)!, number(w, 1)!))
+}
+
+fn frame(line: String) -> Frame? = {
+  let w = string.split(line, " ")
+  let ns = int.parse(list.get(w, 0)!)?
+  some({ ns: ns!, distance: number(w, 1)!, old: number(w, 2)!, new: number(w, 3)! })
+}
+
+fn f3(x: Float) -> String = float.to_fixed(x, 3)
+
+fn differs(f: Frame) -> Bool = (f.old > 0.0) != (f.new > 0.0)
+
+fn who(f: Frame) -> String = if f.old > 0.0 then "old goes, new stops" else "old stops, new goes"
+
+// Each frame where they part, with its time since the first frame and its own stamp.
+fn compare(fs: List[Frame]) -> List[String] = {
+  let t0 = (list.first(fs) |> option.map((f) => f.ns)) ?? 0
+  fs |> list.filter((f) => differs(f)) |> list.map((f) =>
+    "${f.ns} +${f3(float.from(f.ns - t0) / 1000000000.0)}s distance ${f3(f.distance)} old ${f3(f.old)} new ${f3(f.new)} ${who(f)}")
+}
+
+fn poly(points: List[(Float, Float)], colour: String) -> String = {
+  let at = points |> list.map((p) => "${float.to_fixed(p.0, 1)},${float.to_fixed(p.1, 1)}") |> list.join(" ")
+  "<polyline fill=\"none\" stroke=\"${colour}\" stroke-width=\"2\" points=\"${at}\"/>"
+}
+
+fn label(x: Float, y: Float, colour: String, s: String) -> String =
+  "<text x=\"${float.to_fixed(x, 0)}\" y=\"${float.to_fixed(y, 0)}\" fill=\"${colour}\" font-size=\"13\" font-family=\"sans-serif\">${s}</text>"
+
+fn svg(w: Int, h: Int, body: List[String]) -> String =
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${w} ${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"#fff\"/>\n${list.join(body, "\n")}\n</svg>\n"
+
+// 150 pixels to the metre, x to the right and y up, from -0.5 m to 2.5 m.
+fn track(lines: List[String]) -> String = {
+  let points = lines |> list.filter_map((l) => point(l)) |> list.map((p) => (75.0 + p.0 * 150.0, 375.0 - p.1 * 150.0))
+  let grid = 0..<7 |> list.map((i) => {
+    let p = 75.0 * float.from(i)
+    let s = float.to_fixed(p, 0)
+    "<path d=\"M${s} 0V450M0 ${s}H450\" stroke=\"#ddd\"/>"
+  })
+  svg(450, 450, grid + [poly(points, "#0a58ca"), label(8.0, 440.0, "#555", "0.5 m / square")])
+}
+
+fn compare_svg(fs: List[Frame]) -> String = {
+  let t0 = (list.first(fs) |> option.map((f) => f.ns)) ?? 0
+  let t1 = (list.last(fs) |> option.map((f) => f.ns)) ?? 1
+  let px = (ns: Int) => 50.0 + 700.0 * float.from(ns - t0) / float.from(int.max(t1 - t0, 1))
+  let dy = (d: Float) => 170.0 - 70.0 * d
+  let vy = (v: Float) => 330.0 - 200.0 * v
+  let apart = fs |> list.filter((f) => differs(f)) |> list.map((f) =>
+    "<rect x=\"${float.to_fixed(px(f.ns) - 3.5, 1)}\" y=\"20\" width=\"7\" height=\"320\" fill=\"#ffe08a\"/>")
+  let ticks = 0..<6 |> list.map((i) => {
+    let ns = t0 + (t1 - t0) * i / 5
+    label(px(ns) - 12.0, 358.0, "#555", "${float.to_fixed(float.from(ns - t0) / 1000000000.0, 1)} s")
+  })
+  svg(800, 370, apart + [
+    "<path d=\"M50 ${float.to_fixed(dy(0.5), 0)}H750M50 ${float.to_fixed(dy(0.8), 0)}H750\" stroke=\"#999\" stroke-dasharray=\"4 4\"/>",
+    poly(fs |> list.map((f) => (px(f.ns), dy(f.distance))), "#444"),
+    poly(fs |> list.map((f) => (px(f.ns), vy(f.old))), "#0a58ca"),
+    poly(fs |> list.map((f) => (px(f.ns), vy(f.new))), "#c2410c"),
+    label(55.0, 16.0, "#444", "distance ahead; dashed: 0.8 m and 0.5 m"),
+    label(55.0, 215.0, "#0a58ca", "old, stops at 0.5 m"),
+    label(200.0, 215.0, "#c2410c", "new, stops at 0.8 m"),
+    label(345.0, 215.0, "#8a6d00", "yellow: one goes, the other stops"),
+  ] + ticks)
+}
+
+effect fn main() -> Unit = {
+  let lines = io.read_all()! |> string.split("\n") |> list.filter((l) => l != "")
+  let frames = lines |> list.filter_map((l) => frame(l))
+  match list.get(env.args(), 0) ?? "" {
+    "track" => io.print(track(lines)),
+    "compare" => println(compare(frames) |> list.join("\n")),
+    "compare-svg" => io.print(compare_svg(frames)),
+    _ => io.eprint("track | compare | compare-svg\n"),
+  }
+}

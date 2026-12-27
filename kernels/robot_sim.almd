@@ -1,0 +1,30 @@
+// Items 81 and 83: the virtual robot itself, a point with a heading that follows its
+// velocity command exactly (no mass, no slip). The simulator node keeps the time.
+import math
+
+var g_x: Float = 0.0
+var g_y: Float = 0.0
+var g_heading: Float = 0.0
+var g_travelled: Float = 0.0
+
+// `dt` seconds at `v` m/s and `w` rad/s, along the arc through its middle.
+@export(wasm, "step")
+effect fn step(v: Float, w: Float, dt: Float) -> Unit = {
+  let mid = g_heading + w * dt / 2.0
+  g_x = g_x + v * dt * math.cos(mid)
+  g_y = g_y + v * dt * math.sin(mid)
+  g_heading = g_heading + w * dt
+  g_travelled = g_travelled + math.sqrt(v * v) * dt
+}
+
+@export(wasm, "x")
+effect fn x() -> Float = g_x
+
+@export(wasm, "y")
+effect fn y() -> Float = g_y
+
+@export(wasm, "heading")
+effect fn heading() -> Float = g_heading
+
+@export(wasm, "travelled")
+effect fn travelled() -> Float = g_travelled

@@ -1,0 +1,31 @@
+// Item 80, version 2: the same exports, with a slope as well as an offset
+// (recalibrated: the sensor reads 2 % high above 20 degrees).
+import int
+
+@extern(wasm, "board", "read_temp")
+fn read_temp(sensor: Int) -> Int
+
+fn offset(sensor: Int) -> Int =
+  match sensor {
+    0 => -400,
+    1 => 250,
+    _ => 0,
+  }
+
+@export(wasm, "version")
+fn version() -> Int = 2
+
+@export(wasm, "corrected")
+fn corrected(sensor: Int) -> Int = {
+  let raw = read_temp(sensor)
+  let over = if raw > 20000 then raw - 20000 else 0
+  raw + offset(sensor) - over * 2 / 100
+}
+
+// The same as people read it, to a tenth of a degree: `24.6 C`.
+@export(wasm, "show")
+effect fn show(sensor: Int) -> Unit = {
+  let t = corrected(sensor)
+  let tenths = (int.abs(t) + 50) / 100
+  println("${if t < 0 then "-" else ""}${tenths / 10}.${tenths % 10} C")
+}

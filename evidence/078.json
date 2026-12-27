@@ -1,0 +1,54 @@
+{
+  "id": 78,
+  "name": "センサー補正",
+  "status": "partial",
+  "condition": "模擬入力25.0℃に−0.4℃の補正をかけ、24.6℃と表示できる。",
+  "checks": [
+    {
+      "what": "模擬入力 25.0℃、補正 −0.4℃ → 24.6℃ と表示",
+      "ok": true,
+      "detail": "24.6 C"
+    },
+    {
+      "what": "0.0℃ → −0.4℃",
+      "ok": true,
+      "detail": "-0.4 C"
+    },
+    {
+      "what": "−10.5℃ → −10.9℃",
+      "ok": true,
+      "detail": "-10.9 C"
+    },
+    {
+      "what": "別のセンサー（補正 +0.25℃）は 20.0℃ → 20.3℃",
+      "ok": true,
+      "detail": "20.3 C"
+    },
+    {
+      "what": "補正のないセンサーは 25.0℃ のまま",
+      "ok": true,
+      "detail": "25.0 C"
+    }
+  ],
+  "measures": [
+    {
+      "what": "動かした場所",
+      "value": "Renode 1.17.1 の nucleo_h753zi（実機は使っていない）"
+    },
+    {
+      "what": "入力の経路",
+      "value": "Renode の TMP108（I2C1、0x48）→ Zephyr の tmp108 ドライバー → ホスト関数 read_temp → Almide の corrected"
+    }
+  ],
+  "substitutes": [
+    "実機 NUCLEO-H753ZI の代わりに、同じファームウェアを Renode 1.17.1 の nucleo_h753zi で動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "firmware": "Zephyr 4.4.3, WAMR 2.4.6 (interpreter), nucleo_h753zi",
+    "board": "Renode 1.17.1 platforms/boards/nucleo_h753zi.repl"
+  },
+  "error": null,
+  "at": "2026-12-27T12:39:29.661Z",
+  "took_ms": 6591
+}

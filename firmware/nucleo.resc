@@ -1,0 +1,26 @@
+# The emulated NUCLEO-H753ZI the checks use: Renode's own board plus a TMP108
+# thermometer on I2C1 at 0x48 (Arduino pins D15/D14), the console on a TCP port.
+using sysbus
+mach create "nucleo"
+machine LoadPlatformDescriptionFromString """
+using "platforms/boards/nucleo_h753zi.repl"
+nvic:
+    priorityMask: 0xFF
+thermometer: Sensors.TMP108 @ i2c1 0x48
+"""
+emulation CreateServerSocketTerminal $port "console" false
+connector Connect sysbus.usart3 console
+# Flashed once; a reset starts from what the flash holds, as on the board.
+sysbus LoadBinary $bin 0x08000000
+macro reset
+"""
+    cpu VectorTableOffset 0x08000000
+"""
+runMacro $reset
+# Every change of the green LED (LD1, PB0), with the emulated time in ms.
+python """
+def changed(which, on, log=open(ledlog, "w")):
+    log.write("%d %.3f\n" % (1 if on else 0, monitor.Machine.ElapsedVirtualTime.TimeElapsed.TotalMilliseconds))
+    log.flush()
+monitor.Machine["sysbus.gpioPortB.GreenLED"].StateChanged += changed
+"""

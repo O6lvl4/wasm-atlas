@@ -1,0 +1,6 @@
+// Items 83-85: the controller that would replace brake_old. Stops at 0.8 m.
+// The exports of robot (scan_buf, nearest) come along.
+import robot
+
+@export(wasm, "decide")
+fn decide(distance: Float) -> Float = robot.speed_for(distance, 0.8)

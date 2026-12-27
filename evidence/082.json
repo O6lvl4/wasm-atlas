@@ -1,0 +1,47 @@
+{
+  "id": 82,
+  "name": "距離スキャン",
+  "status": "met",
+  "condition": "側面0.2 m、正面0.8 m、正面の無効値を含むデータから0.8 mを返す。",
+  "checks": [
+    {
+      "what": "側面 0.2 m（±90°）、正面 0.8 m（5°）、正面 0° が NaN → 0.8 m",
+      "ok": true,
+      "detail": "0.800000011920929"
+    },
+    {
+      "what": "0〜360° で数える LiDAR でも同じ（正面 −5° は 355°）",
+      "ok": true,
+      "detail": "0.800000011920929"
+    },
+    {
+      "what": "15° の 0.9 m は数え、±16° の 0.3 m は数えない",
+      "ok": true,
+      "detail": "0.8999999761581421"
+    },
+    {
+      "what": "0・−inf・測定範囲の外・+inf を飛ばして 1.5 m",
+      "ok": true,
+      "detail": "1.5"
+    },
+    {
+      "what": "正面に何もなければ inf（側面の 0.2 m は返さない）",
+      "ok": true,
+      "detail": "inf"
+    },
+    {
+      "what": "正面がすべて無効なら nan（わからない）",
+      "ok": true,
+      "detail": "nan"
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "ros": "ROS 2 Jazzy（arm64 コンテナ）、ホストノードは rclpy + wasmtime-py"
+  },
+  "error": null,
+  "at": "2026-12-27T12:36:52.906Z",
+  "took_ms": 3778
+}

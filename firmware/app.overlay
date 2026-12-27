@@ -1,0 +1,36 @@
+/* NUCLEO-H753ZI. The kernel lives in DTCM; the whole AXI SRAM is WAMR's pool.
+ * Flash bank 1 holds the firmware, bank 2 the two module slots and the choice. */
+/ {
+	chosen {
+		zephyr,sram = &dtcm;
+		/delete-property/ zephyr,dtcm;
+		zephyr,code-partition = &firmware_partition;
+	};
+};
+
+&sram0 {
+	compatible = "zephyr,memory-region", "mmio-sram";
+	zephyr,memory-region = "AXI";
+};
+
+&i2c1 {
+	thermometer: tmp108@48 {
+		compatible = "ti,tmp108";
+		reg = <0x48>;
+		status = "okay";
+	};
+};
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&flash0 {
+	partitions {
+		firmware_partition: partition@0 { label = "firmware"; reg = <0x0 DT_SIZE_K(1024)>; };
+		module_a: partition@100000 { label = "module-a"; reg = <0x100000 DT_SIZE_K(128)>; };
+		module_b: partition@120000 { label = "module-b"; reg = <0x120000 DT_SIZE_K(128)>; };
+		choice: partition@140000 { label = "choice"; reg = <0x140000 DT_SIZE_K(128)>; };
+	};
+};

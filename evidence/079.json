@@ -1,0 +1,120 @@
+{
+  "id": 79,
+  "name": "固定メモリ",
+  "status": "partial",
+  "condition": "小さなモジュールは動き、上限を超えるものは基板を再起動せずエラーを返す。",
+  "checks": [
+    {
+      "what": "小さなモジュールは動く（加算）",
+      "ok": true,
+      "detail": [
+        "= 42"
+      ]
+    },
+    {
+      "what": "小さな作業領域も使える（1 KiB を書いて合計）",
+      "ok": true,
+      "detail": [
+        "= 125690"
+      ]
+    },
+    {
+      "what": "最初から 512 KiB（8 ページ）を求める Almide のモジュールは、読み込みの時点でエラー",
+      "ok": true,
+      "detail": [
+        "error: WASM module instantiate failed: allocate linear memory failed"
+      ]
+    },
+    {
+      "what": "実行中に上限を超えるとエラーを返す",
+      "ok": true,
+      "detail": [
+        "Error: out of memory",
+        "error: Exception: the module exited with 1"
+      ]
+    },
+    {
+      "what": "エラーになった大きさはすべて error で返り、誤った答えはない",
+      "ok": true,
+      "detail": [
+        [
+          128,
+          "error: Exception: the module exited with 1"
+        ],
+        [
+          64,
+          "error: Exception: the module exited with 1"
+        ],
+        [
+          32,
+          "error: Exception: the module exited with 1"
+        ],
+        [
+          16,
+          "= 2041721"
+        ],
+        [
+          24,
+          "= 3069481"
+        ],
+        [
+          28,
+          "= 3578403"
+        ],
+        [
+          30,
+          "= 3832503"
+        ],
+        [
+          31,
+          "= 3960153"
+        ]
+      ]
+    },
+    {
+      "what": "エラーのあとも小さなモジュールは動く",
+      "ok": true,
+      "detail": [
+        "= 42"
+      ]
+    },
+    {
+      "what": "基板は再起動していない（起動からの時間が続いている、起動の表示なし）",
+      "ok": true,
+      "detail": {
+        "t0": 40,
+        "t1": 17965
+      }
+    },
+    {
+      "what": "失敗したモジュールのメモリは残っていない",
+      "ok": true,
+      "detail": 523872
+    }
+  ],
+  "measures": [
+    {
+      "what": "プール（固定）",
+      "value": "524,080 B（AXI SRAM 512 KiB）"
+    },
+    {
+      "what": "Almide のモジュールが 1 度に確保できた最大",
+      "value": "31 KiB（32 KiB でエラー）"
+    },
+    {
+      "what": "プールの最大使用量",
+      "value": "472,160 B"
+    }
+  ],
+  "substitutes": [
+    "実機 NUCLEO-H753ZI の代わりに、同じファームウェアを Renode 1.17.1 の nucleo_h753zi で動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "firmware": "Zephyr 4.4.3, WAMR 2.4.6 (interpreter), nucleo_h753zi",
+    "board": "Renode 1.17.1 platforms/boards/nucleo_h753zi.repl"
+  },
+  "error": null,
+  "at": "2026-12-27T12:39:57.005Z",
+  "took_ms": 27341
+}

@@ -1,0 +1,23 @@
+// Item 77: the pattern lives here; the board only offers "set the LED" and "wait".
+@extern(wasm, "board", "led_set")
+fn led_set(on: Int) -> Unit
+
+@extern(wasm, "board", "sleep_ms")
+fn sleep_ms(ms: Int) -> Unit
+
+fn flash(on_ms: Int, off_ms: Int) -> Unit = {
+  led_set(1)
+  sleep_ms(on_ms)
+  led_set(0)
+  sleep_ms(off_ms)
+}
+
+// Short, short, long. `rounds` times.
+@export(wasm, "blink")
+fn blink(rounds: Int) -> Unit = {
+  for _ in 0..<rounds {
+    flash(100, 200)
+    flash(100, 200)
+    flash(600, 600)
+  }
+}

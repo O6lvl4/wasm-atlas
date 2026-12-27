@@ -1,0 +1,17 @@
+// Item 79: asks for `kib` KiB in one piece, writes every byte and adds them up,
+// so the answer is right only if the memory is really there.
+import bytes
+
+@export(wasm, "fill")
+fn fill(kib: Int) -> Int = {
+  let n = kib * 1024
+  var b = bytes.zeros(n)
+  for i in 0..<n {
+    bytes.put_u8(b, i, i % 251)
+  }
+  var sum = 0
+  for i in 0..<n {
+    sum = sum + (bytes.get_u8(b, i) ?? 0)
+  }
+  sum
+}

@@ -1,0 +1,62 @@
+// Items 81-85: what the virtual robot does. Metres, seconds, radians.
+// The ROS 2 host node (ros/) writes a LaserScan's ranges (little-endian f32) into
+// `scan_buf` and calls the rest; it takes no decision of its own.
+import bytes
+import ffi
+import float
+import math
+
+let FRONT = 15.0 * math.pi() / 180.0
+let CRUISE = 0.5
+
+var g_scan: Region = ffi.region(bytes.new())
+
+// Room for `n` bytes of ranges, at the address returned.
+@export(wasm, "scan_buf", returns: address)
+effect fn scan_buf(n: Int) -> Region = {
+  g_scan = ffi.alloc(n)!
+  g_scan
+}
+
+// An angle as the same direction in -pi..pi, for lidars that count 0..2pi.
+fn wrapped(a: Float) -> Float = a - 2.0 * math.pi() * float.round(a / (2.0 * math.pi()))
+
+// The nearest object within 15 degrees of straight ahead. A beam that is NaN, -inf or
+// outside range_min..range_max measured nothing and is skipped; +inf means nothing is
+// there (REP 117). With no such beam at all the answer is NaN: the way ahead is unknown.
+fn nearest_in(b: Bytes, angle_min: Float, step: Float, near: Float, far: Float) -> Float = {
+  let inf = 1.0 / 0.0
+  var best = 0.0 / 0.0
+  for i in 0..<(bytes.len(b) / 4) {
+    let a = wrapped(angle_min + float.from(i) * step)
+    let r = bytes.get_f32_le(b, i * 4) ?? (0.0 / 0.0)
+    if float.abs(a) <= FRONT + 0.000001 and (r == inf or (r >= near and r <= far)) then {
+      if float.is_nan(best) or r < best then { best = r }
+    }
+  }
+  best
+}
+
+@export(wasm, "nearest")
+effect fn nearest(angle_min: Float, step: Float, near: Float, far: Float) -> Float =
+  nearest_in(ffi.to_bytes(g_scan)!, angle_min, step, near, far)
+
+// Forward speed: slower as the obstacle comes closer, zero from the stop line on,
+// and zero when the way ahead is unknown. brake_old and brake_new choose the line.
+fn speed_for(distance: Float, stop: Float) -> Float =
+  if float.is_nan(distance) or distance <= stop then 0.0
+  else if distance - stop < CRUISE then distance - stop
+  else CRUISE
+
+// Item 81. Plan 0: 1 m/s for 2 s. Plan 1: a 1 m square, a side and a quarter turn, four times.
+fn side(t: Float) -> Float = t - 2.0 * float.floor(t / 2.0)
+
+@export(wasm, "linear")
+fn linear(plan: Int, t: Float) -> Float =
+  if plan == 0 then (if t < 2.0 then 1.0 else 0.0)
+  else if t < 8.0 and side(t) < 1.0 then 1.0
+  else 0.0
+
+@export(wasm, "angular")
+fn angular(plan: Int, t: Float) -> Float =
+  if plan == 1 and t < 8.0 and side(t) >= 1.0 then math.pi() / 2.0 else 0.0

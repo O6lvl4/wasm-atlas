@@ -1,0 +1,3 @@
+// Item 76: the smallest module there is, run by WAMR on a microcontroller.
+@export(wasm, "add")
+fn add(a: Int, b: Int) -> Int = a + b

@@ -1,0 +1,6 @@
+// Items 83-85: the controller in use. Stops 0.5 m before the obstacle.
+// The exports of robot (scan_buf, nearest) come along.
+import robot
+
+@export(wasm, "decide")
+fn decide(distance: Float) -> Float = robot.speed_for(distance, 0.5)
