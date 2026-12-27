@@ -341,6 +341,50 @@ fn curve_mesh(p: List[Float], base: Float, scale: Float, tolerance: Float) -> By
   out
 }
 
+// ---- test pictures and expected answers ------------------------------------
+
+// Something with gradients, products and hard edges, to blur.
+fn blur_sample(w: Int, h: Int) -> Bytes = {
+  var out = bytes.zeros(w * h * 4)
+  for y in 0..<h {
+    for x in 0..<w {
+      let o = (y * w + x) * 4
+      bytes.put_u8(out, o, int.bxor(x * 9, y * 5) % 256)
+      bytes.put_u8(out, o + 1, x * y / 8 % 256)
+      bytes.put_u8(out, o + 2, if (x / 16 + y / 16) % 2 == 1 then 255 else 0)
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
+// Where particle i of vertices(n) stands after turning by `angle`.
+fn turned(i: Int, n: Int, angle: Float) -> Point = {
+  let v = vertices(n)
+  let x = bytes.get_f32_le(v, i * 8) ?? 0.0
+  let y = bytes.get_f32_le(v, i * 8 + 4) ?? 0.0
+  { x: x * math.cos(angle) - y * math.sin(angle), y: x * math.sin(angle) + y * math.cos(angle) }
+}
+
+// One frame of a clip: a box on a plain ground.
+fn box_frame(w: Int, h: Int, x: Int, y: Int, bw: Int, bh: Int, ground: Int, color: Int) -> Bytes = {
+  var out = bytes.zeros(w * h * 4)
+  for py in 0..<h {
+    for px in 0..<w {
+      let c = if px >= x and px < x + bw and py >= y and py < y + bh then color else ground
+      let o = (py * w + px) * 4
+      bytes.put_u8(out, o, c / 65536 % 256)
+      bytes.put_u8(out, o + 1, c / 256 % 256)
+      bytes.put_u8(out, o + 2, c % 256)
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
+// Grey pixels made lighter by `by`, saturating: the plain loop the v128 one is held to.
+fn brighten(grey: Bytes, by: Int) -> Bytes = bytes.map(grey, (v) => int.min(v + by, 255))
+
 test "every pixel of a fan is painted once" {
   let counts = raster(fan_picture(97, 61, 23), 97, 61, true)
   for i in 0..<(97 * 61) {

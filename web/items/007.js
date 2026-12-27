@@ -2,8 +2,7 @@ import * as g from '/build/graphics.js'
 import { gpu, buffer, read, show, median } from '/web/gpu.js'
 export default async ({ canvas }) => {
   await g.init(); const { device, name, errors } = await gpu()
-  const w = 256, h = 192, src = new Uint8Array(w * h * 4)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) src.set([(x * 9) ^ (y * 5), (x * y) >> 3, (x & 16) ^ (y & 16) ? 255 : 0, 255], (y * w + x) * 4)
+  const w = 256, h = 192, src = g.blur_sample(w, h)
   const plan = g.blur_plan(3), t0 = performance.now(), cpu = g.blur(src, w, h, plan.radius), cpu_ms = performance.now() - t0
   const module = device.createShaderModule({ code: `
 @group(0) @binding(0) var<storage,read> src: array<u32>;

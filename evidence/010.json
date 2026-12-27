@@ -33,7 +33,7 @@
   "measures": [
     {
       "what": "1 フレーム",
-      "value": "16.50 ms"
+      "value": "16.56 ms"
     }
   ],
   "substitutes": [],
@@ -43,6 +43,6 @@
     "gpu": "apple metal-3"
   },
   "error": null,
-  "at": "2026-12-27T12:00:12.724Z",
-  "took_ms": 2161
+  "at": "2026-12-27T12:18:24.314Z",
+  "took_ms": 2191
 }

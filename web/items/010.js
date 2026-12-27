@@ -23,10 +23,9 @@ export default async ({ canvas }) => {
   }
   await device.queue.onSubmittedWorkDone(); const during = maps, ms = (performance.now() - start) / frames
   const e = device.createCommandEncoder(), c = e.beginComputePass(); c.setPipeline(tally); c.setBindGroup(0, bind); c.dispatchWorkgroups(Math.ceil(n / 64)); c.end(); device.queue.submit([e.finish()])
-  const alive = new Uint32Array(await read(device, count, 4))[0], end = new Float32Array(await read(device, pos, n * 8)), from = new Float32Array(g.vertices(n).buffer.slice(0))
+  const alive = new Uint32Array(await read(device, count, 4))[0], end = new Float32Array(await read(device, pos, n * 8))
   // After 100 turns of 0.02 rad a particle sits where turning it once by 2 rad puts it.
-  const v = g.vertices(n), s = new DataView(v.buffer, v.byteOffset), i = 7777, x = s.getFloat32(i * 8, true), y = s.getFloat32(i * 8 + 4, true)
-  const off = Math.hypot(end[i * 2] - (x * Math.cos(2) - y * Math.sin(2)), end[i * 2 + 1] - (x * Math.sin(2) + y * Math.cos(2)))
+  const want = g.turned(7777, n, 2), off = Math.hypot(end[7777 * 2] - want.x, end[7777 * 2 + 1] - want.y)
   show(canvas, await t.pixels(), w, h)
   return { gpu: name, particles: n, frames, readbacks_during_frames: during, alive, drift: off, frame_ms: ms, errors }
 }

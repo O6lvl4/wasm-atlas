@@ -27,7 +27,7 @@
     },
     {
       "what": "転送",
-      "value": "1.74 ms"
+      "value": "3.67 ms"
     }
   ],
   "substitutes": [],
@@ -37,6 +37,6 @@
     "gpu": "apple metal-3"
   },
   "error": null,
-  "at": "2026-12-27T12:00:08.918Z",
-  "took_ms": 503
+  "at": "2026-12-27T12:18:17.671Z",
+  "took_ms": 946
 }

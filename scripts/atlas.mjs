@@ -41,13 +41,13 @@ function report() {
   const res = new Map(readdirSync(new URL('evidence/', root)).filter(f => /^\d{3}\.json$/.test(f))
     .map(f => JSON.parse(readFileSync(new URL('evidence/' + f, root), 'utf8'))).map(r => [r.id, r]))
   const label = { met: '達成', partial: '一部', blocked: '未実施', failed: '失敗' }
-  const count = {}
+  const share = JSON.parse(readFileSync(new URL('atlas/almide.json', root), 'utf8')), count = {}
   const rows = items.map(i => {
     const r = res.get(i.id), s = r?.status ?? 'none'
     count[s] = (count[s] ?? 0) + 1
     const note = !r ? '' : r.status === 'met' ? r.measures.slice(0, 3).map(m => `${m.what}: ${m.value}`).join('、')
       : r.status === 'failed' ? r.checks.filter(c => !c.ok).map(c => c.what).join('、') || 'エラー' : [...r.substitutes, r.blocked].filter(Boolean).join('。')
-    return `| ${i.id} | ${i.name} | ${label[s] ?? '未着手'} | ${i.done} | ${note.replaceAll('|', '\\|')} |`
+    return `| ${i.id} | ${i.name} | ${label[s] ?? '未着手'} | ${i.done} | ${note.replaceAll('|', '\\|')} | ${share[i.id]?.[0] || (share[i.id] ? 'なし' : '')} | ${share[i.id]?.[1] ?? ''} |`
   })
   const head = `達成 ${count.met ?? 0} ／ 一部 ${count.partial ?? 0} ／ 未実施 ${count.blocked ?? 0} ／ 失敗 ${count.failed ?? 0} ／ 未着手 ${count.none ?? 0}（全 ${items.length} 件）`
   writeFileSync(new URL('RESULTS.md', root), `# 検査の結果
@@ -60,8 +60,8 @@ ${head}
 
 \`evidence/\` に検査ごとの記録がある。このファイルは \`npm run report\` が書く。
 
-| # | 項目 | 結果 | 達成条件 | 計測値・残っていること |
-|---|---|---|---|---|
+| # | 項目 | 結果 | 達成条件 | 計測値・残っていること | Almide で書いた部分 | ほかの部分 |
+|---|---|---|---|---|---|---|
 ${rows.join('\n')}
 `)
   const done = items.filter(i => res.get(i.id)?.status === 'met').map(i => i.id)

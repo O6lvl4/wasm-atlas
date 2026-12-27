@@ -15,4 +15,3 @@ export async function decode({ chunks, config }, each) {
   let bad; const jobs = [], d = new VideoDecoder({ output: f => jobs.push(each(f)), error: x => bad = x }); d.configure(config); for (const c of chunks) d.decode(c); await d.flush(); d.close(); if (bad) throw bad; return Promise.all(jobs)
 }
 export async function rgba(f) { const c = new OffscreenCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f, 0, 0); return x.getImageData(0, 0, W, H).data }
-export const drawn = (n, paint) => Array.from({ length: n }, (_, i) => { const c = new OffscreenCanvas(W, H), x = c.getContext('2d'); paint(x, i); return { i, frame: new VideoFrame(c, { timestamp: Math.round(i * 1e6 / 30) }) } })

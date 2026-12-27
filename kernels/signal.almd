@@ -67,6 +67,24 @@ fn loudest(mags: Bytes) -> Int = {
   best
 }
 
+// A spectrum as RGBA bars, one column per bin, the loudest reaching 150 of 160 rows.
+fn bars(mags: Bytes, h: Int) -> Bytes = {
+  let w = bytes.len(mags) / 4
+  let top = at(mags, loudest(mags))
+  var out = bytes.zeros(w * h * 4)
+  for x in 0..<w {
+    let tall = if top == 0.0 then 0 else int.from(float.floor(at(mags, x) / top * float.from(h - 10)))
+    for y in (h - tall)..<h {
+      let o = (y * w + x) * 4
+      bytes.put_u8(out, o, 66)
+      bytes.put_u8(out, o + 1, 224)
+      bytes.put_u8(out, o + 2, 231)
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
 // A ring of f32 samples. `written` and `read` count samples from the start,
 // so the difference is the delay; what does not fit is dropped and counted.
 type Ring = { data: Bytes, size: Int, written: Int, read: Int, dropped: Int, missing: Int }

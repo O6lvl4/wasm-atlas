@@ -57,6 +57,35 @@ fn pinch(h: Hold, tracked: Bool, thumb: V, index: V, balls: List[Ball]) -> Hold 
     } else if h.closed and gap >= 0.035 then { ...h, closed: false, held: 0, releases: h.releases + 1 } else h
   }
 
+// Placing: only on a floor that was seen, and only once.
+type Room = { placed: List[Ball], refused: Int }
+
+fn place(room: Room, floor: V?) -> Room = match floor {
+  none => { ...room, refused: room.refused + 1 },
+  some(at) => if list.is_empty(room.placed) then { ...room, placed: [{ id: 1, at: at, r: 0.3 }] } else room,
+}
+
+// What counts as floor: a surface whose normal points up, within about 25 degrees.
+fn is_floor(up: Float) -> Bool = up > 0.9
+
+// Measuring: two points make a length, a third starts over.
+type Tape = { points: List[V], metres: Float?, refused: Int }
+
+fn mark(tape: Tape, hit: V?) -> Tape = match hit {
+  none => { ...tape, refused: tape.refused + 1 },
+  some(at) => match tape.points {
+    [a] => { ...tape, points: [a, at], metres: some(distance(a, at)) },
+    _ => { ...tape, points: [at], metres: none },
+  },
+}
+
+test "nothing stands where no floor was seen" {
+  let empty: Room = { placed: [], refused: 0 }
+  let at: V = { x: 1.0, y: 0.0, z: 0.0 }
+  assert_eq(place(empty, none).refused, 1)
+  assert_eq(list.len(place(place(empty, some(at)), some(at)).placed), 1)
+}
+
 test "the nearer of two balls on one ray" {
   let o: V = { x: 0.0, y: 0.0, z: 0.0 }
   let two: List[Ball] = [{ id: 1, at: { x: 0.0, y: 0.0, z: -3.0 }, r: 0.2 }, { id: 2, at: { x: 0.0, y: 0.05, z: -1.0 }, r: 0.2 }]

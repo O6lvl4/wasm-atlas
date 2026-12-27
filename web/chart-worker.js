@@ -1,6 +1,6 @@
 import * as t from '/build/tables.js'
 onmessage = async e => {
-  await t.init(); const { canvas, samples, lo, hi } = e.data, x = canvas.getContext('2d'), W = canvas.width, H = canvas.height, b = t.extremes(new Uint8Array(samples.buffer), W), m = new Float32Array(b.buffer, b.byteOffset, W * 2), y = v => Math.min(H - 1, Math.floor((hi - v) / (hi - lo) * (H - 1) + 0.5))
-  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#76a9ff'; for (let c = 0; c < W; c++) x.fillRect(c, y(m[c * 2 + 1]), 1, y(m[c * 2]) - y(m[c * 2 + 1]) + 1)
+  await t.init(); const { canvas, samples, lo, hi } = e.data, w = canvas.width, h = canvas.height
+  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(t.chart(new Uint8Array(samples.buffer), w, h, lo, hi)), w, h), 0, 0)
   requestAnimationFrame(() => postMessage('drawn'))
 }

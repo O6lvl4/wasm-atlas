@@ -31,7 +31,12 @@ bash scripts/break.sh          # カーネルをわざと壊し、検査が落�
 
 ## Almide 以外で書いた部分
 
-Almide 0.71 の Wasm 出力には SIMD と共有メモリがないので、項目 3・19（Rust）と 4（WAT）の核は別の言語です。WebGPU、WebCodecs、DOM などを呼ぶ側は JavaScript、GPU の上で動く計算は WGSL です。
+項目ごとの分担は `atlas/almide.json` にあり、[RESULTS.md](RESULTS.md) の表にも出ます。計算はできるだけ Almide に置き、次のものだけをほかの言語にしています。
+
+- SIMD（項目 3・19、Rust）と共有メモリ（4、WAT）: Almide の Wasm 出力にこの機能がない
+- GPU の上で動く計算: WGSL と GLSL
+- ブラウザの API を呼ぶ側: JavaScript
+- 推論と DB のエンジン: ONNX Runtime Web、SQLite、DuckDB の既製の Wasm
 
 ## 使っている他者の素材
 

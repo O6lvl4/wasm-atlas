@@ -8,7 +8,7 @@
       "what": "集計中に中止ボタンが効いた",
       "ok": true,
       "detail": {
-        "stopped": 19000
+        "stopped": 17000
       }
     },
     {
@@ -33,7 +33,7 @@
     {
       "what": "集計中も画面のタイマーが動いていた",
       "ok": true,
-      "detail": 54
+      "detail": 48
     }
   ],
   "measures": [],
@@ -43,6 +43,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:07:37.811Z",
-  "took_ms": 1263
+  "at": "2026-12-27T12:18:48.098Z",
+  "took_ms": 1319
 }

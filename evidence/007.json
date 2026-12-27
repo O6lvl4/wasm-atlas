@@ -18,11 +18,11 @@
   "measures": [
     {
       "what": "CPU（Almide）",
-      "value": "34.20 ms"
+      "value": "35.05 ms"
     },
     {
       "what": "GPU（転送と読み戻し込み）",
-      "value": "0.70 ms"
+      "value": "0.59 ms"
     }
   ],
   "substitutes": [],
@@ -32,6 +32,6 @@
     "gpu": "apple metal-3"
   },
   "error": null,
-  "at": "2026-12-27T12:00:09.508Z",
-  "took_ms": 590
+  "at": "2026-12-27T12:18:20.676Z",
+  "took_ms": 3003
 }

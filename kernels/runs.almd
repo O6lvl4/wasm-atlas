@@ -1,7 +1,108 @@
-// Judging runs: the class of a duration, used from SQL as a function.
+// The run log: what is in it, the SQL that stores and asks it, and the checks
+// on what a database gives back. SQLite and DuckDB are the engines; what is
+// asked of them, and whether the answer is right, is decided here.
+import bytes
+import float
+import hash
+import int
+import list
+import map
+import string
+
+type Run = { id: Int, name: String, state: String, ms: Int }
+
+// A log line is "id name state ms". Lines that are not that are left out.
+fn parse_log(text: String) -> List[Run] =
+  string.lines(text) |> list.filter_map((line) => match string.split(line, " ") {
+    [id, name, state, ms] => match (int.parse(id), int.parse(ms)) {
+      (ok(i), ok(m)) => some({ id: i, name: name, state: state, ms: m }),
+      _ => none,
+    },
+    _ => none,
+  })
+
+fn sample_log() -> String =
+  [40, 99, 100, 250, 12, 101, 98, 500, 77, 100]
+    |> list.enumerate
+    |> list.map((e) => {
+      let (i, ms) = e
+      "${i + 1} job-${i + 1} ${if (i + 1) % 3 == 0 then "failed" else "ok"} ${ms}"
+    })
+    |> list.join("\n")
+
+local fn quoted(s: String) -> String = "'" + string.replace(s, "'", "''") + "'"
+
+fn store_sql(runs: List[Run]) -> String = {
+  let rows = runs |> list.map((r) => "(${r.id},${quoted(r.name)},${quoted(r.state)},${r.ms})") |> list.join(",")
+  "CREATE TABLE run(id INTEGER PRIMARY KEY, name TEXT, state TEXT, ms INTEGER); INSERT INTO run VALUES ${rows};"
+}
+
+fn all_sql() -> String = "SELECT id, name, state, ms FROM run ORDER BY id"
+fn state_sql(state: String) -> String = "SELECT id, name, state, ms FROM run WHERE state = ${quoted(state)} ORDER BY id"
+
+// What state_sql must return, found without a database.
+fn with_state(runs: List[Run], state: String) -> List[Run] = runs |> list.filter((r) => r.state == state)
+
+// One digest over every field, to compare what was saved with what came back.
+fn digest(runs: List[Run]) -> String =
+  hash.sha256_hex(bytes.from_string(runs |> list.map((r) => "${r.id}\t${r.name}\t${r.state}\t${r.ms}") |> list.join("\n")))
+
 fn is_slow(ms: Int, limit: Int) -> Int = if ms >= limit then 1 else 0
+
+// ---- benchmark tables ----------------------------------------------------
+
+type Mean = { env: String, mean: Float, n: Int }
+
+fn mean_sql(file: String) -> String =
+  "SELECT env, avg(ms)::DOUBLE AS mean, count(*) AS n FROM read_csv(${quoted(file)}) GROUP BY env ORDER BY env"
+
+// The same means from the CSV text itself ("env,run,ms" with a header).
+fn means(csv: String) -> List[Mean] = {
+  var sums: Map[String, (Float, Int)] = [:]
+  for line in list.drop(string.lines(csv), 1) {
+    match string.split(line, ",") {
+      [env, _, ms] => {
+        let (s, n) = map.get(sums, env) ?? (0.0, 0)
+        sums[env] = (s + (float.parse(ms) ?? 0.0), n + 1)
+      },
+      _ => (),
+    }
+  }
+  map.to_list(sums) |> list.map((e) => {
+    let (env, (s, n)) = e
+    { env: env, mean: s / float.from(n), n: n }
+  }) |> list.sort_by((m) => m.env)
+}
+
+fn same_means(a: List[Mean], b: List[Mean]) -> Bool =
+  list.len(a) == list.len(b) and list.zip(a, b) |> list.all((p) => {
+    let (x, y) = p
+    x.env == y.env and x.n == y.n and float.abs(x.mean - y.mean) < 0.000000001
+  })
+
+// ---- failure rates by version --------------------------------------------
+
+type Tally = { version: String, runs: Int, failed: Int }
+type Rate = { version: String, percent: Float, text: String }
+
+fn rates_sql(runs_file: String, modules_file: String) -> String =
+  "SELECT m.version, count(*) AS runs, count(*) FILTER (r.failed) AS failed FROM read_parquet(${quoted(runs_file)}) r JOIN read_csv(${quoted(modules_file)}) m ON r.module = m.id GROUP BY m.version ORDER BY m.version"
+
+fn rates(rows: List[Tally]) -> List[Rate] = rows |> list.map((t) => {
+  let p = if t.runs == 0 then 0.0 else float.from(t.failed) * 100.0 / float.from(t.runs)
+  { version: t.version, percent: p, text: "${t.version}: ${t.runs}件中${t.failed}件失敗、${float.to_fixed(p, 0)}%" }
+})
 
 test "the limit itself is slow" {
   assert_eq(is_slow(99, 100), 0)
   assert_eq(is_slow(100, 100), 1)
+}
+
+test "a log becomes rows, and junk does not" {
+  assert_eq(list.len(parse_log(sample_log() + "\nnot a line\n1 a ok x")), 10)
+  assert_eq(with_state(parse_log(sample_log()), "failed") |> list.map((r) => r.id), [3, 6, 9])
+}
+
+test "a quote in a name stays inside its string" {
+  assert(string.contains(store_sql([{ id: 1, name: "o'x", state: "ok", ms: 1 }]), "'o''x'"))
 }

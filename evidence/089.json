@@ -19,6 +19,10 @@
           "n": 4
         }
       ]
+    },
+    {
+      "what": "Almide が CSV から直接求めた平均とも一致",
+      "ok": true
     }
   ],
   "measures": [],
@@ -28,6 +32,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:08:13.285Z",
-  "took_ms": 808
+  "at": "2026-12-27T12:17:12.637Z",
+  "took_ms": 2253
 }

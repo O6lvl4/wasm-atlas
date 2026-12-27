@@ -1,6 +1,7 @@
 // Rows in, answers out: the invoice form, the background tally, the chart
 // that keeps its extremes, the text index and the offline calculator.
 import bytes
+import float
 import int
 import list
 import map
@@ -47,6 +48,25 @@ fn extremes(samples: Bytes, columns: Int) -> Bytes = {
     }
     bytes.put_f32_le(out, c * 8, lo)
     bytes.put_f32_le(out, c * 8 + 4, hi)
+  }
+  out
+}
+
+// The chart itself, RGBA: per column a bar from its min to its max, `lo` at the bottom row and `hi` at the top.
+fn chart(samples: Bytes, w: Int, h: Int, lo: Float, hi: Float) -> Bytes = {
+  let m = extremes(samples, w)
+  let row = (v: Float) => int.clamp(int.from(float.floor((hi - v) / (hi - lo) * float.from(h - 1) + 0.5)), 0, h - 1)
+  var out = bytes.zeros(w * h * 4)
+  for i in 0..<(w * h) {
+    bytes.put_u8(out, i * 4 + 3, 255)
+  }
+  for x in 0..<w {
+    for y in row(bytes.get_f32_le(m, x * 8 + 4) ?? 0.0)..<(row(bytes.get_f32_le(m, x * 8) ?? 0.0) + 1) {
+      let o = (y * w + x) * 4
+      bytes.put_u8(out, o, 118)
+      bytes.put_u8(out, o + 1, 169)
+      bytes.put_u8(out, o + 2, 255)
+    }
   }
   out
 }

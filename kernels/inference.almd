@@ -16,6 +16,40 @@ fn digit_tensor(grey: Bytes) -> Bytes = {
   out
 }
 
+// Three drawn pictures, n by n, RGBA: a disc, a chessboard, a horizon.
+fn picture(kind: Int, n: Int) -> Bytes = {
+  var out = bytes.zeros(n * n * 4)
+  for y in 0..<n {
+    for x in 0..<n {
+      let dx = x * 2 - n
+      let dy = y * 2 - n
+      let (r, g, b) =
+        if kind == 0 then (if dx * dx + dy * dy < n * n * 2 / 5 then (255, 136, 0) else (68, 136, 204))
+        else if kind == 1 then (if (x * 14 / n + y * 14 / n) % 2 == 1 then (255, 255, 255) else (17, 17, 17))
+        else if y * 5 < n * 3 then (136 + 119 * y * 5 / (n * 3), 204 + 51 * y * 5 / (n * 3), 255) else (34, 119 - 60 * y / n, 40)
+      let o = (y * n + x) * 4
+      bytes.put_u8(out, o, r)
+      bytes.put_u8(out, o + 1, g)
+      bytes.put_u8(out, o + 2, b)
+      bytes.put_u8(out, o + 3, 255)
+    }
+  }
+  out
+}
+
+// RGBA to a planar f32 tensor with ImageNet's mean and deviation, as MobileNet takes it.
+fn image_tensor(rgba: Bytes) -> Bytes = {
+  let n = bytes.len(rgba) / 4
+  var out = bytes.zeros(n * 12)
+  for (c, norm) in list.enumerate([(0.485, 0.229), (0.456, 0.224), (0.406, 0.225)]) {
+    let (mean, dev) = norm
+    for i in 0..<n {
+      bytes.put_f32_le(out, (c * n + i) * 4, (float.from(bytes.get(rgba, i * 4 + c) ?? 0) / 255.0 - mean) / dev)
+    }
+  }
+  out
+}
+
 type Guess = { label: Int, share: Float }
 
 // The k best classes with their softmax share, best first.

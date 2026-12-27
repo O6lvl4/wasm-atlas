@@ -14,13 +14,13 @@ export async function start(kind) {
   const draw = painter(gl)
   session.addEventListener('select', e => {
     if (kind === 'select') { const p = e.frame.getPose(e.inputSource.targetRaySpace, space), id = k.pick(v(p.transform.position), forward(p.transform.matrix), s.balls); id ? s.opened.push(id) : s.misses++ }
-    if (kind === 'place') { if (!s.floor) s.refused++; else if (!s.balls.length) s.balls.push({ id: 1, at: s.floor, r: 0.3 }) }
-    if (kind === 'measure') { if (!s.floor) s.refused++; else { if (s.points.length === 2) s.points = []; s.points.push(s.floor); s.metres = s.points.length === 2 ? k.distance(...s.points) : null } }
+    if (kind === 'place') { const n = k.place({ placed: s.balls, refused: s.refused }, s.floor ?? undefined); s.balls = n.placed; s.refused = n.refused }
+    if (kind === 'measure') { const n = k.mark({ points: s.points, metres: s.metres ?? undefined, refused: s.refused }, s.floor ?? undefined); s.points = n.points; s.metres = n.metres ?? null; s.refused = n.refused }
   })
   const frame = (t, f) => {
     session.requestAnimationFrame(frame); try {
       const pose = f.getViewerPose(space); if (!pose) return
-      if (hits) { const h = f.getHitTestResults(hits)[0]?.getPose(space)?.transform; s.floor = h && (kind === 'measure' || h.matrix[5] > 0.9) ? v(h.position) : null }
+      if (hits) { const h = f.getHitTestResults(hits)[0]?.getPose(space)?.transform; s.floor = h && (kind === 'measure' || k.is_floor(h.matrix[5])) ? v(h.position) : null }
       if (kind === 'hand') for (const i of session.inputSources) {
         if (!i.hand || i.handedness !== 'right') continue
         const a = f.getJointPose(i.hand.get('thumb-tip'), space), b = f.getJointPose(i.hand.get('index-finger-tip'), space), tracked = !!(a && b), zero = { x: 0, y: 0, z: 0 }, ta = tracked ? v(a.transform.position) : zero, tb = tracked ? v(b.transform.position) : zero

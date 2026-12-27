@@ -13,18 +13,22 @@
       "what": "10件中2件失敗の版は20%、5件すべて成功の版は0%",
       "ok": true,
       "detail": [
-        {
-          "version": "v1",
-          "runs": 10,
-          "failed": 2,
-          "percent": 20
-        },
-        {
-          "version": "v2",
-          "runs": 5,
-          "failed": 0,
-          "percent": 0
-        }
+        [
+          {
+            "version": "v1",
+            "runs": 10,
+            "failed": 2
+          },
+          {
+            "version": "v2",
+            "runs": 5,
+            "failed": 0
+          }
+        ],
+        [
+          20,
+          0
+        ]
       ]
     }
   ],
@@ -35,6 +39,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:08:14.788Z",
-  "took_ms": 1502
+  "at": "2026-12-27T12:17:14.536Z",
+  "took_ms": 1898
 }

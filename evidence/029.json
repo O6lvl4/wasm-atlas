@@ -37,7 +37,7 @@
     },
     {
       "what": "作成 / 再読込",
-      "value": "7.7 / 0.3 ms"
+      "value": "7.9 / 0.4 ms"
     }
   ],
   "substitutes": [],
@@ -46,6 +46,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:07:39.056Z",
-  "took_ms": 511
+  "at": "2026-12-27T12:18:50.101Z",
+  "took_ms": 658
 }

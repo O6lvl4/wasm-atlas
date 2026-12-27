@@ -22,6 +22,10 @@
         6,
         9
       ]
+    },
+    {
+      "what": "DB を使わず Almide で抜き出した3件と同じ",
+      "ok": true
     }
   ],
   "measures": [
@@ -36,6 +40,6 @@
     "browser": "Chrome 159.0.8154.113 headless"
   },
   "error": null,
-  "at": "2026-12-27T12:08:10.876Z",
-  "took_ms": 496
+  "at": "2026-12-27T12:17:06.409Z",
+  "took_ms": 960
 }
