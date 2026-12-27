@@ -1,0 +1,101 @@
+{
+  "id": 105,
+  "name": "集計結果のクラウド送信",
+  "status": "partial",
+  "condition": "模擬データ60件で平均・最大・件数を照合する。送信内容に生データが入らず、許可外のトピックへの送信は拒否される。",
+  "checks": [
+    {
+      "what": "要約の送信は許可される",
+      "ok": true,
+      "detail": [
+        "allow"
+      ]
+    },
+    {
+      "what": "クラウド側に届いたのは、決めたトピックの 1 件だけ",
+      "ok": true,
+      "detail": [
+        "atlas/plant-1/summary"
+      ]
+    },
+    {
+      "what": "平均・最大・件数が 60 件から計算した値と一致する",
+      "ok": true,
+      "detail": [
+        {
+          "sensor": 1,
+          "minute": 0,
+          "mean": 22.953,
+          "max": 25.777,
+          "count": 60
+        }
+      ]
+    },
+    {
+      "what": "送信内容に生データが入っていない",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "許可外のトピックへの送信は拒否される: 生データ用のトピック",
+      "ok": true,
+      "detail": [
+        {
+          "topic": "atlas/plant-1/raw",
+          "decision": "deny",
+          "reason": "UnauthorizedError",
+          "message": null
+        }
+      ]
+    },
+    {
+      "what": "許可外のトピックへの送信は拒否される: 別の工場のトピック",
+      "ok": true,
+      "detail": [
+        {
+          "topic": "atlas/plant-2/summary",
+          "decision": "deny",
+          "reason": "UnauthorizedError",
+          "message": null
+        }
+      ]
+    },
+    {
+      "what": "生データを紛れ込ませた集計結果は、出力検証で止まる",
+      "ok": true,
+      "detail": "Error: not a summary"
+    },
+    {
+      "what": "対照: 同じ検証は、正しい集計結果なら通す",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "1 件だけの要約、1 分でない窓も止める",
+      "ok": true,
+      "detail": [
+        1,
+        1
+      ]
+    },
+    {
+      "what": "機器の証明書を直接使っても、受信側の許可表が許可外のトピックを落とす",
+      "ok": true,
+      "detail": [
+        "atlas/plant-1/summary \"probe\""
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "AWS IoT Core の代わりに、相互 TLS とトピックの許可表を付けた mosquitto を使った。Greengrass は本物の nucleus lite 2.7.0 で、IPC の認可もその実装"
+  ],
+  "blocked": null,
+  "env": {
+    "greengrass": "2.7.0",
+    "broker": "mosquitto version 2.1.4"
+  },
+  "error": null,
+  "at": "2026-12-27T12:38:59.339Z",
+  "took_ms": 51929
+}

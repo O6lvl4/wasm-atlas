@@ -1,0 +1,582 @@
+{
+  "id": 68,
+  "name": "分散ジョブ",
+  "status": "partial",
+  "condition": "100行中の不正な3行を特定し、逐次実行時と同じ行番号を返す。",
+  "checks": [
+    {
+      "what": "逐次実行で、仕込んだ 3 行だけが不正になる",
+      "ok": true,
+      "detail": [
+        17,
+        58,
+        93
+      ]
+    },
+    {
+      "what": "並列ジョブが成功で終わる",
+      "ok": true,
+      "detail": "SUCCEEDED"
+    },
+    {
+      "what": "100 行すべてを検査した",
+      "ok": true,
+      "detail": [
+        100,
+        100
+      ]
+    },
+    {
+      "what": "不正な 3 行を特定し、逐次実行と同じ行番号と理由を返す",
+      "ok": true,
+      "detail": [
+        {
+          "line": 17,
+          "ok": false,
+          "reason": "temperature is not a number"
+        },
+        {
+          "line": 58,
+          "ok": false,
+          "reason": "unit is not C"
+        },
+        {
+          "line": 93,
+          "ok": false,
+          "reason": "temperature is below absolute zero"
+        }
+      ]
+    },
+    {
+      "what": "残りの行の結果も逐次実行と同じ",
+      "ok": true,
+      "detail": [
+        {
+          "line": 1,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 2,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 3,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 4,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 5,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 6,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 7,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 8,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 9,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 10,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 11,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 12,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 13,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 14,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 15,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 16,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 17,
+          "ok": false,
+          "reason": "temperature is not a number"
+        },
+        {
+          "line": 18,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 19,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 20,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 21,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 22,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 23,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 24,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 25,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 26,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 27,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 28,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 29,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 30,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 31,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 32,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 33,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 34,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 35,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 36,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 37,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 38,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 39,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 40,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 41,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 42,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 43,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 44,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 45,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 46,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 47,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 48,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 49,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 50,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 51,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 52,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 53,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 54,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 55,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 56,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 57,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 58,
+          "ok": false,
+          "reason": "unit is not C"
+        },
+        {
+          "line": 59,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 60,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 61,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 62,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 63,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 64,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 65,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 66,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 67,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 68,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 69,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 70,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 71,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 72,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 73,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 74,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 75,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 76,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 77,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 78,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 79,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 80,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 81,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 82,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 83,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 84,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 85,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 86,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 87,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 88,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 89,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 90,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 91,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 92,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 93,
+          "ok": false,
+          "reason": "temperature is below absolute zero"
+        },
+        {
+          "line": 94,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 95,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 96,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 97,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 98,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 99,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "line": 100,
+          "ok": true,
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "what": "1 行ずつ Lambda の関数が処理し、複数が同時に動いた",
+      "ok": true,
+      "detail": {
+        "calls": 100,
+        "runtimes": 4,
+        "most": 4
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "同時に動いた関数の最大数",
+      "value": "4"
+    }
+  ],
+  "substitutes": [
+    "AWS Step Functions Distributed Map と S3 の代わりに moto 5 の実装を、Lambda の代わりに Runtime Interface Emulator を使った（AWS の Step Functions Local は ItemReader を受け付けない）"
+  ],
+  "blocked": null,
+  "env": {
+    "moto": "5.2.7.dev"
+  },
+  "error": null,
+  "at": "2026-12-27T12:26:15.661Z",
+  "took_ms": 5296
+}

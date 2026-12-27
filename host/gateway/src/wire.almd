@@ -1,0 +1,36 @@
+// The gateway's own requests. None follows a redirect: Almide's client never
+// does, and what is sent through the forward proxy is written by hand below.
+import http
+import io
+import net
+
+type Answer = { status: Int, body: String }
+
+fn host_port(url: String, otherwise: Int) -> (String, Int) = {
+  let rest = string.drop(url, string.len("http://"))
+  let authority = list.first(string.split(rest, "/")) ?? ""
+  match string.split(authority, ":") {
+    [h, p] => (h, int.parse(p) ?? otherwise),
+    _ => (authority, otherwise),
+  }
+}
+
+effect fn direct(url: String, body: String, headers: List[(String, String)]) -> Answer = {
+  let r = http.send(http.new_request("POST", url, body, headers))!
+  Answer { status: http.status(r), body: http.body(r) }
+}
+
+// RFC 9112 absolute-form: the client library sends origin-form only.
+effect fn through(proxy: String, url: String, body: String, headers: List[(String, String)]) -> Answer = {
+  let (host, port) = host_port(proxy, 3128)
+  let (to, to_port) = host_port(url, 80)
+  let s = net.tcp_connect(host, port)!
+  net.tcp_set_timeout(s, 5000)!
+  let lines = ["POST ${url} HTTP/1.1", "Host: ${to}:${to_port}", "Connection: close", "Content-Length: ${string.byte_len(body)}"]
+    + list.map(headers, (h) => "${h.0}: ${h.1}")
+  io.write(s, bytes.from_string(list.join(lines, "\r\n") + "\r\n\r\n" + body))!
+  let reply = bytes.to_string_lossy(io.read_to_end(s)!)
+  io.close(s)!
+  let status = int.parse(list.get(string.split(list.first(string.lines(reply)) ?? "", " "), 1) ?? "")!
+  Answer { status: status, body: list.get(string.split(reply, "\r\n\r\n"), 1) ?? "" }
+}

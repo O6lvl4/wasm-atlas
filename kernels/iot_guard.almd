@@ -1,0 +1,26 @@
+// What may leave the plant: one line per sensor and minute, with a mean, a
+// maximum and a count. Reads an aggregation's answer, checks that it is that and
+// nothing more, and writes the lines to send. Anything else stops the sending.
+//   iot_guard < {"window_s": 60, "resent": N, "windows": [{...}]}
+import io
+import json
+
+type Window: Decode = { sensor: Int, window_start: Int, mean_milli: Int, max_milli: Int, count: Int }
+type Answer: Decode = { window_s: Int, resent: Int, windows: List[Window] }
+
+fn line(w: Window) -> String! =
+  if w.count < 2 then err("a summary of one reading is that reading")
+  else if w.mean_milli > w.max_milli then err("mean above maximum")
+  else ok(json.stringify(value.object([
+    ("sensor", value.int(w.sensor)), ("minute", value.int(w.window_start)), ("mean", value.float(float.from(w.mean_milli) / 1000.0)),
+    ("max", value.float(float.from(w.max_milli) / 1000.0)), ("count", value.int(w.count)),
+  ])))
+
+effect fn main() -> Unit = {
+  // Strict: a field the type does not have is refused, at every depth.
+  let answer = match Answer.decode_strict(json.parse(io.read_all())!) { ok(a) => a, err(_) => err("not a summary")! }
+  if answer.window_s != 60 then err("not a one-minute summary")! else ()
+  var out: List[String] = []
+  for w in answer.windows { out = out + [line(w)!] }   // all of them, or none
+  println(list.join(out, "\n"))
+}

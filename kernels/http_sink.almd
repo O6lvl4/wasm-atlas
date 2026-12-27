@@ -1,0 +1,20 @@
+// A destination for the checks: keeps what arrives in /log/arrived.jsonl, or
+// points elsewhere. Run as a CGI program ([invoke] cgi = true).
+//   http_sink [REDIRECT_URL]     /moved answers 307 to REDIRECT_URL
+import env
+import fs
+import io
+import json
+
+effect fn main() -> Unit = {
+  let path = env.get("PATH_INFO") ?? ""
+  let body = io.read_all()
+  let line = [("arrived", value.string(env.get("REQUEST_METHOD") ?? "")), ("path", value.string(path)), ("body", value.string(body))]
+  if string.starts_with(path, "/moved") then {
+    fs.append_text("/log/arrived.jsonl", json.stringify(value.object(line + [("redirected", value.bool(true))])) + "\n")!
+    println("Status: 307\nLocation: ${list.get(env.args(), 0) ?? ""}\n")
+  } else {
+    fs.append_text("/log/arrived.jsonl", json.stringify(value.object(line)) + "\n")!
+    println("Status: 200\nContent-Type: application/json\n\n{\"id\":\"s-1\"}")
+  }
+}

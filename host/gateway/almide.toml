@@ -1,0 +1,9 @@
+[package]
+name = "atlas_gateway"
+version = "0.1.0"
+
+[permissions]
+allow = ["FS.read", "FS.write", "Net.fetch", "IO.stdin", "IO.stdout", "Env.read", "Time"]
+fs = { read = ["/gw", "/logs", "/store"], write = ["/log"] }
+net = ["*"] # nautra's grants say which; the program reads them from its config
+env = ["VAULT_TOKEN", "PATH_INFO", "HTTP_X_ATLAS_RUN", "REQUEST_METHOD", "QUERY_STRING"]

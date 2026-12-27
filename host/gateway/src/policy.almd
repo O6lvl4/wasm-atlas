@@ -1,0 +1,81 @@
+// One decision: may this caller send this body for this operation? Pure, so a
+// stored policy and a mock request give the same answer again later.
+//
+// A reason is a fixed code, never a piece of the request: a refusal that quoted
+// the body would carry it into the log.
+import json
+
+fn text(v: Value, k: String) -> String = value.get_string(v, k) ?? ""
+fn object(v: Value, k: String) -> List[(String, Value)] = value.get_object(v, k) ?? []
+fn names(v: Value, k: String) -> List[String] =
+  list.filter_map(value.get_array(v, k) ?? [], (x) => result.to_option(value.as_string(x)))
+
+fn fits(v: Value, rule: String, max_text: Int) -> Bool = match rule {
+  "int" => result.is_ok(value.as_int(v)),
+  "number" => result.is_ok(value.as_int(v)) or result.is_ok(value.as_float(v)),
+  "text" => match value.as_string(v) { ok(s) => string.len(s) <= max_text, err(_) => false },
+  _ => false,
+}
+
+fn body_reason(op: Value, body: Value) -> String = {
+  let fields = value.get(op, "fields") ?? value.null()
+  let given = value.as_object(body) ?? []
+  let max_text = value.get_int(op, "max_text") ?? 0
+  if string.byte_len(json.stringify(body)) > (value.get_int(op, "max_bytes") ?? 0) then "body_too_large"
+  else if list.is_empty(given) then "body_not_an_object"
+  else if list.any(given, (f) => option.is_none(value.get(fields, f.0))) then "field_not_allowed"
+  else if list.any(object(op, "fields"), (f) => option.is_none(value.get(body, f.0))) then "field_missing"
+  else if list.any(given, (f) => not fits(f.1, text(fields, f.0), max_text)) then "field_wrong_type"
+  else "ok"
+}
+
+fn reason(policy: Value, req: Value) -> String = {
+  let caller = value.get(value.get(policy, "callers") ?? value.null(), text(req, "caller"))
+  let op = value.get(value.get(policy, "operations") ?? value.null(), text(req, "operation"))
+  let body = value.get(req, "body") ?? value.null()
+  match (caller, op) {
+    (none, _) => "unknown_caller",
+    (_, none) => "unknown_operation",
+    (some(c), some(o)) =>
+      if not list.contains(names(c, "operations"), text(req, "operation")) then "operation_not_granted"
+      else if text(req, "method") != text(o, "method") then "method_not_allowed"
+      else if text(req, "destination") != "" and text(req, "destination") != text(o, "destination") then "destination_not_allowed"
+      else if option.is_some(value.get(value.get(o, "fields") ?? value.null(), "organization")) and text(body, "organization") != text(c, "organization") then "other_organization"
+      else body_reason(o, body),
+  }
+}
+
+type Verdict = { reason: String, version: String, destination: String }
+
+fn judge(policy: Value, req: Value) -> Verdict = {
+  let op = value.get(value.get(policy, "operations") ?? value.null(), text(req, "operation")) ?? value.null()
+  Verdict { reason: reason(policy, req), version: text(policy, "version"), destination: text(op, "destination") }
+}
+
+// Same shape, same lengths, none of the contents. An organization or a field
+// that one of the policies names keeps its name: the decision turns on it, and
+// the policy says it already.
+fn mock(body: Value, policies: List[Value]) -> Value = {
+  let parts = (k: String) => list.flat_map(policies, (p) => list.map(object(p, k), (e) => e.1))
+  let known = list.map(parts("callers"), (c) => text(c, "organization"))
+  let fields = list.flat_map(parts("operations"), (o) => list.map(object(o, "fields"), (f) => f.0))
+  masked(body, known, fields)
+}
+
+fn masked(v: Value, known: List[String], fields: List[String]) -> Value =
+  match value.as_object(v) {
+    ok(es) => value.object(list.map(list.enumerate(es), (e) => {
+      let (i, (k, x)) = e
+      (if list.contains(fields, k) then k else "field_${i}", masked(x, known, fields))
+    })),
+    err(_) => match value.as_array(v) {
+      ok(xs) => value.array(list.map(xs, (x) => masked(x, known, fields))),
+      err(_) => match value.as_string(v) {
+        ok(s) => value.string(if list.contains(known, s) then s else string.repeat("x", string.len(s))),
+        err(_) => match value.as_int(v) {
+          ok(n) => value.int(int.parse(string.repeat("1", int.min(15, string.len("${int.abs(n)}")))) ?? 1),
+          err(_) => if result.is_ok(value.as_float(v)) then value.float(1.5) else v,
+        },
+      },
+    },
+  }

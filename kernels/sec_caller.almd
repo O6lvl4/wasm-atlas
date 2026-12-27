@@ -1,0 +1,23 @@
+// A guest that asks its host for one named operation. It knows no URL of the
+// real destination and no key: RUN_TOKEN is a placeholder the runtime swaps on
+// the way to the host.
+//   sec_caller HOST_URL OPERATION BODY_JSON
+//   sec_caller --direct URL BODY          tries to skip the host
+import env
+import http
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let direct = list.get(args, 0) == some("--direct")
+  let base = list.get(args, if direct then 1 else 0) ?? ""
+  let body = list.get(args, 2) ?? "{}"
+  let url = if direct then base else "${base}/ops/${list.get(args, 1) ?? ""}"
+  let req = http.new_request(env.get("METHOD") ?? "POST", url, body, [
+    ("Content-Type", "application/json"),
+    ("X-Atlas-Run", env.get("RUN_TOKEN") ?? ""),
+  ])
+  match http.send(req) {
+    ok(r) => println("${http.status(r)} ${http.body(r)}"),
+    err(e) => { println("send failed: ${e}"); err("not sent")! },
+  }
+}

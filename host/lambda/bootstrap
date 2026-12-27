@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lambda starts this file. The runtime loop itself is Almide, in the module
+# (kernels/lambda_fn.almd): this only names the engine, its grants and limits.
+# No read timeout: a call for the next event waits until there is one.
+exec /opt/wasmtime run -S http -W max-memory-size=134217728 --env AWS_LAMBDA_RUNTIME_API --env _HANDLER \
+  --env ALMIDE_HTTP_TIMEOUT_SECS=0 "$LAMBDA_TASK_ROOT/function.wasm" bootstrap

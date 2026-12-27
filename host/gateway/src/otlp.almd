@@ -1,0 +1,52 @@
+// The host's decisions as OpenTelemetry log records: OTLP over HTTP, JSON.
+import http
+import json
+
+fn attribute(name: String, v: Value) -> Value = value.object([
+  ("key", value.string(name)),
+  ("value", match value.as_int(v) {
+    ok(n) => value.object([("intValue", value.string("${n}"))]),   // proto3 JSON: int64 rides as a string
+    err(_) => value.object([("stringValue", value.string(value.as_string(v) ?? json.stringify(v)))]),
+  }),
+])
+
+// The run's id is the trace id too, so a log store finds a run either way.
+fn record(d: Value) -> Value = {
+  let said = (k: String) => value.get_string(d, k) ?? ""
+  let allowed = said("decision") == "allow"
+  let at = value.string("${value.get_int(d, "time_ms") ?? 0}000000")
+  let kept = list.filter(value.as_object(d) ?? [], (e) => e.0 != "time_ms" and e.1 != value.string(""))
+  value.object([
+    ("timeUnixNano", at),
+    ("observedTimeUnixNano", at),
+    ("severityNumber", value.int(if allowed then 9 else 13)),
+    ("severityText", value.string(if allowed then "INFO" else "WARN")),
+    ("eventName", value.string("atlas.host.decision")),
+    ("body", value.object([("stringValue", value.string("${said("operation")} ${said("decision")}"))])),
+    ("traceId", value.string(string.replace(said("run_id"), "-", ""))),
+    ("attributes", value.array(list.map(kept, (e) => attribute("atlas.${e.0}", e.1)))),
+  ])
+}
+
+effect fn export(collector: String, decisions: List[Value]) -> Unit = {
+  let body = value.object([("resourceLogs", value.array([value.object([
+    ("resource", value.object([("attributes", value.array([attribute("service.name", value.string("atlas-gateway"))]))])),
+    ("scopeLogs", value.array([value.object([
+      ("scope", value.object([("name", value.string("atlas.audit")), ("version", value.string("1"))])),
+      ("logRecords", value.array(list.map(decisions, record))),
+    ])])),
+  ])]))])
+  let r = http.send(http.new_request("POST", "${collector}/v1/logs", json.stringify(body), [("Content-Type", "application/json")]))!
+  if http.status(r) != 200 then err("the collector answered ${http.status(r)}")! else ()
+}
+
+// What a collector's file exporter wrote, back as flat objects.
+fn read(text: String) -> List[Value] = {
+  let under = (v: Value, k: String) => value.get_array(v, k) ?? []
+  let lines = list.filter_map(string.lines(text), (l) => result.to_option(json.parse(l)))
+  let records = list.flat_map(lines, (l) => list.flat_map(under(l, "resourceLogs"), (r) => list.flat_map(under(r, "scopeLogs"), (s) => under(s, "logRecords"))))
+  list.map(records, (r) => value.object(list.map(under(r, "attributes"), (a) => {
+    let v = value.get(a, "value") ?? value.null()
+    (string.replace_first(value.get_string(a, "key") ?? "", "atlas.", ""), value.get(v, "stringValue") ?? value.get(v, "intValue") ?? value.null())
+  })))
+}

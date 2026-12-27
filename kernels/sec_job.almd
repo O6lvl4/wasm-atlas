@@ -1,0 +1,44 @@
+// A read-only aggregation and the ways it can misbehave, for item 106.
+//   sec_job sum FILE        mean of the numbers in FILE, one a line
+//   sec_job read|write PATH an operation the run may not have been given
+//   sec_job env NAME        a variable the run may not have been given
+//   sec_job grow | spin     more memory, more instructions than it may use
+import env
+import fs
+import io
+
+effect fn sum(path: String) -> Unit = {
+  let xs = list.filter_map(fs.read_lines(path)!, (l) => result.to_option(int.parse(l)))
+  println("count=${list.len(xs)} sum=${list.fold(xs, 0, (a, x) => a + x)}")
+}
+
+effect fn grow() -> Unit = {
+  var held: List[Bytes] = []
+  for i in 0..<4096 {
+    held = held + [bytes.zeros(1048576)]
+    io.eprint("${i + 1} MiB\n")
+  }
+  println("held ${list.len(held)} MiB")
+}
+
+fn spin() -> Int = {
+  var x = 1
+  while x != 0 { x = (x * 1103515245 + 12345) % 2147483648 + 1 }
+  x
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let what = list.get(args, 1) ?? ""
+  match list.get(args, 0) ?? "" {
+    "sum" => sum(what)!,
+    "read" => println(fs.read_text(what)!),
+    "write" => { fs.write_text(what, "overwritten")!; println("wrote ${what}") },
+    "env" => println(env.get(what) ?? "(not set)"),
+    "grow" => grow()!,
+    "spin" => println("${spin()}"),
+    // As a service ([invoke]) the request body says which of the two it is.
+    "serve" => if string.trim(io.read_all()) == "spin" then println("${spin()}") else sum(what)!,
+    other => err("unknown operation: ${other}")!,
+  }
+}

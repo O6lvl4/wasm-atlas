@@ -1,0 +1,19 @@
+---
+system:
+  privateKeyPath: "/certs/device.key"
+  certificateFilePath: "/certs/device.pem"
+  rootCaPath: "/certs/ca.pem"
+  rootPath: "/var/lib/greengrass"
+  thingName: "atlas-gateway"
+services:
+  aws.greengrass.NucleusLite:
+    componentType: "NUCLEUS"
+    configuration:
+      awsRegion: "us-east-1"
+      iotCredEndpoint: "atlas.invalid"
+      iotDataEndpoint: "ENDPOINT"
+      iotRoleAlias: "none"
+      runWithDefault:
+        posixUser: "gg_component:gg_component"
+      greengrassDataPlanePort: "8443"
+      platformOverride: {}

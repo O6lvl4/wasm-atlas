@@ -1,0 +1,23 @@
+---
+RecipeFormatVersion: "2020-01-25"
+ComponentName: atlas.Aggregate
+ComponentVersion: VERSION
+ComponentType: "aws.greengrass.generic"
+ComponentDescription: Aggregates the readings of this site, in Wasm under nautra
+ComponentPublisher: wasm-atlas
+ComponentConfiguration:
+  DefaultConfiguration:
+    window: "WINDOW"
+Manifests:
+  - Platform:
+      os: linux
+      runtime: "*"
+    Lifecycle:
+      run:
+        RequiresPrivilege: false
+        Script: |-
+          mkdir -p out && while true; do
+            {artifacts:path}/nautra run -i -m 32m --timeout 20s -e WINDOW={configuration:/window} {artifacts:path}/aggregate.wasm < /site/readings.txt > out/next &&
+            echo "{artifacts:path}" > out/from && mv out/next out/result.json
+            sleep 2
+          done

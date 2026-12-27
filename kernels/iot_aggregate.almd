@@ -1,0 +1,53 @@
+// Mean, maximum and count per sensor and window. The host has checked the
+// messages: a line is four whole numbers, "sensor sequence epoch_seconds milli_degrees".
+// A (sensor, sequence) pair seen before is a resend and is left out.
+//   iot_aggregate [window_seconds]   (or WINDOW in the environment)   < readings
+import env
+import io
+import json
+
+type Acc = { sum: Int, max: Int, count: Int }
+
+fn whole(line: String) -> List[Int]! = {
+  let parts = string.split(line, " ")
+  if list.len(parts) != 4 then err("a line is four numbers")
+  else ok([int.parse(parts[0])!, int.parse(parts[1])!, int.parse(parts[2])!, int.parse(parts[3])!])
+}
+
+// Thousandths, rounded half away from zero, without going through binary fractions.
+fn mean(sum: Int, count: Int) -> Int =
+  if sum >= 0 then (sum * 2 + count) / (count * 2) else 0 - ((0 - sum) * 2 + count) / (count * 2)
+
+fn row(key: (Int, Int), a: Acc) -> Value = value.object([
+  ("sensor", value.int(key.0)),
+  ("window_start", value.int(key.1)),
+  ("mean_milli", value.int(mean(a.sum, a.count))),
+  ("max_milli", value.int(a.max)),
+  ("count", value.int(a.count)),
+])
+
+effect fn main() -> Unit = {
+  let from_env = env.get("WINDOW") ?? "60"
+  let window = int.parse(list.get(env.args(), 0) ?? from_env)!
+  if window <= 0 then { err("the window is a positive number of seconds")! } else { () }
+  var seen: Map[String, Bool] = [:]
+  var groups: Map[(Int, Int), Acc] = [:]
+  var resent = 0
+  for line in list.filter(string.lines(io.read_all()), (l) => string.trim(l) != "") {
+    let n = whole(line)!
+    let id = "${n[0]} ${n[1]}"
+    if map.contains(seen, id) then { resent = resent + 1 } else {
+      seen[id] = true
+      let key = (n[0], n[2] / window * window)
+      let a = map.get(groups, key) ?? Acc { sum: 0, max: n[3], count: 0 }
+      groups[key] = Acc { sum: a.sum + n[3], max: int.max(a.max, n[3]), count: a.count + 1 }
+    }
+  }
+  let keys = list.sort(map.keys(groups))
+  let rows = list.filter_map(keys, (k) => option.map(map.get(groups, k), (a) => row(k, a)))
+  println(json.stringify(value.object([
+    ("window_s", value.int(window)),
+    ("resent", value.int(resent)),
+    ("windows", value.array(rows)),
+  ])))
+}

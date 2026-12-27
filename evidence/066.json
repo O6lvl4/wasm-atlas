@@ -1,0 +1,158 @@
+{
+  "id": 66,
+  "name": "Lambda関数",
+  "status": "partial",
+  "condition": "同じJSONに対してローカル実行とLambdaの戻り値が一致する。",
+  "checks": [
+    {
+      "what": "ローカル実行と戻り値が 1 バイトも違わない: 2 台のセンサー",
+      "ok": true,
+      "detail": "{\"sensors\":[{\"sensor\":\"a\",\"mean\":21.5,\"max\":23.5,\"count\":3},{\"sensor\":\"b\",\"mean\":-5.0005,\"max\":-5,\"count\":2}]}"
+    },
+    {
+      "what": "計算が正しい: 2 台のセンサー",
+      "ok": true,
+      "detail": {
+        "sensors": [
+          {
+            "sensor": "a",
+            "mean": 21.5,
+            "max": 23.5,
+            "count": 3
+          },
+          {
+            "sensor": "b",
+            "mean": -5.0005,
+            "max": -5,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "what": "ローカル実行と戻り値が 1 バイトも違わない: 空の入力",
+      "ok": true,
+      "detail": "{\"sensors\":[]}"
+    },
+    {
+      "what": "計算が正しい: 空の入力",
+      "ok": true,
+      "detail": {
+        "sensors": []
+      }
+    },
+    {
+      "what": "ローカル実行と戻り値が 1 バイトも違わない: 日本語と記号のセンサー名",
+      "ok": true,
+      "detail": "{\"sensors\":[{\"sensor\":\"第3炉 \\\"A\\\"\\\\\\n\",\"mean\":0.001,\"max\":0.001,\"count\":1}]}"
+    },
+    {
+      "what": "計算が正しい: 日本語と記号のセンサー名",
+      "ok": true,
+      "detail": {
+        "sensors": [
+          {
+            "sensor": "第3炉 \"A\"\\\n",
+            "mean": 0.001,
+            "max": 0.001,
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "what": "ローカル実行と戻り値が 1 バイトも違わない: 5,000 件",
+      "ok": true,
+      "detail": "{\"sensors\":[{\"sensor\":\"s0\",\"mean\":14.965615384615385,\"max\":39.955,\"count\":715},{\"sensor\":\"s1\",\"mean\":14.912587412587412,\"max\":39.952,\"count\":715},{\"sensor\":\"s2\""
+    },
+    {
+      "what": "計算が正しい: 5,000 件",
+      "ok": true,
+      "detail": {
+        "sensors": [
+          {
+            "sensor": "s0",
+            "mean": 14.965615384615385,
+            "max": 39.955,
+            "count": 715
+          },
+          {
+            "sensor": "s1",
+            "mean": 14.912587412587412,
+            "max": 39.952,
+            "count": 715
+          },
+          {
+            "sensor": "s2",
+            "mean": 15.041435574229691,
+            "max": 39.986,
+            "count": 714
+          },
+          {
+            "sensor": "s3",
+            "mean": 15.11729831932773,
+            "max": 39.938,
+            "count": 714
+          },
+          {
+            "sensor": "s4",
+            "mean": 14.983077030812325,
+            "max": 39.972,
+            "count": 714
+          },
+          {
+            "sensor": "s5",
+            "mean": 14.988911764705882,
+            "max": 39.969,
+            "count": 714
+          },
+          {
+            "sensor": "s6",
+            "mean": 14.924718487394957,
+            "max": 39.921,
+            "count": 714
+          }
+        ]
+      }
+    },
+    {
+      "what": "不正なイベントは、ローカルでは終了コード 1、Lambda では関数のエラーになる",
+      "ok": true,
+      "detail": {
+        "errorType": "Function.Error",
+        "errorMessage": "missing field 'at'"
+      }
+    },
+    {
+      "what": "エラーの後も次のイベントを処理する",
+      "ok": true,
+      "detail": "{\"sensors\":[]}"
+    },
+    {
+      "what": "35 秒間イベントが来なくても、次のイベントを処理する",
+      "ok": true,
+      "detail": "{\"sensors\":[]}"
+    },
+    {
+      "what": "コンテナの中で動いているのは Wasm と Wasmtime",
+      "ok": true,
+      "detail": "wasmtime 52.0.1 (f2806c6e8 2026-12-22)"
+    }
+  ],
+  "measures": [
+    {
+      "what": "呼び出しの中央値",
+      "value": "2.80 ms"
+    }
+  ],
+  "substitutes": [
+    "AWS Lambda の代わりに、AWS の Lambda 用ベースイメージに入っている Runtime Interface Emulator で動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "image": "public.ecr.aws/lambda/provided@sha256:a1413faebf7e769ee4f70e8dbb1ba45a2902add1362b230086bb3b1a6d2821fb"
+  },
+  "error": null,
+  "at": "2026-12-27T12:52:08.938Z",
+  "took_ms": 35760
+}

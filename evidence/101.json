@@ -1,0 +1,283 @@
+{
+  "id": 101,
+  "name": "ゲートウェイへの配布",
+  "status": "partial",
+  "condition": "1台の検証機にv1とv2を順に配り、集計窓を60秒から30秒に変更する。v1に戻すと元の集計結果に復帰する。",
+  "checks": [
+    {
+      "what": "v1 は 60 秒の窓で集計する",
+      "ok": true,
+      "detail": [
+        60,
+        [
+          {
+            "sensor": 1,
+            "window_start": 0,
+            "mean_milli": 22109,
+            "max_milli": 24218,
+            "count": 12
+          },
+          {
+            "sensor": 1,
+            "window_start": 60,
+            "mean_milli": 22165,
+            "max_milli": 24274,
+            "count": 12
+          },
+          {
+            "sensor": 1,
+            "window_start": 120,
+            "mean_milli": 22221,
+            "max_milli": 24330,
+            "count": 12
+          },
+          {
+            "sensor": 1,
+            "window_start": 180,
+            "mean_milli": 22277,
+            "max_milli": 24386,
+            "count": 12
+          },
+          {
+            "sensor": 1,
+            "window_start": 240,
+            "mean_milli": 22333,
+            "max_milli": 24442,
+            "count": 12
+          },
+          {
+            "sensor": 2,
+            "window_start": 0,
+            "mean_milli": 22528,
+            "max_milli": 24623,
+            "count": 12
+          },
+          {
+            "sensor": 2,
+            "window_start": 60,
+            "mean_milli": 22584,
+            "max_milli": 24679,
+            "count": 12
+          },
+          {
+            "sensor": 2,
+            "window_start": 120,
+            "mean_milli": 22640,
+            "max_milli": 24735,
+            "count": 12
+          },
+          {
+            "sensor": 2,
+            "window_start": 180,
+            "mean_milli": 22696,
+            "max_milli": 24791,
+            "count": 12
+          },
+          {
+            "sensor": 2,
+            "window_start": 240,
+            "mean_milli": 22752,
+            "max_milli": 24847,
+            "count": 12
+          }
+        ]
+      ]
+    },
+    {
+      "what": "v2 を配ると 30 秒の窓に変わる",
+      "ok": true,
+      "detail": [
+        30,
+        [
+          {
+            "sensor": 1,
+            "window_start": 0,
+            "mean_milli": 22095,
+            "max_milli": 24190,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 30,
+            "mean_milli": 22123,
+            "max_milli": 24218,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 60,
+            "mean_milli": 22151,
+            "max_milli": 24246,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 90,
+            "mean_milli": 22179,
+            "max_milli": 24274,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 120,
+            "mean_milli": 22207,
+            "max_milli": 24302,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 150,
+            "mean_milli": 22235,
+            "max_milli": 24330,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 180,
+            "mean_milli": 22263,
+            "max_milli": 24358,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 210,
+            "mean_milli": 22291,
+            "max_milli": 24386,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 240,
+            "mean_milli": 22319,
+            "max_milli": 24414,
+            "count": 6
+          },
+          {
+            "sensor": 1,
+            "window_start": 270,
+            "mean_milli": 22347,
+            "max_milli": 24442,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 0,
+            "mean_milli": 22514,
+            "max_milli": 24595,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 30,
+            "mean_milli": 22542,
+            "max_milli": 24623,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 60,
+            "mean_milli": 22570,
+            "max_milli": 24651,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 90,
+            "mean_milli": 22598,
+            "max_milli": 24679,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 120,
+            "mean_milli": 22626,
+            "max_milli": 24707,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 150,
+            "mean_milli": 22654,
+            "max_milli": 24735,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 180,
+            "mean_milli": 22682,
+            "max_milli": 24763,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 210,
+            "mean_milli": 22710,
+            "max_milli": 24791,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 240,
+            "mean_milli": 22738,
+            "max_milli": 24819,
+            "count": 6
+          },
+          {
+            "sensor": 2,
+            "window_start": 270,
+            "mean_milli": 22766,
+            "max_milli": 24847,
+            "count": 6
+          }
+        ]
+      ]
+    },
+    {
+      "what": "v1 に戻すと、元の集計結果と 1 バイトも違わない",
+      "ok": true,
+      "detail": "e5d8755f7d2cce2805722c796bf5589e8c8021f54da14ec61f475a1070a2a93f"
+    },
+    {
+      "what": "対照: v1 と v2 の結果は違う",
+      "ok": true
+    },
+    {
+      "what": "3 回とも別々の配布として Greengrass が処理した",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "what": "動いているのは Greengrass が起動したサービス",
+      "ok": true,
+      "detail": "User=gg_component\nActiveState=active"
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "検証機 1 台の代わりに、この Mac の Linux コンテナ 1 台で AWS IoT Greengrass nucleus lite 2.7.0 を動かした"
+  ],
+  "blocked": null,
+  "env": {
+    "greengrass": "2.7.0",
+    "deployments": [
+      {
+        "version": "1.0.0",
+        "id": "2d011a89-ced9-4f11-ab17-51b125fb9b2b",
+        "window": 60
+      },
+      {
+        "version": "2.0.0",
+        "id": "c74379e0-3160-4260-b537-ddb6400c939d",
+        "window": 30
+      },
+      {
+        "version": "1.0.0",
+        "id": "d44daef4-0136-4d76-ad6e-b298e13a18a1",
+        "window": 60
+      }
+    ]
+  },
+  "error": null,
+  "at": "2026-12-27T12:37:29.024Z",
+  "took_ms": 49390
+}

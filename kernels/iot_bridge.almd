@@ -1,0 +1,97 @@
+// The gateway's side of a local MQTT broker: subscribes, checks each message and
+// passes on numbers only, one line each: "sensor id epoch_seconds milli_degrees".
+// Almide has no MQTT client, so the few MQTT 3.1.1 packets this needs are here.
+//   iot_bridge HOST PORT TOPIC_FILTER IDLE_MS NAME=NUMBER[,NAME=NUMBER...]
+// Stops after IDLE_MS without a packet. What it refuses goes to stderr as a
+// count by reason, without the message.
+import env
+import io
+import json
+import net
+
+type Packet = { kind: Int, flags: Int, body: Bytes }
+
+fn u16(n: Int) -> Bytes = bytes.from_list([n / 256, n % 256])
+fn field(s: String) -> Bytes = u16(string.byte_len(s)) + bytes.from_string(s)
+
+fn packet(first: Int, body: Bytes) -> Bytes = {
+  var n = bytes.len(body)
+  var head = bytes.from_list([first])
+  while n >= 128 {
+    bytes.push(head, n % 128 + 128)
+    n = n / 128
+  }
+  bytes.push(head, n)
+  head + body
+}
+
+effect fn read_packet(s: net.TcpStream, idle_ms: Int) -> Packet? = match net.tcp_read_timeout(s, 1, idle_ms) {
+  err(_) => none,
+  ok(first) => if bytes.is_empty(first) then none else {
+    var length = 0
+    var scale = 1
+    var more = true
+    while more {
+      let b = io.read_exact(s, 1)![0]
+      length = length + b % 128 * scale
+      scale = scale * 128
+      more = b >= 128
+    }
+    let body = if length == 0 then bytes.new() else io.read_exact(s, length)!
+    some(Packet { kind: first[0] / 16, flags: first[0] % 16, body: body })
+  },
+}
+
+// The numbers in a message, or why it is refused.
+fn numbers(sensors: Map[String, Int], topic: String, payload: Bytes) -> String! = {
+  let name = list.get(string.split(topic, "/"), 1) ?? ""
+  let sensor = option.to_result(map.get(sensors, name), "unknown_sensor")!
+  let v = result.map_err(json.parse(bytes.to_string_lossy(payload)), (_) => "not_json")!
+  let id = option.to_result(value.get_int(v, "id"), "id_not_a_number")!
+  let at = option.to_result(value.get_int(v, "at"), "at_not_a_number")!
+  let raw = value.get(v, "celsius") ?? value.null()
+  let celsius = result.map_err(value.as_float(raw), (_) => "celsius_not_a_number")!
+  if list.len(value.as_object(v) ?? []) != 3 then err("unexpected_field")
+  else if id < 0 or at < 0 then err("negative")
+  else if celsius < -50.0 or celsius > 150.0 then err("celsius_out_of_range")
+  else ok("${sensor} ${id} ${at} ${int.from_saturating(float.round(celsius * 1000.0))}")
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let arg = (i: Int) => list.get(args, i) ?? ""
+  let idle = int.parse(arg(3))!
+  let sensors = map.from_list(list.filter_map(string.split(arg(4), ","), (p) => match string.split(p, "=") {
+    [n, k] => option.map(result.to_option(int.parse(k)), (i) => (n, i)),
+    _ => none,
+  }))
+  let s = net.tcp_connect(arg(0), int.parse(arg(1))!)!
+  // CONNECT: MQTT 3.1.1, clean session, keep-alive off. SUBSCRIBE: at least once.
+  io.write(s, packet(0x10, field("MQTT") + bytes.from_list([4, 2, 0, 0]) + field("atlas-bridge")))!
+  let greeting = read_packet(s, 5000)! ?? Packet { kind: 0, flags: 0, body: bytes.new() }
+  if greeting.kind != 2 or bytes.get(greeting.body, 1) != some(0) then err("the broker refused the connection")! else ()
+  io.write(s, packet(0x82, u16(1) + field(arg(2)) + bytes.from_list([1])))!
+  var refused: Map[String, Int] = [:]
+  var open = true
+  while open {
+    match read_packet(s, idle)! {
+      none => { open = false },
+      some(p) => {
+        if p.kind == 9 then { io.eprint("subscribed\n") } else { () }
+        if p.kind == 3 then {
+          let cut = 2 + p.body[0] * 256 + p.body[1]
+          let topic = bytes.to_string_lossy(bytes.slice(p.body, 2, cut))
+          let qos = p.flags / 2 % 4
+          match numbers(sensors, topic, bytes.drop(p.body, if qos > 0 then cut + 2 else cut)) {
+            ok(line) => println(line),
+            err(why) => { refused = map.upsert(refused, why, 1, (n) => n + 1) },
+          }
+          if qos > 0 then { io.write(s, packet(0x40, bytes.slice(p.body, cut, cut + 2)))! } else { () }
+        } else { () }
+      },
+    }
+  }
+  io.write(s, packet(0xe0, bytes.new()))!
+  io.close(s)!
+  io.eprint(json.stringify(value.object([("refused", value.object(list.map(map.sort_by(refused, (e) => e.0), (e) => (e.0, value.int(e.1)))))])) + "\n")
+}

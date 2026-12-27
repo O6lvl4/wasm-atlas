@@ -1,0 +1,10 @@
+[package]
+name = "atlas_launch"
+version = "0.1.0"
+
+[permissions]
+allow = ["FS.read", "Net.fetch", "IO.stdin", "IO.stdout", "IO.stderr", "Env.read", "Proc", "Abort"]
+fs = { read = ["*"] }  # the trust and revocation files the command line names
+net = ["*"]            # the registry the image names
+env = []
+proc = ["*"]           # the nautra the command line names

@@ -1,0 +1,219 @@
+// Ed25519 verification (RFC 8032, section 5.1.7). Almide 0.71.3 has SHA-512 and
+// HMAC in its standard library and no public-key signature, so it is here. The
+// layout follows TweetNaCl: a field element is 16 limbs of 16 bits.
+//
+// Verifying handles public values only, so nothing here has to run in constant
+// time. There is no signing: this file never sees a private key.
+import hash
+import hex
+
+let D = [0x78a3, 0x1359, 0x4dca, 0x75eb, 0xd8ab, 0x4141, 0x0a4d, 0x0070, 0xe898, 0x7779, 0x4079, 0x8cc7, 0xfe73, 0x2b6f, 0x6cee, 0x5203]          // -121665/121666
+let D2 = [0xf159, 0x26b2, 0x9b94, 0xebd6, 0xb156, 0x8283, 0x149a, 0x00e0, 0xd130, 0xeef3, 0x80f2, 0x198e, 0xfce7, 0x56df, 0xd9dc, 0x2406]
+let ROOT = [0xa0b0, 0x4a0e, 0x1b27, 0xc4ee, 0xe478, 0xad2f, 0x1806, 0x2f43, 0xd7a7, 0x3dfb, 0x0099, 0x2b4d, 0xdf0b, 0x4fc1, 0x2480, 0x2b83]       // the square root of -1
+let BASE_X = [0xd51a, 0x8f25, 0x2d60, 0xc956, 0xa7b2, 0x9525, 0xc760, 0x692c, 0xdc5c, 0xfdd6, 0xe231, 0xc0a4, 0x53fe, 0xcd6e, 0x36d3, 0x2169]
+let BASE_Y = [0x6658, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666]
+let ORDER = [237, 211, 245, 92, 26, 99, 18, 88, 214, 156, 247, 162, 222, 249, 222, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]
+let ZERO = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+let ONE = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+type Point = { x: List[Int], y: List[Int], z: List[Int], t: List[Int] }
+
+fn carry(a: List[Int]) -> List[Int] = {
+  var o = a
+  for i in 0..<16 {
+    let c = int.bshr(o[i], 16)                        // floor, also below zero
+    o[i] = o[i] - c * 65536
+    if i < 15 then { o[i + 1] = o[i + 1] + c } else { o[0] = o[0] + 38 * c }
+  }
+  o
+}
+
+fn add(a: List[Int], b: List[Int]) -> List[Int] = {
+  var o = a
+  for i in 0..<16 { o[i] = a[i] + b[i] }
+  o
+}
+
+fn sub(a: List[Int], b: List[Int]) -> List[Int] = {
+  var o = a
+  for i in 0..<16 { o[i] = a[i] - b[i] }
+  o
+}
+
+fn mul(a: List[Int], b: List[Int]) -> List[Int] = {
+  var t = list.repeat(0, 31)
+  for i in 0..<16 {
+    let ai = a[i]
+    for j in 0..<16 { t[i + j] = t[i + j] + ai * b[j] }
+  }
+  var o = ZERO
+  for i in 0..<16 { o[i] = t[i] + (if i < 15 then 38 * t[i + 16] else 0) }
+  carry(carry(o))
+}
+
+// The one encoding of a value, below the prime.
+fn pack(a: List[Int]) -> Bytes = {
+  var t = carry(carry(carry(a)))
+  for _ in 0..<2 {
+    var m = t
+    m[0] = t[0] - 0xffed
+    for i in 1..<15 {
+      m[i] = t[i] - 0xffff - int.band(int.bshr(m[i - 1], 16), 1)
+      m[i - 1] = int.band(m[i - 1], 0xffff)
+    }
+    m[15] = t[15] - 0x7fff - int.band(int.bshr(m[14], 16), 1)
+    let below = int.band(int.bshr(m[15], 16), 1) == 1
+    m[14] = int.band(m[14], 0xffff)
+    if not below then { t = m } else { () }
+  }
+  bytes.from_list(list.flat_map(t, (v) => [int.band(v, 255), int.band(int.bshr(v, 8), 255)]))
+}
+
+fn unpack(b: Bytes) -> List[Int] = {
+  let v = bytes.to_list(b)
+  list.map(0..<16, (i) => v[2 * i] + (if i == 15 then int.band(v[31], 127) else v[2 * i + 1]) * 256)
+}
+
+// a^(2^252 - 3), the exponent of the square root
+fn root_power(a: List[Int]) -> List[Int] = {
+  var c = a
+  for i in 0...250 {
+    c = mul(c, c)
+    if i != 249 then { c = mul(c, a) } else { () }
+  }
+  c
+}
+
+fn inverse(a: List[Int]) -> List[Int] = {
+  var c = a
+  for i in 0...253 {
+    c = mul(c, c)
+    if i != 251 and i != 249 then { c = mul(c, a) } else { () }
+  }
+  c
+}
+
+fn plus(p: Point, q: Point) -> Point = {
+  let a = mul(sub(p.y, p.x), sub(q.y, q.x))
+  let b = mul(add(p.x, p.y), add(q.x, q.y))
+  let c = mul(mul(p.t, q.t), D2)
+  let zz = mul(p.z, q.z)
+  let d = add(zz, zz)
+  let (e, f, g, h) = (sub(b, a), sub(d, c), add(d, c), add(b, a))
+  Point { x: mul(e, f), y: mul(h, g), z: mul(g, f), t: mul(e, h) }
+}
+
+fn times(p: Point, k: List[Int]) -> Point = {
+  var r = Point { x: ZERO, y: ONE, z: ONE, t: ZERO }
+  for i in 0..<256 {
+    let n = 255 - i
+    r = plus(r, r)
+    if int.band(int.bshr(k[n / 8], n % 8), 1) == 1 then { r = plus(r, p) } else { () }
+  }
+  r
+}
+
+fn encode(p: Point) -> Bytes = {
+  let zi = inverse(p.z)
+  let sign = (pack(mul(p.x, zi))[0]) % 2
+  let y = pack(mul(p.y, zi))
+  bytes.set(y, 31, y[31] + sign * 128)
+}
+
+// The point with this encoding, negated; none if there is no such point or if
+// the encoding is not the one the value has.
+fn negated(b: Bytes) -> Point? = {
+  let y = unpack(b)
+  let sign = b[31] / 128
+  if pack(y) != bytes.set(b, 31, b[31] % 128) then none else {
+    let yy = mul(y, y)
+    let num = sub(yy, ONE)
+    let den = add(ONE, mul(yy, D))
+    let den2 = mul(den, den)
+    let den6 = mul(mul(den2, den2), den2)
+    let t = root_power(mul(mul(den6, num), den))
+    let den3 = mul(den2, den)
+    let first = mul(mul(t, num), den3)
+    let squares = (x: List[Int]) => pack(mul(mul(x, x), den)) == pack(num)
+    let x = if squares(first) then first else mul(first, ROOT)
+    if not squares(x) then none else {
+      let flipped = if pack(x)[0] % 2 == sign then sub(ZERO, x) else x
+      some(Point { x: flipped, y: y, z: ONE, t: mul(flipped, y) })
+    }
+  }
+}
+
+// A 512-bit little-endian number modulo the order of the base point.
+fn reduce(wide: Bytes) -> List[Int] = {
+  var x = bytes.to_list(wide)
+  for k in 0..<32 {
+    let i = 63 - k
+    var c = 0
+    for j in (i - 32)..<(i - 12) {
+      x[j] = x[j] + c - 16 * x[i] * ORDER[j - (i - 32)]
+      c = int.bshr(x[j] + 128, 8)
+      x[j] = x[j] - c * 256
+    }
+    x[i - 12] = x[i - 12] + c
+    x[i] = 0
+  }
+  var c = 0
+  let top = int.bshr(x[31], 4)
+  for j in 0..<32 {
+    x[j] = x[j] + c - top * ORDER[j]
+    c = int.bshr(x[j], 8)
+    x[j] = int.band(x[j], 255)
+  }
+  for j in 0..<32 { x[j] = x[j] - c * ORDER[j] }
+  for i in 0..<32 {
+    x[i + 1] = x[i + 1] + int.bshr(x[i], 8)
+    x[i] = int.band(x[i], 255)
+  }
+  list.take(x, 32)
+}
+
+fn below_order(s: List[Int]) -> Bool = {
+  var verdict = 0
+  for k in 0..<32 {
+    let i = 31 - k
+    if verdict == 0 and s[i] != ORDER[i] then { verdict = if s[i] < ORDER[i] then 1 else 2 } else { () }
+  }
+  verdict == 1
+}
+
+fn verify(key: Bytes, message: Bytes, signature: Bytes) -> Bool = checked(bytes.new(), key, message, signature)
+
+// Ed25519ph with an empty context: the message's SHA-512 is signed, under a
+// prefix that keeps the two kinds of signature apart. `cosign sign` 2.6 makes these.
+fn verify_prehashed(key: Bytes, message: Bytes, signature: Bytes) -> Bool =
+  checked(bytes.from_string("SigEd25519 no Ed25519 collisions") + bytes.from_list([1, 0]), key, hash.sha512(message), signature)
+
+fn checked(prefix: Bytes, key: Bytes, message: Bytes, signature: Bytes) -> Bool =
+  if bytes.len(key) != 32 or bytes.len(signature) != 64 then false else {
+    let r = bytes.take(signature, 32)
+    let s = bytes.to_list(bytes.drop(signature, 32))
+    match negated(key) {
+      some(a) if below_order(s) => {
+        let h = reduce(hash.sha512(prefix + r + key + message))
+        let base = Point { x: BASE_X, y: BASE_Y, z: ONE, t: mul(BASE_X, BASE_Y) }
+        encode(plus(times(a, h), times(base, s))) == r
+      },
+      _ => false,
+    }
+  }
+
+fn of_hex(s: String) -> Bytes = hex.decode(s) ?? bytes.new()
+
+test "RFC 8032, 7.1, test 1: the empty message" {
+  let key = of_hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+  let sig = of_hex("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b")
+  assert(verify(key, bytes.new(), sig))
+  assert(not verify(key, bytes.from_string("x"), sig))
+}
+
+test "RFC 8032, 7.3, Ed25519ph of abc" {
+  let key = of_hex("ec172b93ad5e563bf4932c70e1245034c35467ef2efd4d64ebf819683467e2bf")
+  let sig = of_hex("98a70222f0b8121aa9d30f813d683f809e462b469c7ff87639499bb94e6dae4131f85042463c2a355a2003d062adf5aaa10b8c61e636062aaad11c2a26083406")
+  assert(verify_prehashed(key, bytes.from_string("abc"), sig))
+  assert(not verify(key, bytes.from_string("abc"), sig))
+}

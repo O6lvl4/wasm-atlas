@@ -1,0 +1,139 @@
+{
+  "id": 108,
+  "name": "送信先とデータの制限",
+  "status": "met",
+  "condition": "許可した集計だけが届く。許可外の宛先、転送先の変更、生データを含む要求を拒否し、理由を記録する。",
+  "checks": [
+    {
+      "what": "許可した集計は届く",
+      "ok": true,
+      "detail": "200 {\"accepted\":true,\"id\":\"s-1\"}"
+    },
+    {
+      "what": "届いた中身は集計の 5 項目だけ",
+      "ok": true,
+      "detail": [
+        {
+          "site": "plant-1",
+          "window_start": 0,
+          "mean_milli": 21500,
+          "max_milli": 23000,
+          "count": 60
+        }
+      ]
+    },
+    {
+      "what": "許可外の宛先を頼むと拒否",
+      "ok": true,
+      "detail": "403 {\"error\":\"destination_not_allowed\"}"
+    },
+    {
+      "what": "ホストを通さない直接の送信は、実行環境が拒否して理由を残す",
+      "ok": true,
+      "detail": [
+        "the destination is not granted"
+      ]
+    },
+    {
+      "what": "権限を広げすぎても、ネットワークに経路がなく届かない",
+      "ok": true,
+      "detail": "send failed: could not connect to \"http://172.30.0.3/leak\" (connection refused or unreachable)\nError: not sent"
+    },
+    {
+      "what": "対照: 同じ実行を外側のネットワークに置けば届く",
+      "ok": true,
+      "detail": "200 {\"id\":\"s-1\"}"
+    },
+    {
+      "what": "ゲートウェイの機械も、プロキシを通さずには出られない",
+      "ok": true,
+      "detail": "send failed: could not connect to \"http://172.30.0.3/bypass\" (connection refused or unreachable)\nError: not sent"
+    },
+    {
+      "what": "ホストの設定が誤った宛先を向いても、プロキシが拒否する",
+      "ok": true,
+      "detail": "502 {\"error\":\"destination_refused\"}"
+    },
+    {
+      "what": "プロキシは拒否の理由を残す",
+      "ok": true
+    },
+    {
+      "what": "転送先の変更（307）には従わず拒否",
+      "ok": true,
+      "detail": "403 {\"error\":\"redirect_refused\"}"
+    },
+    {
+      "what": "転送を返したのは許可済みの宛先",
+      "ok": true
+    },
+    {
+      "what": "拒否: 生データの項目を足した要求",
+      "ok": true,
+      "detail": "403 {\"error\":\"body_too_large\"}"
+    },
+    {
+      "what": "拒否: 小さな生データの項目を足した要求",
+      "ok": true,
+      "detail": "403 {\"error\":\"field_not_allowed\"}"
+    },
+    {
+      "what": "拒否: 許可した項目に生データの配列を入れた要求",
+      "ok": true,
+      "detail": "403 {\"error\":\"field_wrong_type\"}"
+    },
+    {
+      "what": "拒否: 文字列の項目に生データを詰めた要求",
+      "ok": true,
+      "detail": "403 {\"error\":\"field_wrong_type\"}"
+    },
+    {
+      "what": "拒否: 項目の足りない要求",
+      "ok": true,
+      "detail": "403 {\"error\":\"field_missing\"}"
+    },
+    {
+      "what": "拒否: 許可していないメソッド",
+      "ok": true,
+      "detail": "403 {\"error\":\"method_not_allowed\"}"
+    },
+    {
+      "what": "許可した要求のほかは、どの宛先にも届いていない",
+      "ok": true,
+      "detail": [
+        1,
+        0
+      ]
+    },
+    {
+      "what": "ゲートウェイの記録に、要求ごとの許否と理由がある",
+      "ok": true,
+      "detail": [
+        "allow ok",
+        "deny destination_not_allowed",
+        "allow ok",
+        "deny redirect_refused",
+        "deny body_too_large",
+        "deny field_not_allowed",
+        "deny field_wrong_type",
+        "deny field_wrong_type",
+        "deny field_missing",
+        "deny method_not_allowed"
+      ]
+    },
+    {
+      "what": "記録に生データが残らない",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "nautra": "0.9.1 (linux-aarch64)",
+    "network": "Docker の internal ネットワーク 3 つ"
+  },
+  "error": null,
+  "at": "2026-12-27T12:58:34.776Z",
+  "took_ms": 9476
+}

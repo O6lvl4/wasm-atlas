@@ -1,0 +1,145 @@
+// The host's side of a named operation: who is calling, does the policy allow
+// it, and only then a request of the host's own making with the host's key.
+//
+// It runs under nautra as well, as a CGI program ([invoke] cgi = true): each
+// request is a fresh instance, which can reach the places its nautra.toml names.
+//   /gw/policy.json   the policy, hashed as it lies there
+//   /gw/config.json   {"evaluator_sha256", "runs": {SHA256_OF_TOKEN: {"run_id","caller","module_sha256"}},
+//                      "destinations": {NAME: {"url", "secret"?, "proxy"?}}, "vault"?, "collector"?}
+//
+// With arguments it is the auditor's tool, the same bytes and so the same policy code:
+//   mock             < {"body", "policies"}  → a request of the same shape without its contents
+//   runtime RUN CALLER MODULE COLLECTOR < audit.jsonl   the runtime's own decisions, sent to the collector
+//   replay RUN [POLICY_SHA256]               /logs and /store → the decision made again
+import env
+import fs
+import hash
+import http
+import io
+import json
+import self.otlp
+import self.policy
+import self.wire
+
+fn field(v: Value, k: String) -> Value = value.get(v, k) ?? value.null()
+
+// The key, asked for on each call, so a new one is used from the next call on.
+// VAULT_TOKEN is a placeholder here too; nautra puts the real one on the wire.
+effect fn secret_key(vault: String, name: String) -> String = {
+  let r = http.send(http.new_request("GET", "${vault}/v1/secret/data/${name}", "", [("X-Vault-Token", env.get("VAULT_TOKEN") ?? "")]))!
+  if http.status(r) != 200 then err("the secret manager answered ${http.status(r)}")! else ()
+  value.as_string(field(field(field(json.parse(http.body(r))!, "data"), "data"), "key"))!
+}
+
+fn is_id(s: String) -> Bool =
+  s != "" and string.len(s) <= 40 and list.all(string.to_list(s), (c) => string.is_alphanumeric(c) or c == "-")
+
+// The path names the operation. A name that is not one is not repeated in the log.
+fn operation(path: String) -> String = {
+  let name = string.strip_prefix(path, "/ops/") ?? ""
+  if name != "" and string.len(name) <= 40 and list.all(string.to_list(name), (c) => string.is_lower(c) or c == "_") then name else "(malformed)"
+}
+
+fn asked_for(query: String) -> String =
+  list.find_map(string.split(query, "&"), (p) => string.strip_prefix(p, "to=")) ?? ""
+
+type Outcome = { http: Int, answer: Value, decision: String, reason: String, destination: String, status: Int }
+
+fn refusal(reason: String, destination: String) -> Outcome =
+  Outcome { http: 403, answer: value.object([("error", value.string(reason))]), decision: "deny", reason: reason, destination: destination, status: 0 }
+
+effect fn deliver(config: Value, name: String, body: Value) -> Outcome = {
+  let to = field(field(config, "destinations"), name)
+  let url = value.get_string(to, "url") ?? ""
+  if url == "" then refusal("destination_not_configured", name) else {
+    let auth = match value.get_string(to, "secret") {
+      some(s) => [("Authorization", "Bearer ${secret_key(value.get_string(config, "vault") ?? "", s)!}")],
+      none => [],
+    }
+    let headers = [("Content-Type", "application/json")] + auth
+    let sent = match value.get_string(to, "proxy") {
+      some(p) => wire.through(p, url, json.stringify(body), headers)!,
+      none => wire.direct(url, json.stringify(body), headers)!,
+    }
+    if sent.status >= 300 and sent.status < 400 then refusal("redirect_refused", name)
+    else if sent.status >= 400 then Outcome { http: 502, answer: value.object([("error", value.string("destination_refused"))]), decision: "allow", reason: "ok", destination: name, status: sent.status }
+    else {
+      // Only an identifier goes back; whatever else the service said stays here.
+      let id = value.get_string(json.parse(sent.body) ?? value.null(), "id") ?? ""
+      let safe = if is_id(id) then value.string(id) else value.null()
+      Outcome { http: 200, answer: value.object([("accepted", value.bool(true)), ("id", safe)]), decision: "allow", reason: "ok", destination: name, status: sent.status }
+    }
+  }
+}
+
+effect fn serve() -> Unit = {
+  let config = json.parse(fs.read_text("/gw/config.json")!)!
+  let raw = fs.read_text("/gw/policy.json")!
+  let rules = json.parse(raw)!
+  let op = operation(env.get("PATH_INFO") ?? "")
+  let token = env.get("HTTP_X_ATLAS_RUN") ?? ""
+  let who = field(field(config, "runs"), hash.sha256_hex(bytes.from_string(token)))
+  let said = (k: String) => value.string(value.get_string(who, k) ?? "")
+  let out = match json.parse(io.read_all()) {
+    err(_) => refusal("body_not_json", ""),
+    ok(body) => {
+      // A guest names no destination; one it slips into the query is judged, not used.
+      let v = policy.judge(rules, value.object([
+        ("caller", said("caller")), ("operation", value.string(op)), ("method", value.string(env.get("REQUEST_METHOD") ?? "")),
+        ("destination", value.string(asked_for(env.get("QUERY_STRING") ?? ""))), ("body", body),
+      ]))
+      if v.reason != "ok" then refusal(v.reason, v.destination) else match deliver(config, v.destination, body) {
+        ok(o) => o,
+        // The message could name anything; the log says only that it was the host's side.
+        err(_) => Outcome { ...refusal("host_error", v.destination), http: 502 },
+      }
+    },
+  }
+  let decision = value.object([
+    ("time_ms", value.int(datetime.now_ms())), ("run_id", said("run_id")), ("caller", said("caller")), ("module_sha256", said("module_sha256")),
+    ("operation", value.string(op)), ("decision", value.string(out.decision)), ("reason", value.string(out.reason)),
+    ("destination", value.string(out.destination)), ("status", value.int(out.status)),
+    ("policy_version", value.string(policy.text(rules, "version"))), ("policy_sha256", value.string(hash.sha256_hex(bytes.from_string(raw)))),
+    ("evaluator_sha256", value.string(value.get_string(config, "evaluator_sha256") ?? "")),
+  ])
+  fs.append_text("/log/decisions.jsonl", json.stringify(decision) + "\n")!
+  match value.get_string(config, "collector") { some(c) => otlp.export(c, [decision])!, none => () }
+  println("Status: ${out.http}\nContent-Type: application/json\n")
+  io.print(json.stringify(out.answer))
+}
+
+effect fn runtime(args: List[String]) -> Unit = {
+  let arg = (i: Int) => list.get(args, i) ?? ""
+  let lines = list.filter_map(string.lines(io.read_all()), (l) => result.to_option(json.parse(l)))
+  let http_only = list.filter(lines, (l) => value.get_string(l, "kind") == some("http"))
+  let own = list.map(http_only, (l) => value.object([
+    ("time_ms", value.int((datetime.parse_iso(value.get_string(l, "time") ?? "") ?? 0) * 1000)), ("run_id", value.string(arg(1))), ("caller", value.string(arg(2))),
+    ("module_sha256", value.string(arg(3))), ("operation", value.string("runtime.http")), ("decision", field(l, "decision")),
+    ("reason", value.string(value.get_string(l, "reason") ?? "")), ("host", field(l, "host")),
+  ]))
+  otlp.export(arg(4), own)!
+}
+
+effect fn replay(run: String, other: String) -> Unit = {
+  let logs = otlp.read(fs.read_text("/logs/audit.jsonl")!)
+  let made = list.find(logs, (l) => value.get_string(l, "run_id") == some(run) and value.get_string(l, "operation") != some("runtime.http"))
+  let sha = if other != "" then other else policy.text(made ?? value.null(), "policy_sha256")
+  let raw = fs.read_text("/store/policies/${sha}")!
+  if hash.sha256_hex(bytes.from_string(raw)) != sha then err("the stored policy ${sha} was changed")! else ()
+  let v = policy.judge(json.parse(raw)!, json.parse(fs.read_text("/store/mocks/${run}.json")!)!)
+  println(json.stringify(value.array([value.string(if v.reason == "ok" then "allow" else "deny"), value.string(v.reason), value.string(v.version)])))
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()!
+  match list.get(args, 0) ?? "serve" {
+    "serve" => serve()!,
+    "mock" => {
+      let i = json.parse(io.read_all())!
+      println(json.stringify(policy.mock(field(i, "body"), value.get_array(i, "policies") ?? [])))
+    },
+    "runtime" => runtime(args)!,
+    "replay" => replay(list.get(args, 1) ?? "", list.get(args, 2) ?? "")!,
+    other => err("unknown command: ${other}")!,
+  }
+}

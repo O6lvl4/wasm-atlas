@@ -1,0 +1,76 @@
+// The only way out of the gateway's network: a forward proxy for plain HTTP that
+// passes requests on to the listed destinations and to nothing else. One JSON
+// line for each request, refusals included. One connection at a time.
+//   egress_proxy PORT HOST:PORT[,HOST:PORT...]
+import env
+import io
+import json
+import net
+
+fn find(headers: List[String], name: String) -> String =
+  list.find_map(headers, (h) => if string.starts_with(string.to_lower(h), "${name}:") then some(string.trim(string.drop(h, string.len(name) + 1))) else none) ?? ""
+
+// "http://host[:port]/path" → ("host:port", "/path")
+fn target(url: String) -> (String, String)? = {
+  let rest = string.strip_prefix(url, "http://")!
+  let cut = string.index_of(rest, "/") ?? string.len(rest)
+  let host = string.take(rest, cut)
+  let path = string.drop(rest, cut)
+  some((if string.contains(host, ":") then host else "${host}:80", if path == "" then "/" else path))
+}
+
+effect fn say(decision: String, reason: String, host: String) -> Unit =
+  println(json.stringify(value.object([("decision", value.string(decision)), ("reason", value.string(reason)), ("host", value.string(host))])))
+
+effect fn head(s: net.TcpStream) -> (String, Bytes) = {
+  var got = bytes.new()
+  while option.is_none(bytes.index_of(got, bytes.from_string("\r\n\r\n"))) {
+    let more = io.read(s, 4096)!
+    if bytes.is_empty(more) or bytes.len(got) > 65536 then { err("no request head")! } else { bytes.append_bytes(got, more) }
+  }
+  let cut = bytes.index_of(got, bytes.from_string("\r\n\r\n")) ?? 0
+  (bytes.to_string_lossy(bytes.take(got, cut)), bytes.drop(got, cut + 4))
+}
+
+effect fn relay(s: net.TcpStream, listed: List[String]) -> Unit = {
+  let (text, early) = head(s)!
+  let lines = string.split(text, "\r\n")
+  let headers = list.drop(lines, 1)
+  let parts = string.split(list.first(lines) ?? "", " ")
+  let method = list.first(parts) ?? ""
+  let url = list.get(parts, 1) ?? ""
+  if method == "CONNECT" then {
+    say("deny", "proxy_tunnel_not_allowed", url)!
+    io.write(s, bytes.from_string("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"))!
+  } else match target(url) {
+    some((host, path)) if list.contains(listed, host) => {
+      say("allow", "ok", host)!
+      let length = int.parse(find(headers, "content-length")) ?? 0
+      let missing = length - bytes.len(early)
+      var body = early
+      if missing > 0 then { body = early + io.read_exact(s, missing)! } else { () }
+      let at = string.split(host, ":")
+      let up = net.tcp_connect(at[0], int.parse(at[1])!)!
+      let kept = list.filter(headers, (h) => not string.starts_with(string.to_lower(h), "connection:") and not string.starts_with(string.to_lower(h), "host:"))
+      io.write(up, bytes.from_string(list.join(["${method} ${path} HTTP/1.1", "Host: ${host}", "Connection: close"] + kept, "\r\n") + "\r\n\r\n") + body)!
+      io.write(s, io.read_to_end(up)!)!
+      io.close(up)!
+    },
+    _ => {
+      say("deny", "proxy_destination_not_listed", option.map(target(url), (t) => t.0) ?? "(malformed)")!
+      io.write(s, bytes.from_string("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"))!
+    },
+  }
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let listed = string.split(list.get(args, 1) ?? "", ",")
+  let l = net.tcp_listen("0.0.0.0", int.parse(list.get(args, 0) ?? "3128")!)!
+  while true {
+    let s = net.tcp_accept(l)!
+    let _ = net.tcp_set_timeout(s, 5000)
+    match relay(s, listed) { ok(_) => (), err(e) => io.eprint("dropped: ${e}\n") }
+    let _ = io.close(s)
+  }
+}

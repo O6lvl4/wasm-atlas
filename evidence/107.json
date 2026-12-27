@@ -1,0 +1,102 @@
+{
+  "id": 107,
+  "name": "IDとシークレットの仲介",
+  "status": "met",
+  "condition": "テスト用の鍵を交換してもゲストの再配布は不要。ゲストの入力・返り値・ログに鍵が含まれず、別組織の登録は拒否する。",
+  "checks": [
+    {
+      "what": "ホストの ID で読めるのは登録用の鍵だけ",
+      "ok": true,
+      "detail": [
+        404,
+        403,
+        403
+      ]
+    },
+    {
+      "what": "名前付き操作だけで登録できる",
+      "ok": true,
+      "detail": "200 {\"accepted\":true,\"id\":\"r-1\"}"
+    },
+    {
+      "what": "対照: 秘密管理側を替えるまでは、古い鍵なので登録先が断る",
+      "ok": true,
+      "detail": "502 {\"error\":\"destination_refused\"}"
+    },
+    {
+      "what": "鍵の交換後も、同じゲストのまま登録できる",
+      "ok": true,
+      "detail": "200 {\"accepted\":true,\"id\":\"r-2\"}"
+    },
+    {
+      "what": "ゲストのバイト列は交換の前後で同じ（再配布なし）",
+      "ok": true,
+      "detail": "0069e04751e6d5b2dba053ed2faf1d44f3bffb7c872802697e1337592b1b8721"
+    },
+    {
+      "what": "別組織の登録は拒否",
+      "ok": true,
+      "detail": "403 {\"error\":\"other_organization\"}"
+    },
+    {
+      "what": "対照: その組織の呼び出し元なら通る",
+      "ok": true,
+      "detail": "200 {\"accepted\":true,\"id\":\"r-3\"}"
+    },
+    {
+      "what": "許可していない操作は拒否",
+      "ok": true,
+      "detail": "403 {\"error\":\"operation_not_granted\"}"
+    },
+    {
+      "what": "知らない呼び出し元は拒否",
+      "ok": true,
+      "detail": "403 {\"error\":\"unknown_caller\"}"
+    },
+    {
+      "what": "登録先に届いたのは許可した 3 件だけ",
+      "ok": true,
+      "detail": [
+        "org-a",
+        "org-a",
+        "org-b"
+      ]
+    },
+    {
+      "what": "ゲストの入力・返り値・標準出力・実行記録に鍵も実行用トークンもない",
+      "ok": true,
+      "detail": "10916 文字を検査"
+    },
+    {
+      "what": "ホストのログにも鍵がない",
+      "ok": true,
+      "detail": [
+        "allow ok",
+        "allow ok",
+        "allow ok",
+        "deny other_organization",
+        "allow ok",
+        "deny operation_not_granted",
+        "deny unknown_caller"
+      ]
+    },
+    {
+      "what": "秘密管理のログイン情報は、ホスト側のゲートウェイにも仮の値しか渡っていない",
+      "ok": true
+    },
+    {
+      "what": "対照: 登録先は鍵を返答に含めていて、検査はそれを見つけられる",
+      "ok": true
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "nautra": "nautra 0.9.1",
+    "secrets": "hashicorp/vault:2.2.1（開発モード）"
+  },
+  "error": null,
+  "at": "2026-12-27T12:58:25.298Z",
+  "took_ms": 1016
+}

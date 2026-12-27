@@ -1,0 +1,238 @@
+{
+  "id": 109,
+  "name": "署名とリリースの検証",
+  "status": "met",
+  "condition": "承認済みの版だけを起動し、署名のない版、別の署名者、失効した旧版をそれぞれ区別して拒否する。",
+  "checks": [
+    {
+      "what": "Almide で書いた Ed25519 の検証が、OpenSSL と 60 件すべて一致する",
+      "ok": true,
+      "detail": [
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false"
+      ]
+    },
+    {
+      "what": "その 60 件には、正しい署名と壊した署名の両方がある",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "what": "版ごとにダイジェストが違う",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "what": "失効の前は v1 も起動する",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          2000,
+          2
+        ]
+      ]
+    },
+    {
+      "what": "承認済みの版は起動する",
+      "ok": true,
+      "detail": [
+        0,
+        "approved",
+        "release",
+        "sha256:af21c5b4987be4c4520e5f31483140fb9af31758ea47b1bc85e83a62e8626157",
+        [
+          [
+            0,
+            1000,
+            1
+          ],
+          [
+            30,
+            3000,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "what": "審査結果が起動した版のダイジェストに結びついている",
+      "ok": true,
+      "detail": {
+        "tool": "teastia 5.30.0",
+        "overall": "判定できない",
+        "stops": "0",
+        "report_sha256": "cd1532abcc54e3be0f6f0a9e6e557793eef68428c3db9fcccc90f2c3867fd7db"
+      }
+    },
+    {
+      "what": "署名のない版は拒否",
+      "ok": true,
+      "detail": {
+        "code": 10,
+        "image": "localhost:59524/atlas/aggregate:v3",
+        "digest": "sha256:f90634af6dc7be3cbff1607b9b628bb4a62f0ed0536e26f1ec6f6bddea50a42a",
+        "verdict": "unsigned",
+        "signer": "",
+        "notes": null
+      }
+    },
+    {
+      "what": "別の署名者の版は拒否",
+      "ok": true,
+      "detail": {
+        "code": 11,
+        "image": "localhost:59524/atlas/aggregate:v4",
+        "digest": "sha256:024e7b9c41f306eee6d9d3d82587d8a53b225ac592eb8072ad6a74a25c11c5a9",
+        "verdict": "unknown_signer",
+        "signer": "",
+        "notes": null
+      }
+    },
+    {
+      "what": "失効した旧版は拒否",
+      "ok": true,
+      "detail": {
+        "code": 12,
+        "image": "localhost:59524/atlas/aggregate:v1",
+        "digest": "sha256:99c642db134c829c0d6f959ee79eee1231be4c4b7215c062ae31f2d345b4ab40",
+        "verdict": "revoked",
+        "signer": "release",
+        "notes": "集計窓の誤り"
+      }
+    },
+    {
+      "what": "3 つの拒否は互いに区別できる",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "what": "ほかの版の署名を付け替えたものは拒否",
+      "ok": true,
+      "detail": {
+        "code": 13,
+        "image": "localhost:59524/atlas/aggregate:v5",
+        "digest": "sha256:899c0df2962e284d3d1ba2c71715bd88f5ce2e7505243838f52abf5ec7d987ec",
+        "verdict": "other_image",
+        "signer": "release",
+        "notes": null
+      }
+    },
+    {
+      "what": "cosign の検証も同じ結論（v2 だけ通る）",
+      "ok": true,
+      "detail": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "what": "タグ v2 を署名のない版に付け替えると拒否",
+      "ok": true,
+      "detail": {
+        "code": 10,
+        "image": "localhost:59524/atlas/aggregate:v2",
+        "digest": "sha256:f90634af6dc7be3cbff1607b9b628bb4a62f0ed0536e26f1ec6f6bddea50a42a",
+        "verdict": "unsigned",
+        "signer": "",
+        "notes": null
+      }
+    },
+    {
+      "what": "タグを戻せば同じダイジェストが起動する",
+      "ok": true,
+      "detail": "sha256:af21c5b4987be4c4520e5f31483140fb9af31758ea47b1bc85e83a62e8626157"
+    },
+    {
+      "what": "失効一覧の署名が違えば、何も起動しない",
+      "ok": true,
+      "detail": {
+        "code": 15,
+        "image": "localhost:59524/atlas/aggregate:v2",
+        "digest": "sha256:af21c5b4987be4c4520e5f31483140fb9af31758ea47b1bc85e83a62e8626157",
+        "verdict": "revocations_unreadable",
+        "signer": "",
+        "notes": null
+      }
+    }
+  ],
+  "measures": [
+    {
+      "what": "Teastia の判定（署名に含めた）",
+      "value": "判定できない、STOP 該当 0 件"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "cosign_refusals": {
+      "v3": "error during command execution: no signatures found",
+      "v4": "error during command execution: no matching signatures: failed to verify signature",
+      "v5": "error during command execution: no matching signatures: invalid or missing digest in claim: sha256:af21c5b4987be4c4520e5f31483140fb9af31758ea47b1bc85e83a62e8626157"
+    },
+    "nautra": "nautra 0.9.1"
+  },
+  "error": null,
+  "at": "2026-12-27T12:58:46.117Z",
+  "took_ms": 11337
+}

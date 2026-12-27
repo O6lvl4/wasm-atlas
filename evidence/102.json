@@ -1,0 +1,89 @@
+{
+  "id": 102,
+  "name": "ローカルMQTT",
+  "status": "met",
+  "condition": "2台分の模擬入力をローカルのMQTTトピックで受信し、重複IDを除いた平均値がセンサーごとの正解表と一致する。",
+  "checks": [
+    {
+      "what": "ブリッジは正常に終わる",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "2 台分の 10 件をローカルのトピックで受信した",
+      "ok": true,
+      "detail": [
+        6,
+        4
+      ]
+    },
+    {
+      "what": "Wasm の集計に渡るのは数値だけ",
+      "ok": true,
+      "detail": [
+        "1 1 1001 20000",
+        "2 1 1001 -3200",
+        "1 2 1002 21500",
+        "1 2 1002 21500",
+        "2 2 1002 -2800",
+        "1 3 1003 22000",
+        "2 1 1001 -3200",
+        "1 4 1004 24500",
+        "2 3 1003 -3100",
+        "1 1 1001 20000"
+      ]
+    },
+    {
+      "what": "壊れたメッセージ・範囲外・未登録のセンサーは、ホスト側で除かれる",
+      "ok": true,
+      "detail": {
+        "celsius_not_a_number": 1,
+        "celsius_out_of_range": 1,
+        "not_json": 1,
+        "unexpected_field": 1,
+        "unknown_sensor": 1
+      }
+    },
+    {
+      "what": "重複 ID を除いた平均が、センサーごとの正解表と一致する",
+      "ok": true,
+      "detail": [
+        {
+          "sensor": 1,
+          "mean_milli": 22000,
+          "max_milli": 24500,
+          "count": 4
+        },
+        {
+          "sensor": 2,
+          "mean_milli": -3033,
+          "max_milli": -2800,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "what": "除いた重複は 3 件",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "what": "対照: 重複を除かなければ正解表と一致しない",
+      "ok": true,
+      "detail": [
+        21583,
+        -3075
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "broker": "mosquitto version 2.1.4",
+    "nautra": "nautra 0.9.1"
+  },
+  "error": null,
+  "at": "2026-12-27T12:52:14.123Z",
+  "took_ms": 5183
+}

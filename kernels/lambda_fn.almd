@@ -1,0 +1,90 @@
+// The functions behind items 66, 68 and 70, and the custom runtime around them.
+// Named, a function takes one event on stdin and prints its answer. As
+// `bootstrap` the same module is the runtime: it asks the Lambda Runtime API for
+// events and answers them, for the function _HANDLER names, until it is stopped.
+//   lambda_fn aggregate   {"readings": [{"sensor","at","milli"}]} → mean, max, count per sensor
+//   lambda_fn check_row   {"line": N, "row": {"id","temperature","unit"}} → {"line","ok","reason"}
+//   lambda_fn propose     {"celsius": [..]} → the same in Fahrenheit, to be approved
+//   lambda_fn commit      {"proposal": .., "approval": ..} → the committed result
+import env
+import http
+import io
+import json
+
+type Acc = { sum: Int, max: Int, count: Int }
+type Reading: Codec = { sensor: String, at: Int, milli: Int }
+
+fn aggregate(event: Value) -> Value! = {
+  var groups: Map[String, Acc] = [:]
+  for v in value.as_array(value.get(event, "readings") ?? value.null())! {
+    let r = Reading.decode(v)!
+    groups = map.upsert(groups, r.sensor, Acc { sum: r.milli, max: r.milli, count: 1 },
+      (a) => Acc { sum: a.sum + r.milli, max: int.max(a.max, r.milli), count: a.count + 1 })
+  }
+  let rows = list.map(map.sort_by(groups, (e) => e.0), (e) => value.object([
+    ("sensor", value.string(e.0)),
+    ("mean", value.float(float.from(e.1.sum) / float.from(e.1.count) / 1000.0)),
+    ("max", value.float(float.from(e.1.max) / 1000.0)),
+    ("count", value.int(e.1.count)),
+  ]))
+  ok(value.object([("sensors", value.array(rows))]))
+}
+
+fn row_reason(row: Value) -> String = {
+  let cell = (k: String) => string.trim(value.get_string(row, k) ?? "")
+  if cell("id") == "" then "id is empty"
+  else match float.parse(cell("temperature")) {
+    err(_) => "temperature is not a number",
+    ok(t) => if t < -273.15 then "temperature is below absolute zero"
+      else if cell("unit") != "C" then "unit is not C"
+      else "",
+  }
+}
+
+fn check_row(event: Value) -> Value! = {
+  let line = value.as_int(value.get(event, "line") ?? value.null())!
+  let why = row_reason(value.get(event, "row") ?? value.null())
+  ok(value.object([("line", value.int(line)), ("ok", value.bool(why == "")), ("reason", value.string(why))]))
+}
+
+fn propose(event: Value) -> Value! = {
+  var out: List[Value] = []
+  for v in value.as_array(value.get(event, "celsius") ?? value.null())! {
+    out = out + [value.float(value.as_float(v)! * 9.0 / 5.0 + 32.0)]
+  }
+  ok(value.object([("unit", value.string("F")), ("values", value.array(out))]))
+}
+
+fn commit(event: Value) -> Value! = {
+  let by = value.as_string(value.get(value.get(event, "approval") ?? value.null(), "by") ?? value.null())!
+  ok(value.object([("committed", value.get(event, "proposal") ?? value.null()), ("approved_by", value.string(by))]))
+}
+
+fn call(name: String, event: Value) -> Value! = match name {
+  "aggregate" => aggregate(event),
+  "check_row" => check_row(event),
+  "propose" => propose(event),
+  "commit" => commit(event),
+  other => err("no such function: ${other}"),
+}
+
+// https://docs.aws.amazon.com/lambda/latest/dg/runtimes-api.html
+effect fn bootstrap() -> Unit = {
+  let api = "http://${env.get("AWS_LAMBDA_RUNTIME_API") ?? ""}/2018-06-01/runtime/invocation"
+  let name = env.get("_HANDLER") ?? ""
+  while true {
+    let next = http.get_response("${api}/next")!
+    let id = http.header(next, "lambda-runtime-aws-request-id") ?? ""
+    let answer = match json.parse(http.body(next)) { ok(event) => call(name, event), err(e) => err(e) }
+    let (path, body) = match answer {
+      ok(v) => ("response", v),
+      err(e) => ("error", value.object([("errorType", value.string("Function.Error")), ("errorMessage", value.string(e))])),
+    }
+    let _ = http.request("POST", "${api}/${id}/${path}", json.stringify(body), [("Content-Type", "application/json")])!
+  }
+}
+
+effect fn main() -> Unit = {
+  let name = list.get(env.args(), 0) ?? ""
+  if name == "bootstrap" then bootstrap()! else io.print(json.stringify(call(name, json.parse(io.read_all())!)!))
+}

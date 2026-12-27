@@ -1,0 +1,91 @@
+{
+  "id": 70,
+  "name": "待機と再開",
+  "status": "partial",
+  "condition": "最初の関数が終了した後も処理は待機し、承認を返すと後続の処理が1回だけ走る。",
+  "checks": [
+    {
+      "what": "最初の関数は変換案を返して終了している",
+      "ok": true,
+      "detail": [
+        1,
+        null,
+        {
+          "unit": "F",
+          "values": [
+            32,
+            212,
+            -40
+          ]
+        }
+      ]
+    },
+    {
+      "what": "関数の終了後も処理は待機している",
+      "ok": true,
+      "detail": {
+        "status": "RUNNING",
+        "since_ms": 15293,
+        "last_event": "TaskSubmitted"
+      }
+    },
+    {
+      "what": "承認の前に後続は走らない",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "what": "承認を返すと後続が確定する",
+      "ok": true,
+      "detail": [
+        "SUCCEEDED",
+        {
+          "committed": {
+            "unit": "F",
+            "values": [
+              32,
+              212,
+              -40
+            ]
+          },
+          "approved_by": "reviewer-1"
+        }
+      ]
+    },
+    {
+      "what": "同じ承認をもう 2 回送っても、後続は 1 回だけ",
+      "ok": true,
+      "detail": [
+        1,
+        1
+      ]
+    },
+    {
+      "what": "却下した場合は後続が走らない",
+      "ok": true,
+      "detail": [
+        "FAILED",
+        1
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "関数の終了から承認までの待機",
+      "value": "15 秒"
+    }
+  ],
+  "substitutes": [
+    "AWS Step Functions の代わりに AWS の Step Functions Local を、Lambda の代わりに Runtime Interface Emulator を、承認の依頼を置く SQS の代わりに moto を使った"
+  ],
+  "blocked": null,
+  "env": {
+    "second_approval": [
+      "AWSStepFunctions.SendTaskSuccess: 400 {\"message\":\"Task Timed Out: 'arn:aws:states:us-east-1:123456789012:sqs:sendMessage.waitForTaskToken'\",\"__type\":\"com.amazon",
+      "AWSStepFunctions.SendTaskSuccess: 400 {\"message\":\"Task Timed Out: 'arn:aws:states:us-east-1:123456789012:sqs:sendMessage.waitForTaskToken'\",\"__type\":\"com.amazon"
+    ]
+  },
+  "error": null,
+  "at": "2026-12-27T12:25:57.049Z",
+  "took_ms": 22528
+}

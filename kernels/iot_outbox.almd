@@ -1,0 +1,111 @@
+// The gateway's outbox: records are kept on disk until the cloud has said it
+// took them. (AWS's Stream Manager does this in Greengrass; it comes only
+// through an account.)
+//   iot_outbox add MAX reject|overwrite < records     one JSON object a line, each with an "id"
+//   iot_outbox flush URL STREAM                       PutRecords, oldest first; exit code 1 if the line is down
+//   iot_outbox status                                 {"waiting", "first", "sent", "dropped"}
+//   iot_outbox tally FROM TO < received               {"unique", "missing", "duplicates"} by id
+// /spool/records.jsonl holds what waits, one line each: {"n": N, "record": {...}}.
+// /spool/state.json    {"next": N, "sent": N, "dropped": N}; records below "sent" are done.
+//
+// Full: `reject` refuses the new record and says so; `overwrite` drops the
+// oldest and counts it. Delivery is at least once: a lost answer means the same
+// records again, and the receiver leaves them out by id.
+import base64
+import env
+import fs
+import http
+import io
+import json
+
+let ROWS = "/spool/records.jsonl"
+
+fn field(v: Value, k: String) -> Value = value.get(v, k) ?? value.null()
+fn whole(v: Value, k: String) -> Int = value.get_int(v, k) ?? 0
+
+effect fn state() -> Value = match fs.read_text_if_exists("/spool/state.json")! {
+  some(t) => json.parse(t)!,
+  none => value.object([]),
+}
+
+effect fn save(next: Int, sent: Int, dropped: Int) -> Unit = {
+  fs.write_text("/spool/state.next", json.stringify(value.object([("next", value.int(next)), ("sent", value.int(sent)), ("dropped", value.int(dropped))])))!
+  fs.rename("/spool/state.next", "/spool/state.json")!
+}
+
+// What waits. A line cut short by a stop in the middle of a write is not a record.
+effect fn waiting() -> List[Value] = {
+  let sent = whole(state()!, "sent")
+  let rows = list.filter_map(fs.read_lines_if_exists(ROWS)! ?? [], (l) => result.to_option(json.parse(l)))
+  list.filter(rows, (r) => whole(r, "n") >= sent)
+}
+
+effect fn rewrite(rows: List[Value]) -> Unit = {
+  fs.write_text("/spool/records.next", list.join(list.map(rows, (r) => json.stringify(r) + "\n"), ""))!
+  fs.rename("/spool/records.next", ROWS)!
+}
+
+effect fn add(limit: Int, when_full: String) -> Unit =
+  for l in list.filter(string.lines(io.read_all()), (l) => string.trim(l) != "") {
+    let record = json.parse(l)!
+    let s = state()!
+    let rows = waiting()!
+    let n = whole(s, "next")
+    if list.len(rows) >= limit and when_full != "overwrite" then err("full: ${limit} records wait")! else ()
+    let over = int.max(0, list.len(rows) + 1 - limit)
+    rewrite(list.drop(rows, over) + [value.object([("n", value.int(n)), ("record", record)])])!
+    let first = option.map(list.get(rows, over), (r) => whole(r, "n")) ?? (if over > 0 then n else whole(s, "sent"))
+    save(n + 1, if over > 0 then first else whole(s, "sent"), whole(s, "dropped") + over)!
+  }
+
+effect fn flush(url: String, stream: String) -> Unit = {
+  let batch = list.take(waiting()!, 500) // the most PutRecords takes
+  if list.is_empty(batch) then println("0") else {
+    let body = value.object([
+      ("StreamName", value.string(stream)),
+      ("Records", value.array(list.map(batch, (r) => value.object([
+        ("Data", value.string(base64.encode(bytes.from_string(json.stringify(field(r, "record")))))),
+        ("PartitionKey", value.string(json.stringify(field(field(r, "record"), "id")))),
+      ])))),
+    ])
+    let r = http.send(http.new_request("POST", url, json.stringify(body), [("Content-Type", "application/x-amz-json-1.1"), ("X-Amz-Target", "Kinesis_20131202.PutRecords")]))!
+    if http.status(r) != 200 then err("PutRecords: ${http.status(r)}")! else ()
+    // One answer for each record. Done up to the first that failed; it and the rest go again.
+    let answers = value.get_array(json.parse(http.body(r))!, "Records") ?? []
+    let taken = list.len(list.take_while(answers, (a) => option.is_some(value.get_string(a, "SequenceNumber"))))
+    let s = state()!
+    let sent = option.map(list.get(batch, taken), (r) => whole(r, "n")) ?? (whole(list.last(batch) ?? value.null(), "n") + 1)
+    save(whole(s, "next"), sent, whole(s, "dropped"))!
+    rewrite(waiting()!)!
+    println("${taken}")
+    if taken < list.len(batch) then err("${list.len(batch) - taken} records were not taken")! else ()
+  }
+}
+
+effect fn tally(from: Int, to: Int) -> Unit = {
+  let ids = list.filter_map(string.lines(io.read_all()), (l) => option.flat_map(result.to_option(json.parse(l)), (v) => value.get_int(v, "id")))
+  let unique = list.unique(ids)
+  let missing = list.filter(list.map(from..<(to + 1), (i) => i), (i) => not list.contains(unique, i))
+  println(json.stringify(value.object([
+    ("unique", value.int(list.len(unique))), ("missing", value.array(list.map(missing, value.int))), ("duplicates", value.int(list.len(ids) - list.len(unique))),
+  ])))
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let arg = (i: Int) => list.get(args, i) ?? ""
+  match arg(0) {
+    "add" => add(int.parse(arg(1))!, arg(2))!,
+    "flush" => flush(arg(1), arg(2))!,
+    "tally" => tally(int.parse(arg(1))!, int.parse(arg(2))!)!,
+    "status" => {
+      let s = state()!
+      let rows = waiting()!
+      println(json.stringify(value.object([
+        ("waiting", value.int(list.len(rows))), ("first", field(field(list.first(rows) ?? value.null(), "record"), "id")),
+        ("sent", value.int(whole(s, "sent"))), ("dropped", value.int(whole(s, "dropped"))),
+      ])))
+    },
+    other => err("unknown command: ${other}")!,
+  }
+}

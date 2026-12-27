@@ -1,0 +1,166 @@
+// Starts an image only if its digest was approved. Nautra pins and checks a
+// digest but says nothing about who published it (its docs/manuals/security.md),
+// so this asks first and then hands nautra the digest, never the tag.
+//   launch --trust TRUST.json --revoked REVOKED.json --nautra PATH IMAGE [grants... [-- args...]]
+//   launch --verify < JSON lines of {"key", "message", "signature"} in base64   -> true / false each
+//
+//   TRUST.json    {"signers": {NAME: PEM}, "administrator": PEM, "review": Bool}
+//   REVOKED.json  {"list": "{\"digests\": {DIGEST: WHY}}", "signature": BASE64}, signed by the administrator
+//
+// Signatures are where cosign puts them: a "simple signing" payload that names
+// the digest, in an image of its own under the tag sha256-HEX.sig.
+//
+// Exit code: the workload's, or 10 unsigned, 11 unknown_signer, 12 revoked,
+// 13 other_image, 14 not_reviewed, 15 revocations_unreadable, 16 no_such_image.
+// The verdict is one JSON line on stderr.
+import base64
+import env
+import fs
+import hash
+import http
+import io
+import json
+import process
+import self.ed25519
+
+type Repo = { base: String, name: String, tag: String }
+type Fetched = { digest: String, raw: Bytes }
+
+fn field(v: Value, k: String) -> Value = value.get(v, k) ?? value.null()
+fn text(v: Value, k: String) -> String = value.get_string(v, k) ?? ""
+
+// REGISTRY/NAME[:TAG|@DIGEST]. A registry on this machine is plain http, as nautra has it.
+fn repo(image: String) -> Repo! = {
+  let cut = string.index_of(image, "/") ?? 0
+  if cut == 0 then err("${image} names no registry") else {
+    let host = string.take(image, cut)
+    let rest = string.drop(image, cut + 1)
+    let (path, tag) = match string.split(rest, "@") {
+      [p, d] => (p, d),
+      _ => match string.split(rest, ":") { [p, t] => (p, t), _ => (rest, "latest") },
+    }
+    let near = string.starts_with(host, "localhost:") or string.starts_with(host, "127.0.0.1:")
+    ok(Repo { base: "${if near then "http" else "https"}://${host}/v2/${path}", name: "${host}/${path}", tag: tag })
+  }
+}
+
+fn digest(b: Bytes) -> String = "sha256:" + hash.sha256_hex(b)
+
+// What came is hashed here; what was asked for by digest has to have it.
+effect fn fetch(url: String, want: String) -> Fetched? = {
+  let r = http.send(http.new_request("GET", url, "", [("Accept", "application/vnd.oci.image.manifest.v1+json")]))!
+  if http.status(r) == 404 then none
+  else if http.status(r) != 200 then err("${url}: ${http.status(r)}")!
+  else {
+    let raw = http.body_bytes(r)
+    if string.starts_with(want, "sha256:") and digest(raw) != want then err("${url} arrived with different contents")! else some(Fetched { digest: digest(raw), raw: raw })
+  }
+}
+
+// The 32 key bytes of an Ed25519 SubjectPublicKeyInfo in PEM (RFC 8410).
+fn key(pem: String) -> Bytes = {
+  let body = list.join(list.filter(string.lines(pem), (l) => not string.starts_with(l, "-----")), "")
+  let der = base64.decode(string.trim(body)) ?? bytes.new()
+  bytes.strip_prefix(der, bytes.from_list([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00])) ?? bytes.new()
+}
+
+// A call of its own: written inside another module's argument, `decode(..) ?? ..`
+// makes Almide 0.71.3 emit Rust that does not compile (native target only).
+fn decoded(s: String) -> Bytes = base64.decode(s) ?? bytes.new()
+
+fn signed(pem: String, message: Bytes, signature: String) -> Bool = {
+  let (k, s) = (key(pem), decoded(signature))
+  ed25519.verify(k, message, s) or ed25519.verify_prehashed(k, message, s)
+}
+
+type Verdict = { verdict: String, digest: String, signer: String, more: Value }
+
+fn refuse(why: String, d: String) -> Verdict = Verdict { verdict: why, digest: d, signer: "", more: value.null() }
+
+// A list that cannot be trusted stops everything: silence is not "nothing revoked".
+fn revocations(trust: Value, list_file: Value) -> Value? =
+  if not signed(text(trust, "administrator"), bytes.from_string(text(list_file, "list")), text(list_file, "signature")) then none
+  else match json.parse(text(list_file, "list")) { ok(l) => value.get(l, "digests"), err(_) => none }
+
+fn weigh(trust: Value, dead: Value, d: String, payload: Bytes, signature: String) -> Verdict = {
+  let known = list.find(value.get_object(trust, "signers") ?? [], (s) => signed(value.as_string(s.1) ?? "", payload, signature))
+  match known {
+    none => refuse("unknown_signer", d),
+    some((name, _)) => {
+      let said = json.parse(bytes.to_string_lossy(payload)) ?? value.null()
+      let subject = text(field(field(said, "critical"), "image"), "docker-manifest-digest")
+      let notes = field(said, "optional")
+      let base = Verdict { verdict: "approved", digest: d, signer: name, more: notes }
+      if subject != d then { ...base, verdict: "other_image", more: value.null() }
+      else if option.is_some(value.get(dead, d)) then { ...base, verdict: "revoked", more: field(dead, d) }
+      else if value.get_bool(trust, "review") == some(true) and (text(notes, "review.report_sha256") == "" or text(notes, "review.stops") != "0") then { ...base, verdict: "not_reviewed" }
+      else base
+    },
+  }
+}
+
+fn rank(v: Verdict) -> Int = match v.verdict { "approved" => 1, "revoked" => 0, "not_reviewed" => 2, "other_image" => 3, _ => 4 }
+
+effect fn judge(image: String, trust: Value, revoked: Value) -> Verdict = {
+  let r = repo(image)!
+  match fetch("${r.base}/manifests/${r.tag}", r.tag)! {
+    none => refuse("no_such_image", ""),
+    some(m) => match revocations(trust, revoked) {
+      none => refuse("revocations_unreadable", m.digest),
+      some(dead) => match fetch("${r.base}/manifests/${string.replace(m.digest, ":", "-")}.sig", "")! {
+        none => refuse("unsigned", m.digest),
+        some(s) => {
+          var found: List[Verdict] = []
+          for l in value.get_array(json.parse(bytes.to_string_lossy(s.raw))!, "layers") ?? [] {
+            let payload = fetch("${r.base}/blobs/${text(l, "digest")}", text(l, "digest"))!
+            let signature = text(field(l, "annotations"), "dev.cosignproject.cosign/signature")
+            found = found + [weigh(trust, dead, m.digest, option.map(payload, (p) => p.raw) ?? bytes.new(), signature)]
+          }
+          // A revocation wins over any approval beside it, and an approval over the rest.
+          list.min_by(found, rank) ?? refuse("unsigned", m.digest)
+        },
+      },
+    },
+  }
+}
+
+fn code(verdict: String) -> Int = match verdict {
+  "unsigned" => 10,
+  "unknown_signer" => 11,
+  "revoked" => 12,
+  "other_image" => 13,
+  "not_reviewed" => 14,
+  "revocations_unreadable" => 15,
+  "no_such_image" => 16,
+  _ => 125,
+}
+
+effect fn verify_lines() -> Unit =
+  for l in string.lines(io.read_all()) {
+    let v = json.parse(l)!
+    println("${ed25519.verify(decoded(text(v, "key")), decoded(text(v, "message")), decoded(text(v, "signature")))}")
+  }
+
+effect fn launch(args: List[String]) -> Unit = {
+  let at = (name: String) => list.get(args, (list.index_of(args, name) ?? -2) + 1) ?? ""
+  let trust = json.parse(fs.read_text(at("--trust"))!)!
+  let revoked = json.parse(fs.read_text(at("--revoked"))!)!
+  let rest = list.drop(args, 6)
+  let image = list.first(rest) ?? ""
+  let v = judge(image, trust, revoked)!
+  io.eprint(json.stringify(value.object([
+    ("image", value.string(image)), ("digest", value.string(v.digest)), ("verdict", value.string(v.verdict)), ("signer", value.string(v.signer)), ("notes", v.more),
+  ])) + "\n")
+  if v.verdict != "approved" then process.exit(code(v.verdict)) else {
+    let grants = list.take_while(list.drop(rest, 1), (a) => a != "--")
+    let own = list.drop(rest, list.len(grants) + 2)
+    let pinned = "${repo(image)!.name}@${v.digest}"
+    let input = if list.contains(grants, "-i") then io.read_all() else ""
+    process.exit(process.run_code(process.ProcessCommand { cmd: at("--nautra"), args: ["run", "-q"] + grants + [pinned] + own, stdin: input })!)
+  }
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()!
+  if list.first(args) == some("--verify") then verify_lines()! else launch(args)!
+}

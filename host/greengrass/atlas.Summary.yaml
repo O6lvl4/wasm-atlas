@@ -1,0 +1,33 @@
+---
+RecipeFormatVersion: "2020-01-25"
+ComponentName: atlas.Summary
+ComponentVersion: 1.0.0
+ComponentType: "aws.greengrass.generic"
+ComponentDescription: Sends one-minute summaries, and nothing else, to AWS IoT Core
+ComponentPublisher: wasm-atlas
+ComponentConfiguration:
+  DefaultConfiguration:
+    accessControl:
+      aws.greengrass.ipc.mqttproxy:
+        "atlas.Summary:mqttproxy:1":
+          policyDescription: The summary topic of this plant
+          operations:
+            - "aws.greengrass#PublishToIoTCore"
+          resources:
+            - "atlas/plant-1/summary"
+Manifests:
+  - Platform:
+      os: linux
+      runtime: "*"
+    Lifecycle:
+      run:
+        RequiresPrivilege: false
+        Script: |-
+          mkdir -p out && a={artifacts:path} && send="/opt/ipc/bin/python $a/forward.py"
+          $a/nautra run -i -m 32m --timeout 20s $a/aggregate.wasm 60 < /site/readings.txt > out/aggregate.json
+          $a/nautra run -i -m 32m --timeout 20s $a/guard.wasm < out/aggregate.json > out/lines.jsonl && $send atlas/plant-1/summary < out/lines.jsonl > out/allowed.jsonl 2>&1
+          $send atlas/plant-1/raw < out/lines.jsonl > out/other-topic.jsonl 2>&1
+          $send atlas/plant-2/summary < out/lines.jsonl > out/other-plant.jsonl 2>&1
+          $a/nautra run -i $a/guard.wasm < /site/leaky.json > out/leaky-lines.jsonl 2> out/leaky-refusal.txt || touch out/leaky-refused
+          touch out/done
+          sleep infinity

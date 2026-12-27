@@ -1,0 +1,211 @@
+{
+  "id": 104,
+  "name": "オフライン蓄積",
+  "status": "partial",
+  "condition": "10分間の切断中に作った10件を転送し、受信側でIDを照合して欠落と重複を集計する。",
+  "checks": [
+    {
+      "what": "10 分間切断した",
+      "ok": true,
+      "detail": "600.0 秒"
+    },
+    {
+      "what": "切断中の送信は 10 回とも失敗し、10 件が手元に残る",
+      "ok": true,
+      "detail": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        10,
+        0
+      ]
+    },
+    {
+      "what": "再接続後に 10 件を転送した",
+      "ok": true,
+      "detail": [
+        0,
+        "10",
+        0
+      ]
+    },
+    {
+      "what": "受信側で ID を照合: 欠落 0、重複 0",
+      "ok": true,
+      "detail": {
+        "unique": 10,
+        "missing": [],
+        "duplicates": 0
+      }
+    },
+    {
+      "what": "中身も順序も、作ったときのまま",
+      "ok": true,
+      "detail": [
+        {
+          "id": 1,
+          "sensor": 1,
+          "window_start": 60,
+          "mean_milli": 21305,
+          "max_milli": 21632,
+          "count": 6
+        },
+        {
+          "id": 2,
+          "sensor": 1,
+          "window_start": 120,
+          "mean_milli": 22282,
+          "max_milli": 22609,
+          "count": 6
+        },
+        {
+          "id": 3,
+          "sensor": 1,
+          "window_start": 180,
+          "mean_milli": 20759,
+          "max_milli": 22931,
+          "count": 6
+        },
+        {
+          "id": 4,
+          "sensor": 1,
+          "window_start": 240,
+          "mean_milli": 21236,
+          "max_milli": 21563,
+          "count": 6
+        },
+        {
+          "id": 5,
+          "sensor": 1,
+          "window_start": 300,
+          "mean_milli": 22213,
+          "max_milli": 22540,
+          "count": 6
+        },
+        {
+          "id": 6,
+          "sensor": 1,
+          "window_start": 360,
+          "mean_milli": 21190,
+          "max_milli": 22993,
+          "count": 6
+        },
+        {
+          "id": 7,
+          "sensor": 1,
+          "window_start": 420,
+          "mean_milli": 21167,
+          "max_milli": 21494,
+          "count": 6
+        },
+        {
+          "id": 8,
+          "sensor": 1,
+          "window_start": 480,
+          "mean_milli": 22144,
+          "max_milli": 22471,
+          "count": 6
+        },
+        {
+          "id": 9,
+          "sensor": 1,
+          "window_start": 540,
+          "mean_milli": 21121,
+          "max_milli": 22924,
+          "count": 6
+        },
+        {
+          "id": 10,
+          "sensor": 1,
+          "window_start": 600,
+          "mean_milli": 21098,
+          "max_milli": 21425,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "what": "届いたが返事を失った場合は、手元に残して送り直す",
+      "ok": true,
+      "detail": [
+        1,
+        5,
+        0,
+        "5"
+      ]
+    },
+    {
+      "what": "受信側の集計が、その重複 5 件を数え、欠落 0 と報告する",
+      "ok": true,
+      "detail": {
+        "unique": 5,
+        "missing": [],
+        "duplicates": 5
+      }
+    },
+    {
+      "what": "対照: 1 件抜けば欠落として報告する",
+      "ok": true,
+      "detail": {
+        "unique": 9,
+        "missing": [
+          4
+        ],
+        "duplicates": 0
+      }
+    },
+    {
+      "what": "満杯のとき（overwrite）は古い順に捨て、捨てた数を残す",
+      "ok": true,
+      "detail": [
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "what": "満杯のとき（reject）は新しい記録を断り、古い記録を守る",
+      "ok": true,
+      "detail": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        1,
+        3
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "切断時間",
+      "value": "10.0 分"
+    }
+  ],
+  "substitutes": [
+    "Kinesis Data Streams の代わりに kinesis-mock 0.6.2 を、Greengrass の Stream Manager の代わりに Almide で書いた送信箱を使った"
+  ],
+  "blocked": null,
+  "env": {
+    "line": {
+      "refused": 0,
+      "passed": 3,
+      "lost": 1
+    },
+    "spool": "{\"next\":10,\"sent\":10,\"dropped\":0}"
+  },
+  "error": null,
+  "at": "2026-12-27T12:52:59.429Z",
+  "took_ms": 601659
+}

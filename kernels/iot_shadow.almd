@@ -1,0 +1,80 @@
+// The gateway's copy of a device shadow: what the cloud wants, kept on disk for
+// when the line is down, and what was changed here, kept until it can be sent.
+//   iot_shadow sync URL THING     one round with the cloud; exit code 1 if it did not answer
+//   iot_shadow set NAME VALUE     a change made on site
+//   iot_shadow show               {"version", "threshold", ...}: all a guest is given
+//   iot_shadow alarms THRESHOLD VERSION < readings     the guest: how many are over
+// /state/shadow.json: {"version": N, "desired": {...}, "pending": {...}}
+//
+// A document older than the one held is not taken. A name changed on both sides
+// while apart ends as the cloud has it: the cloud's change is an operator's.
+import env
+import fs
+import http
+import io
+import json
+
+fn field(v: Value, k: String) -> Value = value.get(v, k) ?? value.null()
+fn whole(v: Value, k: String) -> Int = value.get_int(v, k) ?? 0
+fn entries(v: Value) -> List[(String, Value)] = value.as_object(v) ?? []
+
+effect fn load() -> Value = match fs.read_text_if_exists("/state/shadow.json")! {
+  some(t) => json.parse(t)!,
+  none => value.object([("version", value.int(0)), ("desired", value.object([])), ("pending", value.object([]))]),
+}
+
+// Written beside and moved over, so a stop halfway leaves the copy before.
+effect fn save(version: Int, desired: Value, pending: Value) -> Unit = {
+  fs.write_text("/state/shadow.next", json.stringify(value.object([("version", value.int(version)), ("desired", desired), ("pending", pending)])))!
+  fs.rename("/state/shadow.next", "/state/shadow.json")!
+}
+
+effect fn ask(method: String, url: String, body: String) -> (Int, Value) = {
+  let r = http.send(http.new_request(method, url, body, [("Content-Type", "application/json")]))!
+  (http.status(r), json.parse(http.body(r)) ?? value.null())
+}
+
+effect fn sync(url: String) -> Unit = {
+  let held = load()!
+  let (status, doc) = ask("GET", url, "")!
+  if status != 200 then err("the shadow service answered ${status}")! else ()
+  let version = whole(doc, "version")
+  let desired = field(field(doc, "state"), "desired")
+  if version < whole(held, "version") then println("ignored version ${version}: older than ${whole(held, "version")}") else {
+    // What the cloud changed since the copy held here.
+    let theirs = list.map(list.filter(entries(desired), (e) => value.get(field(held, "desired"), e.0) != some(e.1)), (e) => e.0)
+    let mine = value.object(list.filter(entries(field(held, "pending")), (e) => not list.contains(theirs, e.0)))
+    save(version, desired, mine)!
+    if not list.is_empty(entries(mine)) then {
+      // The version makes the service refuse this if someone was faster (409); the next round tries again.
+      let body = value.object([("state", value.object([("desired", mine)])), ("version", value.int(version))])
+      let (sent, answer) = ask("POST", url, json.stringify(body))!
+      if sent != 200 then err("the change was not taken: ${sent}")! else ()
+      save(whole(answer, "version"), value.merge(desired, mine), value.object([]))!
+    } else ()
+    println("synced")
+  }
+}
+
+effect fn main() -> Unit = {
+  let args = env.args()
+  let arg = (i: Int) => list.get(args, i) ?? ""
+  match arg(0) {
+    "sync" => sync("${arg(1)}/things/${arg(2)}/shadow")!,
+    "set" => {
+      let held = load()!
+      let change = value.object([(arg(1), value.int(int.parse(arg(2))!))])
+      save(whole(held, "version"), field(held, "desired"), value.merge(field(held, "pending"), change))!
+    },
+    "show" => {
+      let held = load()!
+      println(json.stringify(value.merge(value.object([("version", field(held, "version"))]), value.merge(field(held, "desired"), field(held, "pending")))))
+    },
+    "alarms" => {
+      let limit = int.parse(arg(1))!
+      let over = list.count(string.lines(io.read_all()), (l) => (int.parse(l) ?? 0) > limit)
+      println(json.stringify(value.object([("over", value.int(over)), ("threshold", value.int(limit)), ("version", value.int(int.parse(arg(2))!))])))
+    },
+    other => err("unknown command: ${other}")!,
+  }
+}

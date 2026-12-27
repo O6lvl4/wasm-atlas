@@ -1,0 +1,127 @@
+{
+  "id": 103,
+  "name": "機器の設定同期",
+  "status": "partial",
+  "condition": "クラウド接続が切れても直近の設定を参照できる。再接続後に変更を同期し、期待した版のしきい値が使われる。",
+  "checks": [
+    {
+      "what": "最初の同期で、クラウドの設定が現地に届く",
+      "ok": true,
+      "detail": [
+        0,
+        {
+          "version": 1,
+          "threshold": 30,
+          "sample_s": 10
+        }
+      ]
+    },
+    {
+      "what": "Wasm は設定値と版だけを受け取って判定する",
+      "ok": true,
+      "detail": {
+        "over": 2,
+        "threshold": 30,
+        "version": 1
+      }
+    },
+    {
+      "what": "接続が切れている間、同期は失敗する",
+      "ok": true,
+      "detail": "Error: could not connect to \"http://127.0.0.1:51552/things/press-a/shadow\" (connection refused or unreachable)"
+    },
+    {
+      "what": "それでも直近の設定を参照できる",
+      "ok": true,
+      "detail": [
+        {
+          "version": 1,
+          "threshold": 30,
+          "sample_s": 10
+        },
+        {
+          "over": 2,
+          "threshold": 30,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "what": "切断中に現地で変えた設定は、すぐ現地で効く",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "what": "クラウドにはまだ届いていない",
+      "ok": true,
+      "detail": {
+        "threshold": 27,
+        "sample_s": 10
+      }
+    },
+    {
+      "what": "再接続後に両方向の変更が同期する",
+      "ok": true,
+      "detail": [
+        0,
+        {
+          "threshold": 27,
+          "sample_s": 5
+        },
+        {
+          "version": 4,
+          "threshold": 27,
+          "sample_s": 5
+        }
+      ]
+    },
+    {
+      "what": "版は、クラウドの 2 回と現地の 1 回で 4 になる",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "what": "期待した版のしきい値で判定する",
+      "ok": true,
+      "detail": {
+        "over": 3,
+        "threshold": 27,
+        "version": 4
+      }
+    },
+    {
+      "what": "同じ項目を両側で変えたときは、決めたとおりクラウド側が残る",
+      "ok": true,
+      "detail": [
+        20,
+        {
+          "over": 5,
+          "threshold": 20,
+          "version": 5
+        }
+      ]
+    },
+    {
+      "what": "古い版を前提にした更新は、サービスが 409 で断る",
+      "ok": true,
+      "detail": 409
+    },
+    {
+      "what": "持っている版より古い内容は取り込まない",
+      "ok": true,
+      "detail": [
+        "ignored version 3: older than 5",
+        20
+      ]
+    }
+  ],
+  "measures": [],
+  "substitutes": [
+    "AWS IoT Device Shadow の代わりに moto 5 の Shadow API（版・差分・409 の扱いつき）を、Greengrass の Shadow Manager の代わりに Almide で書いた同期処理を使った"
+  ],
+  "blocked": null,
+  "env": {},
+  "error": null,
+  "at": "2026-12-27T12:40:06.634Z",
+  "took_ms": 5543
+}

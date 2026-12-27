@@ -1,0 +1,166 @@
+{
+  "id": 110,
+  "name": "監査証跡と再現試験",
+  "status": "met",
+  "condition": "許可と拒否の両方を実行IDで追える。保存した版と模擬入力から拒否理由を再現でき、ログに鍵や入力本文が残らない。",
+  "checks": [
+    {
+      "what": "許可した実行を実行 ID で追える",
+      "ok": true,
+      "detail": [
+        [
+          "allow",
+          "ok",
+          "1"
+        ]
+      ]
+    },
+    {
+      "what": "拒否した実行を実行 ID で追える",
+      "ok": true,
+      "detail": [
+        [
+          "deny",
+          "field_not_allowed",
+          "1"
+        ],
+        [
+          "deny",
+          "other_organization",
+          "1"
+        ],
+        [
+          "deny",
+          "field_not_allowed",
+          "2"
+        ],
+        [
+          "deny",
+          "unknown_operation",
+          "1"
+        ]
+      ]
+    },
+    {
+      "what": "実行環境が出した拒否も同じ実行 ID で追える",
+      "ok": true,
+      "detail": [
+        "deny the destination is not granted"
+      ]
+    },
+    {
+      "what": "どの判定にも、実行 ID・モジュールのハッシュ・ポリシーの版・操作名・許否がある",
+      "ok": true
+    },
+    {
+      "what": "再現に使うのは、判定したときと同じモジュール",
+      "ok": true,
+      "detail": [
+        "6fb22366677a2df2c63992bd750235657cf4ece6b9418754e03219efb9dc3f93"
+      ]
+    },
+    {
+      "what": "保存した版と模擬入力から同じ判定になる: 生データの項目",
+      "ok": true,
+      "detail": [
+        "deny",
+        "field_not_allowed",
+        "1"
+      ]
+    },
+    {
+      "what": "保存した版と模擬入力から同じ判定になる: 別組織",
+      "ok": true,
+      "detail": [
+        "deny",
+        "other_organization",
+        "1"
+      ]
+    },
+    {
+      "what": "保存した版と模擬入力から同じ判定になる: 版 2 で外した項目",
+      "ok": true,
+      "detail": [
+        "deny",
+        "field_not_allowed",
+        "2"
+      ]
+    },
+    {
+      "what": "保存した版と模擬入力から同じ判定になる: 無い操作",
+      "ok": true,
+      "detail": [
+        "deny",
+        "unknown_operation",
+        "1"
+      ]
+    },
+    {
+      "what": "保存した版と模擬入力から同じ判定になる: 許可",
+      "ok": true,
+      "detail": [
+        "allow",
+        "ok",
+        "1"
+      ]
+    },
+    {
+      "what": "対照: 版 2 の拒否は、版 1 で再現すると許可になる（理由は版で決まる）",
+      "ok": true,
+      "detail": [
+        "allow",
+        "ok",
+        "1"
+      ]
+    },
+    {
+      "what": "保存した版が書き換わっていれば、再現に使わない",
+      "ok": true,
+      "detail": "nautra: the image declares what this run does not grant: -v <dir>:/gw:ro  -v <dir>:/log  --allow-net *  -e VAULT_TOKEN  -e PATH_INFO  -e HTTP_X_ATLAS_RUN  -e REQUEST_METHOD  -e QUERY_STRING\nError: the stored policy 9c694ff16cf538c30d5bd838d770d83b2b0026af438148a33ed2a95c07593d18 was changed"
+    },
+    {
+      "what": "ログに鍵も実行用トークンもない",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "ログに入力本文がない",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "模擬入力にも元の値がない",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "what": "対照: この探し方は元の入力なら全部見つける",
+      "ok": true,
+      "detail": [
+        "佐藤",
+        "第3炉",
+        "よその工場",
+        "871236",
+        "48213",
+        "90417",
+        "90533",
+        "samples"
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "what": "OpenTelemetry Collector が書いた記録",
+      "value": "11 件"
+    }
+  ],
+  "substitutes": [],
+  "blocked": null,
+  "env": {
+    "collector": "otelcol-contrib version 0.167.0",
+    "nautra": "nautra 0.9.1"
+  },
+  "error": null,
+  "at": "2026-12-27T12:58:47.533Z",
+  "took_ms": 1412
+}
